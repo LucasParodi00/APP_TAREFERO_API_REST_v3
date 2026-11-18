@@ -13,6 +13,12 @@ describe('Común - Verificación de APIs públicas por capa (index.ts)', () => {
         expect(Dominio.FechaHoraUtc).toBeDefined();
         expect(Dominio.CodigoMoneda).toBeDefined();
         expect(Dominio.Dinero).toBeDefined();
+        expect(Dominio.ClaveIdempotencia).toBeDefined();
+        expect(Dominio.HuellaSolicitud).toBeDefined();
+        expect(Dominio.ResultadoIdempotente).toBeDefined();
+        expect(Dominio.ErrorClaveIdempotenciaInvalida).toBeDefined();
+        expect(Dominio.ErrorConflictoIdempotencia).toBeDefined();
+        expect(Dominio.ErrorOperacionIdempotenteEnCurso).toBeDefined();
 
         // Dominio no debe exponer nada de aplicación, infraestructura ni presentación
         const dom = Dominio as Record<string, unknown>;

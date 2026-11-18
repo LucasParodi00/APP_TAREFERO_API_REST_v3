@@ -4,11 +4,11 @@ id: PLAN-CMN-0003
 title: "Implementar idempotencia persistente transversal"
 module: "CMN"
 task: CMN-TASK-003
-status: En revisión
+status: En ejecución
 mode: estandar
 created: 2026-11-13
-updated: 2026-11-13
-approved_by: null
+updated: 2026-11-18
+approved_by: "Ingeniero — 2026-11-18"
 ---
 
 # PLAN-CMN-0003 — Implementar idempotencia persistente transversal

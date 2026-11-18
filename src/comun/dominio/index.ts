@@ -5,3 +5,6 @@ export * from './objetos-valor/fecha-civil';
 export * from './objetos-valor/fecha-hora-utc';
 export * from './objetos-valor/codigo-moneda';
 export * from './objetos-valor/dinero';
+export * from './objetos-valor/clave-idempotencia';
+export * from './objetos-valor/huella-solicitud';
+export * from './objetos-valor/resultado-idempotente';

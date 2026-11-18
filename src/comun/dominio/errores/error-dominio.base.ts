@@ -48,3 +48,24 @@ export class ErrorDineroInvalido extends ErrorDominioBase {
         super(mensaje, CategoriaError.VALIDACION);
     }
 }
+
+export class ErrorClaveIdempotenciaInvalida extends ErrorDominioBase {
+    readonly codigo = 'CMN_IDEMPOTENCIA_INVALIDA';
+    constructor(mensaje = 'La clave de idempotencia es inválida o supera la longitud permitida.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorConflictoIdempotencia extends ErrorDominioBase {
+    readonly codigo = 'CMN_IDEMPOTENCIA_CONFLICTO';
+    constructor(mensaje = 'La clave de idempotencia ya fue utilizada con una carga de solicitud diferente.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorOperacionIdempotenteEnCurso extends ErrorDominioBase {
+    readonly codigo = 'CMN_IDEMPOTENCIA_EN_CURSO';
+    constructor(mensaje = 'Ya existe una solicitud idéntica en procesamiento simultáneo.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
