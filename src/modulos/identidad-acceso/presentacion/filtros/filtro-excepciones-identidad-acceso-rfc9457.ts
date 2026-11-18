@@ -2,6 +2,7 @@ import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from
 import type { Response, Request } from 'express';
 import { ErrorDominioIdentidadAcceso } from '../../dominio/errores/errores-identidad-acceso';
 import { ErrorAplicacionIdentidadAcceso } from '../../aplicacion/errores/errores-aplicacion';
+import { ErrorConflictoIdempotencia, ErrorOperacionIdempotenteEnCurso } from '../../../../comun/dominio';
 
 @Catch()
 export class FiltroExcepcionesIdentidadAccesoRfc9457 implements ExceptionFilter {
@@ -26,21 +27,30 @@ export class FiltroExcepcionesIdentidadAccesoRfc9457 implements ExceptionFilter 
                     (bodyObj.detail as string) ||
                     (Array.isArray(bodyObj.message) ? bodyObj.message.join('; ') : (bodyObj.message as string)) ||
                     exception.message;
-                codigo = (bodyObj.codigo as string) || 'SOLICITUD_INVALIDA';
+                codigo = (bodyObj.code as string) || (bodyObj.codigo as string) || 'SOLICITUD_INVALIDA';
                 errores = bodyObj.errors || (Array.isArray(bodyObj.message) ? bodyObj.message : undefined);
             } else {
                 detail = String(res);
             }
+        } else if (exception instanceof ErrorConflictoIdempotencia || exception instanceof ErrorOperacionIdempotenteEnCurso) {
+            status = HttpStatus.CONFLICT;
+            title = 'Conflict';
+            detail = exception.message;
+            codigo = 'CMN_IDEMPOTENCIA_CONFLICTO';
         } else if (exception instanceof ErrorDominioIdentidadAcceso || exception instanceof ErrorAplicacionIdentidadAcceso) {
             detail = exception.message;
             codigo = exception.codigo;
 
             switch (exception.codigo) {
+                case 'ACC_ASIGNACION_TERRITORIAL_NO_ENCONTRADA':
                 case 'ACC_CUENTA_NO_ENCONTRADA':
                     status = HttpStatus.NOT_FOUND;
                     title = 'Not Found';
                     break;
                 case 'ACC_ACCESO_DENEGADO':
+                case 'ACC_EMPRESA_FUERA_DE_ALCANCE':
+                case 'ACC_ASIGNACION_TERRITORIAL_FUERA_DE_ALCANCE':
+                case 'ACC_CONTEXTO_SOPORTE_REQUERIDO':
                 case 'EMP_NO_HABILITADA':
                     status = HttpStatus.FORBIDDEN;
                     title = 'Forbidden';
@@ -52,10 +62,9 @@ export class FiltroExcepcionesIdentidadAccesoRfc9457 implements ExceptionFilter 
                     status = HttpStatus.UNAUTHORIZED;
                     title = 'Unauthorized';
                     break;
+                case 'ACC_ASIGNACION_TERRITORIAL_EXISTENTE':
+                case 'ACC_TRANSICION_ASIGNACION_TERRITORIAL_INVALIDA':
                 case 'ACC_VERSION_CONFLICTO':
-                    status = HttpStatus.PRECONDITION_FAILED;
-                    title = 'Precondition Failed';
-                    break;
                 case 'ACC_CORREO_DUPLICADO':
                 case 'ACC_CUPO_EXCEDIDO':
                 case 'ACC_EMPLEADO_NO_DISPONIBLE':
@@ -65,6 +74,17 @@ export class FiltroExcepcionesIdentidadAccesoRfc9457 implements ExceptionFilter 
                 case 'ACC_CUENTA_EMPLEADO_DUPLICADA':
                     status = HttpStatus.CONFLICT;
                     title = 'Conflict';
+                    break;
+                case 'ACC_CUENTA_CAPATAZ_NO_DISPONIBLE':
+                case 'ACC_CHACRA_NO_DISPONIBLE':
+                case 'ACC_ELIMINACION_ASIGNACION_TERRITORIAL_NO_PERMITIDA':
+                case 'ACC_ALCANCE_TERRITORIAL_CALCULADO_INVALIDO':
+                    status = HttpStatus.UNPROCESSABLE_ENTITY;
+                    title = 'Unprocessable Entity';
+                    break;
+                case 'ACC_VALIDACION_TERRITORIAL_NO_DISPONIBLE':
+                    status = HttpStatus.SERVICE_UNAVAILABLE;
+                    title = 'Service Unavailable';
                     break;
                 case 'ACC_CORREO_INVALIDO':
                 case 'ACC_CONTRASENIA_INVALIDA':

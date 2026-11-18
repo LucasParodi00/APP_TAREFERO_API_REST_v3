@@ -214,8 +214,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T08 | `9fa75f1` | Completada | Entidad TypeORM, mapeador y migración propia de asignaciones territoriales (D-06) |
 | T09 | `bd7f895` | Completada | Implementación de RepositorioAsignacionesTerritorialesTypeOrm y ConsultaAsignacionesTerritorialesTypeOrm |
 | T10 | `2ae269e` | Completada | Adaptación de ResolvedorChacraPublico de Territorio a puerto interno ACC |
-| T11 | - | Completada | Integración de transacciones e idempotencia comunes mediante CoordinadorEscriturasTerritoriales (D-05) |
-| T12 | - | Pendiente | - |
+| T11 | `875896d` | Completada | Integración de transacciones e idempotencia comunes mediante CoordinadorEscriturasTerritoriales (D-05) |
+| T12 | - | Completada | DTOs y ControladorAsignacionesTerritoriales según OpenAPI con ETag, If-Match y RFC 9457 |
 | T13 | - | Pendiente | - |
 | T14 | - | Pendiente | - |
 | T15 | - | Pendiente | - |

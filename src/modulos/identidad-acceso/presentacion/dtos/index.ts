@@ -10,3 +10,5 @@ export * from './solicitud-inicializar-plataforma.dto';
 export * from './solicitud-intervencion-soporte.dto';
 export * from './filtros-listado-cuentas.dto';
 export * from './filtros-listado-intervenciones.dto';
+export * from './solicitud-asignacion-territorial.dto';
+export * from './filtros-listado-asignaciones-territoriales.dto';
