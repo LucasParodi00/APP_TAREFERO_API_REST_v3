@@ -7,7 +7,7 @@ import { SolicitudInicializarPlataformaDto } from '../dtos/solicitud-inicializar
 import { SolicitudIntervencionSoporteDto } from '../dtos/solicitud-intervencion-soporte.dto';
 import { FiltrosListadoIntervencionesDto } from '../dtos/filtros-listado-intervenciones.dto';
 import { ContextoUsuario } from '../decoradores/contexto-usuario.decorador';
-import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import type {
     IntervencionSoporteLectura,
     ResultadoListadoIntervenciones,

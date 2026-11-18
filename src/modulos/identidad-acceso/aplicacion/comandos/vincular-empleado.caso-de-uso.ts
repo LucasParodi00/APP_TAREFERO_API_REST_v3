@@ -1,6 +1,6 @@
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
 import { VerificadorEmpleado } from '../puertos/verificador-empleado.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresaLectura } from '../puertos/consulta-cuentas-empresa.puerto';
 import { MapeadorCuentaLectura } from '../mapeadores/mapeador-cuenta-lectura';
 import { AccesoDenegado, CuentaNoEncontrada, EmpleadoNoDisponible } from '../errores/errores-aplicacion';

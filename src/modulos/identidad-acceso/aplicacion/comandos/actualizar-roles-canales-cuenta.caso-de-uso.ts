@@ -1,5 +1,5 @@
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresaLectura } from '../puertos/consulta-cuentas-empresa.puerto';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import { MapeadorCuentaLectura } from '../mapeadores/mapeador-cuenta-lectura';

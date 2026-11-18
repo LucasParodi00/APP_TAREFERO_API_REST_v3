@@ -23,7 +23,7 @@ import {
     FiltrosListarIntervenciones,
     ResultadoListadoIntervenciones,
 } from '../../aplicacion/puertos/consulta-intervenciones-soporte.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ContraseniaPlana } from '../../dominio/objetos-valor/contrasenia-plana.vo';
 
 describe('T04 — Puertos de Aplicación y Modelos de Lectura (ACC)', () => {
@@ -131,8 +131,9 @@ describe('T04 — Puertos de Aplicación y Modelos de Lectura (ACC)', () => {
 
     it('permite estructurar ContextoSolicitud con permisos de ADR-0011', () => {
         const contexto: ContextoSolicitud = {
+            solicitudId: 'sol-1',
             actorId: 'cuenta-1',
-            rol: 'ADMINISTRADOR',
+            roles: ['ADMINISTRADOR'],
             empresaId: 'emp-1',
             sesionId: 'ses-1',
             permisos: ['ACC-UC-001', 'ACC-UC-008', 'ACC-UC-010'],

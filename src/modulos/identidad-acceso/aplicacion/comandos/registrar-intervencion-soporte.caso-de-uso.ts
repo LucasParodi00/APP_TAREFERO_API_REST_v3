@@ -2,7 +2,7 @@ import { randomUUID } from 'crypto';
 import { RepositorioIntervencionesSoporte } from '../../dominio/repositorios/repositorio-intervenciones-soporte';
 import { ResolvedorEmpresa } from '../puertos/resolvedor-empresa.puerto';
 import { Reloj } from '../puertos/reloj.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IntervencionSoporteLectura } from '../puertos/consulta-intervenciones-soporte.puerto';
 import { IntervencionSoporte } from '../../dominio/entidades/intervencion-soporte.entidad';
 import { MotivoSoporte } from '../../dominio/objetos-valor/motivo-soporte.vo';
@@ -25,7 +25,7 @@ export class RegistrarIntervencionSoporte {
         comando: ComandoRegistrarIntervencionSoporte,
         contexto: ContextoSolicitud,
     ): Promise<IntervencionSoporteLectura> {
-        if (contexto.rol !== 'SUPER_ADMINISTRADOR' || !contexto.permisos.includes('ACC-UC-007') || !contexto.sesionId) {
+        if (!contexto.roles.includes('SUPER_ADMINISTRADOR') || !contexto.permisos.includes('ACC-UC-007') || !contexto.sesionId) {
             throw new AccesoDenegado('Solo un SuperAdministrador autenticado puede registrar intervenciones.');
         }
 

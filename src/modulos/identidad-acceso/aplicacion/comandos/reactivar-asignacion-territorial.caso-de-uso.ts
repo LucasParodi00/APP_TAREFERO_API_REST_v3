@@ -1,7 +1,7 @@
 import { RepositorioAsignacionesTerritoriales } from '../../dominio/repositorios/repositorio-asignaciones-territoriales';
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
 import { ResolvedorChacra } from '../puertos/resolvedor-chacra.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { AsignacionTerritorialLectura } from '../puertos/consulta-asignaciones-territoriales.puerto';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import { AccesoDenegado, ConflictoVersionOptimista } from '../errores/errores-aplicacion';

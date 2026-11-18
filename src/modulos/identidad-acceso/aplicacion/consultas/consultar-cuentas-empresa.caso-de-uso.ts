@@ -3,7 +3,7 @@ import {
     FiltrosListarCuentas,
     ResultadoListadoCuentas,
 } from '../puertos/consulta-cuentas-empresa.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { AccesoDenegado } from '../errores/errores-aplicacion';
 import { EmpresaFueraDeAlcance } from '../../dominio/errores/errores-identidad-acceso';
 

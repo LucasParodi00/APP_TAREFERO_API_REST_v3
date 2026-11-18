@@ -2,7 +2,7 @@ import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositori
 import { RepositorioSesiones } from '../../dominio/repositorios/repositorio-sesiones';
 import { VerificadorCupoAcceso } from '../puertos/verificador-cupo-acceso.puerto';
 import { Reloj } from '../puertos/reloj.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresaLectura } from '../puertos/consulta-cuentas-empresa.puerto';
 import { EstadoCuenta } from '../../dominio/enumeraciones/estado-cuenta.enum';
 import { MapeadorCuentaLectura } from '../mapeadores/mapeador-cuenta-lectura';

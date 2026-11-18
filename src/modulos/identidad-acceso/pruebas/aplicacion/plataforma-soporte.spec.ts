@@ -7,7 +7,7 @@ import { ResolvedorEmpresa } from '../../aplicacion/puertos/resolvedor-empresa.p
 import { ServicioHash } from '../../aplicacion/puertos/servicio-hash.puerto';
 import { Reloj } from '../../aplicacion/puertos/reloj.puerto';
 import { ConsultaIntervencionesSoporte } from '../../aplicacion/puertos/consulta-intervenciones-soporte.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import {
     InicializacionNoPermitida,
@@ -32,15 +32,17 @@ describe('T07 — Identidad de Plataforma y Soporte Técnico (ACC)', () => {
     let consultaIntervenciones: jest.Mocked<ConsultaIntervencionesSoporte>;
 
     const contextoSuperAdmin: ContextoSolicitud = {
+        solicitudId: 'sol-super',
         actorId: SUPER_ADMIN_ID,
-        rol: RolCodigo.SUPER_ADMINISTRADOR,
+        roles: [RolCodigo.SUPER_ADMINISTRADOR],
         sesionId: SESION_PLAT_ID,
         permisos: ['ACC-UC-006', 'ACC-UC-007', 'ACC-UC-011'],
     };
 
     const contextoAdminTenant: ContextoSolicitud = {
+        solicitudId: 'sol-admin',
         actorId: 'admin-1',
-        rol: RolCodigo.ADMINISTRADOR,
+        roles: [RolCodigo.ADMINISTRADOR],
         empresaId: EMPRESA_ID,
         permisos: ['ACC-UC-011'],
     };

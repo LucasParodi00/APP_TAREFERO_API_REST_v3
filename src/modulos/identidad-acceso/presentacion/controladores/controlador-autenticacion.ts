@@ -9,7 +9,7 @@ import { SolicitudLoginDto } from '../dtos/solicitud-login.dto';
 import { SolicitudRenovarSesionDto } from '../dtos/solicitud-renovar-sesion.dto';
 import { SolicitudCambiarContraseniaDto } from '../dtos/solicitud-cambiar-contrasenia.dto';
 import { ContextoUsuario } from '../decoradores/contexto-usuario.decorador';
-import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 
 @Controller('auth')
 export class ControladorAutenticacion {

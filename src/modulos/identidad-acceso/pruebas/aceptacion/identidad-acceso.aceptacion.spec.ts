@@ -32,7 +32,7 @@ import { ResolvedorEmpresa, EmpresaAcceso } from '../../aplicacion/puertos/resol
 import { VerificadorCupoAcceso } from '../../aplicacion/puertos/verificador-cupo-acceso.puerto';
 import { VerificadorEmpleado } from '../../aplicacion/puertos/verificador-empleado.puerto';
 import { Reloj } from '../../aplicacion/puertos/reloj.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { SesionEmpresa } from '../../dominio/entidades/sesion-empresa.entidad';
@@ -349,9 +349,10 @@ describe('T16 — Pruebas de Aceptación e Integración de Casos de Uso (ACC-UC-
     const CLAVE_BOOTSTRAP = 'secret-bootstrap-12345';
 
     const contextoAdmin: ContextoSolicitud = {
+        solicitudId: 'sol-admin',
         actorId: 'admin-1',
         empresaId: EMPRESA_ID,
-        rol: RolCodigo.ADMINISTRADOR,
+        roles: [RolCodigo.ADMINISTRADOR],
         permisos: [
             'ACC-UC-001',
             'ACC-UC-002',
@@ -367,8 +368,9 @@ describe('T16 — Pruebas de Aceptación e Integración de Casos de Uso (ACC-UC-
     };
 
     const contextoSuperAdmin: ContextoSolicitud = {
+        solicitudId: 'sol-super',
         actorId: 'super-1',
-        rol: 'SUPER_ADMINISTRADOR',
+        roles: ['SUPER_ADMINISTRADOR'],
         sesionId: 'sesion-super-1',
         permisos: [
             'ACC-UC-001',
@@ -637,10 +639,11 @@ describe('T16 — Pruebas de Aceptación e Integración de Casos de Uso (ACC-UC-
             const tokenDecodificado = await generadorTokens.verificarTokenAcceso(login.tokenAcceso);
 
             const respuesta = await uc003ConsultarAutorizacion.ejecutar({
+                solicitudId: 'sol-yo',
                 actorId: tokenDecodificado.sub,
                 empresaId: tokenDecodificado.empresaId,
                 sesionId: tokenDecodificado.sesionId,
-                rol: tokenDecodificado.rol,
+                roles: [tokenDecodificado.rol],
                 permisos: ['ACC-UC-001', 'ACC-UC-010'],
             });
 
@@ -689,10 +692,11 @@ describe('T16 — Pruebas de Aceptación e Integración de Casos de Uso (ACC-UC-
                     contraseniaNueva: 'NewBrandNewPass12345!',
                 },
                 {
+                    solicitudId: 'sol-pwd',
                     actorId: 'cuenta-cambio',
                     empresaId: EMPRESA_ID,
                     sesionId: verificado2.sesionId,
-                    rol: RolCodigo.ADMINISTRADOR,
+                    roles: [RolCodigo.ADMINISTRADOR],
                     permisos: ['ACC-UC-004'],
                 },
             );

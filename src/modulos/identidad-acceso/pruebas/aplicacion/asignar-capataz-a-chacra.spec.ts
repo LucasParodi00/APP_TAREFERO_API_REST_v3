@@ -2,7 +2,7 @@ import { AsignarCapatazAChacra } from '../../aplicacion/comandos/asignar-capataz
 import { RepositorioAsignacionesTerritoriales } from '../../dominio/repositorios/repositorio-asignaciones-territoriales';
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
 import { ResolvedorChacra } from '../../aplicacion/puertos/resolvedor-chacra.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';

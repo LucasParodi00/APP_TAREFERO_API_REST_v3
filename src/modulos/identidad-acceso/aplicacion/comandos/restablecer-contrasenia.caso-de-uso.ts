@@ -2,7 +2,7 @@ import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositori
 import { RepositorioSesiones } from '../../dominio/repositorios/repositorio-sesiones';
 import { ServicioHash } from '../puertos/servicio-hash.puerto';
 import { Reloj } from '../puertos/reloj.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ContraseniaPlana } from '../../dominio/objetos-valor/contrasenia-plana.vo';
 import { EmpresaFueraDeAlcance } from '../../dominio/errores/errores-identidad-acceso';
 import { AccesoDenegado, CuentaNoEncontrada } from '../errores/errores-aplicacion';

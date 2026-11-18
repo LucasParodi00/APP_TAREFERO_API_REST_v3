@@ -2,7 +2,7 @@ import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositori
 import { RepositorioSesiones } from '../../dominio/repositorios/repositorio-sesiones';
 import { ResolvedorEmpresa } from '../puertos/resolvedor-empresa.puerto';
 import { Reloj } from '../puertos/reloj.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import { CanalAcceso } from '../../dominio/enumeraciones/canal-acceso.enum';
 import { AccesoDenegado, EmpresaNoHabilitada } from '../errores/errores-aplicacion';
@@ -63,7 +63,7 @@ export class ConsultarAutorizacionVigente {
             empresaId: cuenta.empresaId,
             empleadoId: cuenta.empleadoId,
             roles: cuenta.roles,
-            permisos: contexto.permisos,
+            permisos: [...contexto.permisos],
             canal: sesion.canal,
             alcance,
         };

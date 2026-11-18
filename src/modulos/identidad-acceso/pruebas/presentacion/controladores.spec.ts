@@ -15,7 +15,7 @@ import { VincularEmpleado } from '../../aplicacion/comandos/vincular-empleado.ca
 import { InicializarSuperAdministrador } from '../../aplicacion/comandos/inicializar-super-administrador.caso-de-uso';
 import { RegistrarIntervencionSoporte } from '../../aplicacion/comandos/registrar-intervencion-soporte.caso-de-uso';
 import { ConsultarIntervencionesSoporte } from '../../aplicacion/consultas/consultar-intervenciones-soporte.caso-de-uso';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import { CanalAcceso } from '../../dominio/enumeraciones/canal-acceso.enum';
 
@@ -73,10 +73,11 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('yo delega a ConsultarAutorizacionVigente', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'cuenta-1',
                 empresaId: 'empresa-1',
                 sesionId: 'sesion-1',
-                rol: RolCodigo.ADMINISTRADOR,
+                roles: [RolCodigo.ADMINISTRADOR],
                 permisos: ['ACC-UC-001', 'ACC-UC-008'],
             };
 
@@ -108,10 +109,11 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('cambiarContrasenia delega a CambiarContrasenia', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'cuenta-1',
                 empresaId: 'empresa-1',
                 sesionId: 'sesion-1',
-                rol: RolCodigo.ADMINISTRADOR,
+                roles: [RolCodigo.ADMINISTRADOR],
                 permisos: ['ACC-UC-004'],
             };
 
@@ -155,9 +157,10 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('habilitarCuenta delega y fija cabecera ETag', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'admin-1',
                 empresaId: 'empresa-1',
-                rol: RolCodigo.ADMINISTRADOR,
+                roles: [RolCodigo.ADMINISTRADOR],
                 permisos: ['ACC-UC-001'],
             };
 
@@ -191,9 +194,10 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('consultarCuentasEmpresa delega la consulta paginada', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'admin-1',
                 empresaId: 'empresa-1',
-                rol: RolCodigo.ADMINISTRADOR,
+                roles: [RolCodigo.ADMINISTRADOR],
                 permisos: ['ACC-UC-008'],
             };
 
@@ -208,9 +212,10 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('vincularEmpleado delega a VincularEmpleado con If-Match', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'admin-1',
                 empresaId: 'empresa-1',
-                rol: RolCodigo.ADMINISTRADOR,
+                roles: [RolCodigo.ADMINISTRADOR],
                 permisos: ['ACC-UC-012'],
             };
 
@@ -270,8 +275,9 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('registrarIntervencionSoporte delega con contexto y empresaId', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'super-admin-1',
-                rol: 'SUPER_ADMINISTRADOR',
+                roles: ['SUPER_ADMINISTRADOR'],
                 permisos: ['ACC-UC-007'],
                 sesionId: 'sesion-plataforma-1',
             };
@@ -296,8 +302,9 @@ describe('T13 — Presentación: Controladores HTTP y Filtro RFC 9457 (ACC)', ()
 
         it('consultarIntervencionesSoporte delega la consulta', async () => {
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: 'admin-1',
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 permisos: ['ACC-UC-011'],
                 empresaId: 'empresa-1',
             };

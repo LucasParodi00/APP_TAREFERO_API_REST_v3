@@ -5,7 +5,7 @@ import {
     AsignacionTerritorialLectura,
     ResultadoListadoAsignacionesTerritoriales,
 } from '../../aplicacion/puertos/consulta-asignaciones-territoriales.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { EstadoAsignacionTerritorial } from '../../dominio/asignaciones-territoriales/estado-asignacion-territorial.enum';
 import { AccesoDenegado } from '../../aplicacion/errores/errores-aplicacion';
 import {

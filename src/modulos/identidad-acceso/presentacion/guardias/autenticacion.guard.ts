@@ -9,7 +9,7 @@ import { REPOSITORIO_CUENTAS_EMPRESA } from '../../dominio/repositorios/reposito
 import type { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
 import { RELOJ } from '../../aplicacion/puertos/reloj.puerto';
 import type { Reloj } from '../../aplicacion/puertos/reloj.puerto';
-import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ES_PUBLICO_KEY } from './publico.decorador';
 import { PERMISOS_REQUERIDOS_KEY } from './requiere-permiso.decorador';
 import { derivarPermisos } from '../../aplicacion/servicios/catalogo-permisos';
@@ -49,10 +49,16 @@ export class AutenticacionGuard implements CanActivate {
 
         let contexto: ContextoSolicitud;
 
+        const solicitudId =
+            (req.headers['x-request-id'] as string) ||
+            (req.headers['x-solicitud-id'] as string) ||
+            'sol-default';
+
         if (payload.aud === 'tarefero:plataforma') {
             contexto = {
+                solicitudId,
                 actorId: payload.sub,
-                rol: 'SUPER_ADMINISTRADOR',
+                roles: ['SUPER_ADMINISTRADOR'],
                 permisos: derivarPermisos(['SUPER_ADMINISTRADOR']),
                 sesionId: payload.sesionId,
             };
@@ -72,10 +78,12 @@ export class AutenticacionGuard implements CanActivate {
             }
 
             contexto = {
+                solicitudId,
                 actorId: cuenta.id,
+                cuentaEmpresaId: cuenta.id,
                 empresaId: payload.empresaId,
                 sesionId: payload.sesionId,
-                rol: payload.rol,
+                roles: cuenta.roles,
                 permisos: derivarPermisos(cuenta.roles),
                 empleadoId: cuenta.empleadoId,
             };

@@ -14,7 +14,7 @@ import { SolicitudActualizarRolesCanalesDto } from '../dtos/solicitud-actualizar
 import { SolicitudVincularEmpleadoDto } from '../dtos/solicitud-vincular-empleado.dto';
 import { FiltrosListadoCuentasDto } from '../dtos/filtros-listado-cuentas.dto';
 import { ContextoUsuario } from '../decoradores/contexto-usuario.decorador';
-import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import type { CuentaEmpresaLectura, ResultadoListadoCuentas } from '../../aplicacion/puertos/consulta-cuentas-empresa.puerto';
 
 @Controller('empresas/:empresaId/cuentas')

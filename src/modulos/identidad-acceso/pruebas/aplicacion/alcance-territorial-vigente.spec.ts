@@ -6,7 +6,7 @@ import { RepositorioSesiones } from '../../dominio/repositorios/repositorio-sesi
 import { ResolvedorEmpresa } from '../../aplicacion/puertos/resolvedor-empresa.puerto';
 import { Reloj } from '../../aplicacion/puertos/reloj.puerto';
 import { ConsultaAsignacionesTerritoriales } from '../../aplicacion/puertos/consulta-asignaciones-territoriales.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { SesionEmpresa } from '../../dominio/entidades/sesion-empresa.entidad';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';
@@ -69,13 +69,14 @@ describe('T06 — Catálogo de Permisos y Alcance Territorial Vigente (ACC-UC-00
                     hashTokenRenovacion: 'hash-renovacion',
                 }),
             ),
-            revocar: jest.fn().mockResolvedValue(undefined),
             revocarFamilia: jest.fn().mockResolvedValue(undefined),
             revocarTodasDeCuenta: jest.fn().mockResolvedValue(undefined),
-            revocarPorEmpresa: jest.fn().mockResolvedValue(undefined),
+            buscarPorHashTokenRenovacion: jest.fn().mockResolvedValue(null),
+            buscarPorFamiliaId: jest.fn().mockResolvedValue([]),
         };
         resolvedorEmpresa = {
             buscarPorId: jest.fn().mockResolvedValue({ id: EMPRESA_ID, nombre: 'Empresa Test', estado: 'ACTIVA' }),
+            buscarPorAlias: jest.fn().mockResolvedValue(null),
         };
         reloj = { ahora: jest.fn().mockReturnValue(new Date()) };
         consultaAsignaciones = {

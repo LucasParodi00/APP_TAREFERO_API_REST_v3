@@ -1,5 +1,5 @@
 import { RepositorioAsignacionesTerritoriales } from '../../dominio/repositorios/repositorio-asignaciones-territoriales';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { AsignacionTerritorialLectura } from '../puertos/consulta-asignaciones-territoriales.puerto';
 import { AccesoDenegado, ConflictoVersionOptimista } from '../errores/errores-aplicacion';
 import { EmpresaFueraDeAlcance, AsignacionTerritorialNoEncontrada } from '../../dominio/errores/errores-identidad-acceso';

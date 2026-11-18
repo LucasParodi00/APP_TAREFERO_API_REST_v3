@@ -10,7 +10,7 @@ import { CanalAcceso } from '../../dominio/enumeraciones/canal-acceso.enum';
 import { SesionEmpresa } from '../../dominio/entidades/sesion-empresa.entidad';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';
-import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 
 describe('T14 — Guardias de Autenticación, Autorización y ContextoSolicitud (ACC)', () => {
     let reflectorMock: jest.Mocked<Reflector>;
@@ -162,7 +162,7 @@ describe('T14 — Guardias de Autenticación, Autorización y ContextoSolicitud 
         const contexto = req.contexto as ContextoSolicitud;
         expect(contexto.actorId).toBe('cuenta-1');
         expect(contexto.empresaId).toBe('empresa-1');
-        expect(contexto.rol).toBe(RolCodigo.ADMINISTRADOR);
+        expect(contexto.roles).toContain(RolCodigo.ADMINISTRADOR);
         expect(contexto.permisos).toContain('ACC-UC-001');
     });
 

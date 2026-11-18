@@ -9,7 +9,7 @@ import { ResolvedorEmpresa } from '../../aplicacion/puertos/resolvedor-empresa.p
 import { ServicioHash } from '../../aplicacion/puertos/servicio-hash.puerto';
 import { GeneradorTokens } from '../../aplicacion/puertos/generador-tokens.puerto';
 import { Reloj } from '../../aplicacion/puertos/reloj.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { SesionEmpresa } from '../../dominio/entidades/sesion-empresa.entidad';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';
@@ -226,8 +226,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new ConsultarAutorizacionVigente(repoCuentas, repoSesiones, resolvedorEmpresa, reloj);
 
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: CUENTA_ID,
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 sesionId: SESION_ID,
                 permisos: ['ACC-UC-001', 'ACC-UC-003'],
@@ -257,8 +258,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new ConsultarAutorizacionVigente(repoCuentas, repoSesiones, resolvedorEmpresa, reloj);
 
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: CUENTA_ID,
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 sesionId: SESION_ID,
                 permisos: ['ACC-UC-003'],
@@ -319,8 +321,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new CambiarContrasenia(repoCuentas, repoSesiones, servicioHash, reloj);
 
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: CUENTA_ID,
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 sesionId: SESION_ID,
                 permisos: ['ACC-UC-004'],
@@ -343,8 +346,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new CambiarContrasenia(repoCuentas, repoSesiones, servicioHash, reloj);
 
             const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-1',
                 actorId: CUENTA_ID,
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 sesionId: SESION_ID,
                 permisos: ['ACC-UC-004'],
@@ -367,8 +371,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new RestablecerContrasenia(repoCuentas, repoSesiones, servicioHash, reloj);
 
             const contextoAdmin: ContextoSolicitud = {
+                solicitudId: 'sol-admin',
                 actorId: 'admin-1',
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 permisos: ['ACC-UC-005'],
             };
@@ -391,8 +396,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new RestablecerContrasenia(repoCuentas, repoSesiones, servicioHash, reloj);
 
             const contextoAdmin: ContextoSolicitud = {
+                solicitudId: 'sol-admin',
                 actorId: 'admin-1',
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 permisos: ['ACC-UC-005'],
             };
@@ -415,8 +421,9 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
             const casoDeUso = new RestablecerContrasenia(repoCuentas, repoSesiones, servicioHash, reloj);
 
             const contextoAdmin: ContextoSolicitud = {
+                solicitudId: 'sol-admin',
                 actorId: 'admin-1',
-                rol: 'ADMINISTRADOR',
+                roles: ['ADMINISTRADOR'],
                 empresaId: EMPRESA_ID,
                 permisos: ['ACC-UC-005'],
             };

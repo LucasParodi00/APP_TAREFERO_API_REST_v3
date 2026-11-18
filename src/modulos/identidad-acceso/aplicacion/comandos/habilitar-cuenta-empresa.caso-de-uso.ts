@@ -3,7 +3,7 @@ import { ResolvedorEmpresa } from '../puertos/resolvedor-empresa.puerto';
 import { VerificadorCupoAcceso } from '../puertos/verificador-cupo-acceso.puerto';
 import { VerificadorEmpleado } from '../puertos/verificador-empleado.puerto';
 import { ServicioHash } from '../puertos/servicio-hash.puerto';
-import { ContextoSolicitud } from '../puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { CuentaEmpresaLectura } from '../puertos/consulta-cuentas-empresa.puerto';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';

@@ -11,7 +11,7 @@ import { VerificadorEmpleado } from '../../aplicacion/puertos/verificador-emplea
 import { ServicioHash } from '../../aplicacion/puertos/servicio-hash.puerto';
 import { Reloj } from '../../aplicacion/puertos/reloj.puerto';
 import { ConsultaCuentasEmpresa } from '../../aplicacion/puertos/consulta-cuentas-empresa.puerto';
-import { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
+import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
 import { EstadoCuenta } from '../../dominio/enumeraciones/estado-cuenta.enum';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
@@ -45,8 +45,9 @@ describe('T05 — Gestión de Cuentas de Empresa (ACC)', () => {
     let consultaCuentas: jest.Mocked<ConsultaCuentasEmpresa>;
 
     const contextoAdmin: ContextoSolicitud = {
+        solicitudId: 'sol-admin',
         actorId: 'admin-1',
-        rol: 'ADMINISTRADOR',
+        roles: ['ADMINISTRADOR'],
         empresaId: EMPRESA_ID,
         permisos: ['ACC-UC-001', 'ACC-UC-008', 'ACC-UC-010', 'ACC-UC-012'],
     };
@@ -134,8 +135,9 @@ describe('T05 — Gestión de Cuentas de Empresa (ACC)', () => {
             );
 
             const contextoSinPermiso: ContextoSolicitud = {
+                solicitudId: 'sol-user',
                 actorId: 'user-1',
-                rol: 'EMPLEADO',
+                roles: ['EMPLEADO'],
                 empresaId: EMPRESA_ID,
                 permisos: [],
             };
