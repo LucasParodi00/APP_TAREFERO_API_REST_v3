@@ -205,8 +205,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
 | T01 | `8f3da89` | Completada | Enum, errores y agregado AsignacionTerritorialCapataz con invariantes y transiciones |
-| T02 | - | Completada | Puertos de repositorio, consulta paginada y proyección de alcance territorial |
-| T03 | - | Pendiente | - |
+| T02 | `e6fb075` | Completada | Puertos de repositorio, consulta paginada y proyección de alcance territorial |
+| T03 | - | Completada | Implementación de AsignarCapatazAChacra (ACC-UC-013) con validación de Cuenta, Chacra y unicidad |
 | T04 | - | Pendiente | - |
 | T05 | - | Pendiente | - |
 | T06 | - | Pendiente | - |
