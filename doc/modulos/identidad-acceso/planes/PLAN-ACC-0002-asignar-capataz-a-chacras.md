@@ -213,8 +213,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T07 | `e8ec14c` | Completada | Reemplazo del ContextoSolicitud local por el canónico de src/comun y migración integral de imports |
 | T08 | `9fa75f1` | Completada | Entidad TypeORM, mapeador y migración propia de asignaciones territoriales (D-06) |
 | T09 | `bd7f895` | Completada | Implementación de RepositorioAsignacionesTerritorialesTypeOrm y ConsultaAsignacionesTerritorialesTypeOrm |
-| T10 | - | Completada | Adaptación de ResolvedorChacraPublico de Territorio a puerto interno ACC |
-| T11 | - | Pendiente | - |
+| T10 | `2ae269e` | Completada | Adaptación de ResolvedorChacraPublico de Territorio a puerto interno ACC |
+| T11 | - | Completada | Integración de transacciones e idempotencia comunes mediante CoordinadorEscriturasTerritoriales (D-05) |
 | T12 | - | Pendiente | - |
 | T13 | - | Pendiente | - |
 | T14 | - | Pendiente | - |
