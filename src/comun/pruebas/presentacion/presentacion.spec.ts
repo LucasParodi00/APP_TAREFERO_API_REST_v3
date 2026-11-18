@@ -166,14 +166,32 @@ describe('Presentación Común - Decoradores', () => {
             expect(extraerIdempotencyKey(undefined, ctx)).toBe('clave-1234');
         });
 
-        it('debe rechazar con HTTP 400 si es requerido y falta la cabecera', () => {
+        it('debe rechazar con HTTP 400 y código CMN_IDEMPOTENCIA_INVALIDA si es requerido y falta la cabecera', () => {
             const ctx = crearMockContexto({ headers: {} });
-            expect(() => extraerIdempotencyKey({ requerido: true }, ctx)).toThrow(HttpException);
+            try {
+                extraerIdempotencyKey({ requerido: true }, ctx);
+                fail('Debió arrojar excepción');
+            } catch (error) {
+                expect(error).toBeInstanceOf(HttpException);
+                const httpError = error as HttpException;
+                expect(httpError.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+                const respuesta = httpError.getResponse() as Record<string, unknown>;
+                expect(respuesta.code).toBe('CMN_IDEMPOTENCIA_INVALIDA');
+            }
         });
 
-        it('debe rechazar con HTTP 400 si excede los 255 caracteres', () => {
+        it('debe rechazar con HTTP 400 y código CMN_IDEMPOTENCIA_INVALIDA si excede los 255 caracteres', () => {
             const ctx = crearMockContexto({ headers: { 'idempotency-key': 'a'.repeat(256) } });
-            expect(() => extraerIdempotencyKey(undefined, ctx)).toThrow(HttpException);
+            try {
+                extraerIdempotencyKey(undefined, ctx);
+                fail('Debió arrojar excepción');
+            } catch (error) {
+                expect(error).toBeInstanceOf(HttpException);
+                const httpError = error as HttpException;
+                expect(httpError.getStatus()).toBe(HttpStatus.BAD_REQUEST);
+                const respuesta = httpError.getResponse() as Record<string, unknown>;
+                expect(respuesta.code).toBe('CMN_IDEMPOTENCIA_INVALIDA');
+            }
         });
 
         it('debe existir el decorador de parámetro', () => {
