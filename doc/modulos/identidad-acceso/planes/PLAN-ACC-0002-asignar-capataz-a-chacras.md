@@ -5,7 +5,7 @@ title: 'Asignar Capataz a Chacras'
 module: 'ACC'
 task:
     - ACC-TASK-006
-status: En ejecución
+status: En verificación
 mode: estandar
 created: 2026-11-12
 updated: 2026-11-18
@@ -217,19 +217,24 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T11 | `875896d` | Completada | Integración de transacciones e idempotencia comunes mediante CoordinadorEscriturasTerritoriales (D-05) |
 | T12 | `9883ac9` | Completada | DTOs y ControladorAsignacionesTerritoriales según OpenAPI con ETag, If-Match y RFC 9457 |
 | T13 | `d54c313` | Completada | Composición de proveedores y exportaciones en IdentidadAccesoModule (D-03, D-09) |
-| T14 | - | Completada | Batería integral de pruebas de aceptación (28 escenarios), contratos Spectral, arquitectura y build |
-| T15 | - | Pendiente | - |
+| T14 | `a72f791` | Completada | Batería integral de pruebas de aceptación (28 escenarios), contratos Spectral, arquitectura y build |
+| T15 | `90c546e` | Completada | Consolidación de evidencias, actualización de estados y cierre de Fase 3 |
 
 ## 9. Evidencia
 
 | Evidencia | Resultado |
 |---|---|
 | Contratos y dependencias inspeccionados en Fase 2 | TER y COMÚN implementados; contratos públicos presentes |
-| Pruebas ejecutadas en Fase 2 | No ejecutadas: `jest` no está instalado en el workspace actual |
-| Evidencia de Fase 3 | Pendiente |
+| Pruebas ejecutadas en Fase 2 | No ejecutadas: `jest` no estaba instalado en el workspace en ese momento |
+| Pruebas completas del módulo ACC | `yarn test:modulo -- identidad-acceso`: 29 suites pasadas, 275 tests pasados |
+| Pruebas de aceptación territorial | `asignaciones-territoriales.aceptacion.spec.ts`: 28 escenarios aprobados `@ACC-UC-013` a `@ACC-UC-017` |
+| Verificación de contratos OpenAPI | `yarn test:contratos`: Spectral lint con 0 errores (5 advertencias de descripción) |
+| Verificación de arquitectura | `yarn test:arquitectura`: Dependency Cruiser con 0 violaciones |
+| Comprobación estricta de tipos | `yarn typecheck`: TypeScript `tsc --noEmit` exitoso con 0 errores |
+| Compilación de producción | `yarn build`: `nest build` exitoso sin errores |
 
 ## 10. Cierre
 
-- **Estado final:** Aprobado (Parodi Lucas - 18/11/2026).
-- **Tarea asociada:** `ACC-TASK-006` pasa a `Planificada`.
-- **Condición para Fase 3:** cambiar este plan a `Aprobado`, completar `approved_by` y actualizar la tarea según el procedimiento de Fase 2.
+- **Estado final:** En verificación (18/11/2026).
+- **Tarea asociada:** `ACC-TASK-006` pasa a `En verificación`.
+- **Condición para Fase 4:** iniciar una nueva sesión con el rol Revisor de código / QA senior (`doc/proceso/04-verificar.md`).
