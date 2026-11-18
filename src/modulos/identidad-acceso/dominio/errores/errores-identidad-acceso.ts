@@ -140,3 +140,67 @@ export class TextoNombreMostradoInvalido extends ErrorDominioIdentidadAcceso {
         super('El nombre mostrado excede los 150 caracteres.');
     }
 }
+
+export class AsignacionTerritorialExistente extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_ASIGNACION_TERRITORIAL_EXISTENTE';
+    constructor(mensaje = 'Ya existe una asignación territorial para esta Cuenta y Chacra.') {
+        super(mensaje);
+    }
+}
+
+export class TransicionAsignacionTerritorialInvalida extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_TRANSICION_ASIGNACION_TERRITORIAL_INVALIDA';
+    constructor(mensaje = 'Transición de estado de asignación territorial inválida.') {
+        super(mensaje);
+    }
+}
+
+export class EliminacionAsignacionTerritorialNoPermitida extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_ELIMINACION_ASIGNACION_TERRITORIAL_NO_PERMITIDA';
+    constructor(mensaje = 'Una asignación territorial no admite eliminación física.') {
+        super(mensaje);
+    }
+}
+
+export class CuentaCapatazNoDisponible extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_CUENTA_CAPATAZ_NO_DISPONIBLE';
+    constructor(mensaje = 'La Cuenta de Empresa debe estar ACTIVA y poseer el rol Capataz.') {
+        super(mensaje);
+    }
+}
+
+export class ChacraNoDisponible extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_CHACRA_NO_DISPONIBLE';
+    constructor(mensaje = 'La Chacra especificada no está activa o no pertenece a la Empresa.') {
+        super(mensaje);
+    }
+}
+
+export class AlcanceTerritorialInvalido extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_ALCANCE_TERRITORIAL_INVALIDO';
+    constructor(mensaje = 'El alcance territorial calculado es inválido o no admitido para la Cuenta.') {
+        super(mensaje);
+    }
+}
+
+export class AsignacionTerritorialFueraDeAlcance extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_ASIGNACION_TERRITORIAL_FUERA_DE_ALCANCE';
+    constructor(mensaje = 'La asignación territorial no se encuentra dentro del alcance del actor autorizado.') {
+        super(mensaje);
+    }
+}
+
+export class AsignacionTerritorialNoEncontrada extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_ASIGNACION_TERRITORIAL_NO_ENCONTRADA';
+    constructor(mensaje = 'La asignación territorial solicitada no existe dentro del alcance autorizado.') {
+        super(mensaje);
+    }
+}
+
+export class ValidacionTerritorialNoDisponible extends ErrorDominioIdentidadAcceso {
+    readonly codigo = 'ACC_VALIDACION_TERRITORIAL_NO_DISPONIBLE';
+    constructor(mensaje = 'No se pudo validar la Chacra con el servicio de territorio.') {
+        super(mensaje);
+    }
+}
+
