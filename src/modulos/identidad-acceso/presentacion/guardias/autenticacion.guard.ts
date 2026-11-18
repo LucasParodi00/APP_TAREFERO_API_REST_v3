@@ -12,40 +12,8 @@ import type { Reloj } from '../../aplicacion/puertos/reloj.puerto';
 import type { ContextoSolicitud } from '../../aplicacion/puertos/contexto-solicitud';
 import { ES_PUBLICO_KEY } from './publico.decorador';
 import { PERMISOS_REQUERIDOS_KEY } from './requiere-permiso.decorador';
-
-export function derivarPermisos(roles: string[]): string[] {
-    const permisos = new Set<string>();
-    for (const rol of roles) {
-        if (rol === 'SUPER_ADMINISTRADOR') {
-            [
-                'ACC-UC-001',
-                'ACC-UC-005',
-                'ACC-UC-006',
-                'ACC-UC-007',
-                'ACC-UC-008',
-                'ACC-UC-010',
-                'ACC-UC-011',
-                'ACC-UC-012',
-            ].forEach((p) => permisos.add(p));
-        } else if (rol === 'ADMINISTRADOR') {
-            [
-                'ACC-UC-001',
-                'ACC-UC-002',
-                'ACC-UC-003',
-                'ACC-UC-004',
-                'ACC-UC-005',
-                'ACC-UC-008',
-                'ACC-UC-009',
-                'ACC-UC-010',
-                'ACC-UC-011',
-                'ACC-UC-012',
-            ].forEach((p) => permisos.add(p));
-        } else if (rol === 'CAPATAZ' || rol === 'EMPLEADO') {
-            ['ACC-UC-002', 'ACC-UC-003', 'ACC-UC-004', 'ACC-UC-009'].forEach((p) => permisos.add(p));
-        }
-    }
-    return Array.from(permisos);
-}
+import { derivarPermisos } from '../../aplicacion/servicios/catalogo-permisos';
+export { derivarPermisos };
 
 @Injectable()
 export class AutenticacionGuard implements CanActivate {

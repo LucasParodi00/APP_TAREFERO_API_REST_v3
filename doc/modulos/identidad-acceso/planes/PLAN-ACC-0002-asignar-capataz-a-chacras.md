@@ -208,8 +208,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T02 | `e6fb075` | Completada | Puertos de repositorio, consulta paginada y proyección de alcance territorial |
 | T03 | `d611ea8` | Completada | Implementación de AsignarCapatazAChacra (ACC-UC-013) con validación de Cuenta, Chacra y unicidad |
 | T04 | `6aad9f0` | Completada | Implementación de Inactivar y ReactivarAsignacionTerritorial (ACC-UC-014, ACC-UC-015) con If-Match y revalidación |
-| T05 | - | Completada | Implementación de Consultar y ListarAsignacionesTerritoriales (ACC-UC-016, ACC-BR-029) con alcance por actor |
-| T06 | - | Pendiente | - |
+| T05 | `6d1d9eb` | Completada | Implementación de Consultar y ListarAsignacionesTerritoriales (ACC-UC-016, ACC-BR-029) con alcance por actor |
+| T06 | - | Completada | Implementación de ResolverAlcanceTerritorialVigente (ACC-UC-017), catálogo de permisos y proyección en autorización (ACC-UC-003) |
 | T07 | - | Pendiente | - |
 | T08 | - | Pendiente | - |
 | T09 | - | Pendiente | - |
