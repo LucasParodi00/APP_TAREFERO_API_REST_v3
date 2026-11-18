@@ -1,8 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { PersistenciaModule } from '../../infraestructura/persistencia/persistencia.module';
-import { UNIDAD_TRANSACCIONAL } from '../../aplicacion';
+import { UNIDAD_TRANSACCIONAL, EJECUTOR_IDEMPOTENTE, LIMPIADOR_IDEMPOTENCIA } from '../../aplicacion';
 import { UnidadTransaccionalTypeOrm } from '../../infraestructura/persistencia/unidad-transaccional.typeorm';
+import { EjecutorIdempotenteTypeOrm } from '../../infraestructura/persistencia/ejecutor-idempotente.typeorm';
 
 describe('PersistenciaModule (Común)', () => {
     let modulo: TestingModule;
@@ -40,5 +41,14 @@ describe('PersistenciaModule (Común)', () => {
         const ut = modulo.get<UnidadTransaccionalTypeOrm>(UNIDAD_TRANSACCIONAL);
         expect(ut).toBeDefined();
         expect(ut).toBeInstanceOf(UnidadTransaccionalTypeOrm);
+    });
+
+    it('debe proveer EJECUTOR_IDEMPOTENTE y LIMPIADOR_IDEMPOTENCIA como instancia de EjecutorIdempotenteTypeOrm', () => {
+        const ejecutor = modulo.get<EjecutorIdempotenteTypeOrm>(EJECUTOR_IDEMPOTENTE);
+        expect(ejecutor).toBeDefined();
+        expect(ejecutor).toBeInstanceOf(EjecutorIdempotenteTypeOrm);
+
+        const limpiador = modulo.get<EjecutorIdempotenteTypeOrm>(LIMPIADOR_IDEMPOTENCIA);
+        expect(limpiador).toBe(ejecutor);
     });
 });

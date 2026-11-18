@@ -3,6 +3,8 @@ import { DataSource } from 'typeorm';
 import { crearDataSource } from './configuracion-typeorm';
 import { UNIDAD_TRANSACCIONAL } from '../../aplicacion/puertos/unidad-transaccional.puerto';
 import { UnidadTransaccionalTypeOrm } from './unidad-transaccional.typeorm';
+import { EJECUTOR_IDEMPOTENTE, LIMPIADOR_IDEMPOTENCIA } from '../../aplicacion/puertos/ejecutor-idempotente.puerto';
+import { EjecutorIdempotenteTypeOrm } from './ejecutor-idempotente.typeorm';
 
 const proveedorDataSource: Provider = {
     provide: DataSource,
@@ -23,10 +25,23 @@ const proveedorUnidadTransaccional: Provider = {
     inject: [DataSource],
 };
 
+const proveedorEjecutorIdempotente: Provider = {
+    provide: EJECUTOR_IDEMPOTENTE,
+    useFactory: (dataSource: DataSource, unidadTransaccional: UnidadTransaccionalTypeOrm): EjecutorIdempotenteTypeOrm => {
+        return new EjecutorIdempotenteTypeOrm(dataSource, unidadTransaccional);
+    },
+    inject: [DataSource, UNIDAD_TRANSACCIONAL],
+};
+
+const proveedorLimpiadorIdempotencia: Provider = {
+    provide: LIMPIADOR_IDEMPOTENCIA,
+    useExisting: EJECUTOR_IDEMPOTENTE,
+};
+
 @Global()
 @Module({
-    providers: [proveedorDataSource, proveedorUnidadTransaccional],
-    exports: [DataSource, UNIDAD_TRANSACCIONAL],
+    providers: [proveedorDataSource, proveedorUnidadTransaccional, proveedorEjecutorIdempotente, proveedorLimpiadorIdempotencia],
+    exports: [DataSource, UNIDAD_TRANSACCIONAL, EJECUTOR_IDEMPOTENTE, LIMPIADOR_IDEMPOTENCIA],
 })
 export class PersistenciaModule implements OnModuleDestroy {
     constructor(private readonly dataSource: DataSource) {}
