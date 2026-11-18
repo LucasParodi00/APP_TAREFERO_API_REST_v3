@@ -204,8 +204,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
-| T01 | - | Completada | Enum, errores y agregado AsignacionTerritorialCapataz con invariantes y transiciones |
-| T02 | - | Pendiente | - |
+| T01 | `8f3da89` | Completada | Enum, errores y agregado AsignacionTerritorialCapataz con invariantes y transiciones |
+| T02 | - | Completada | Puertos de repositorio, consulta paginada y proyección de alcance territorial |
 | T03 | - | Pendiente | - |
 | T04 | - | Pendiente | - |
 | T05 | - | Pendiente | - |
