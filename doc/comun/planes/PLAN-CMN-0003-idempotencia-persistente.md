@@ -4,7 +4,7 @@ id: PLAN-CMN-0003
 title: "Implementar idempotencia persistente transversal"
 module: "CMN"
 task: CMN-TASK-003
-status: En ejecución
+status: En verificación
 mode: estandar
 created: 2026-11-13
 updated: 2026-11-18
@@ -118,23 +118,31 @@ No hay cambios funcionales. El plan implementa la convención global aprobada y 
 
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
-| T01 | | Pendiente | |
-| T02 | | Pendiente | |
-| T03 | | Pendiente | |
-| T04 | | Pendiente | |
-| T05 | | Pendiente | |
-| T06 | | Pendiente | |
-| T07 | | Pendiente | |
-| T08 | | Pendiente | |
+| T01 | bc2bb28 | Completada | Objetos de valor ClaveIdempotencia, HuellaSolicitud, ResultadoIdempotente y errores CMN_IDEMPOTENCIA_* |
+| T02 | 6703fe1 | Completada | Puerto EjecutorIdempotente, LimpiadorIdempotencia y modelos desacoplados de frameworks |
+| T03 | a880327 | Completada | Decorador IdempotencyKey unificado con código CMN_IDEMPOTENCIA_INVALIDA en RFC 9457 |
+| T04 | 21e5141 | Completada | Migración técnica 1731450001000-CrearTablaRegistrosIdempotencia.ts con índices compuestos |
+| T05 | 140e5d4 | Completada | EjecutorIdempotenteTypeOrm con bloqueo pesimista FOR UPDATE y confirmación atómica |
+| T06 | 5232aa8 | Completada | LimpiadorIdempotencia en lotes acotados con filtro por expira_en y estado CONFIRMADO |
+| T07 | a9a3faf | Completada | Pruebas de integración con PostgreSQL real (atomicidad, replay, conflicto y retención) |
+| T08 | f7bcda6 | Completada | Verificación global integral y registro de evidencia en secciones 8 y 9 |
 
 ## 9. Evidencia
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| | NOT RUN | | Fase 2 no implementa ni afirma resultados de ejecución |
+| Formato | PASS | `yarn format:check` | All matched files use Prettier code style! en 2.80s |
+| Lint | PASS | `yarn lint` | 0 errors, 0 warnings en 11.21s |
+| Tipos | PASS | `yarn typecheck` | tsc --noEmit finalizado exitosamente en 2.67s |
+| Build | PASS | `yarn build` | nest build finalizado exitosamente en 17.95s |
+| Unitarias globales | PASS | `yarn test` | 63 suites pasadas, 556 tests pasados en 16.07s |
+| Cobertura común | PASS | `yarn test:coverage --collectCoverageFrom="src/comun/**/*.ts" --testPathPatterns=src/comun` | 19 suites pasadas, 145 tests de común en verde en 5.87s |
+| Arquitectura | PASS | `yarn test:arquitectura` | 347 módulos, 1302 dependencias analizadas con Dependency Cruiser, 0 violaciones |
+| Integración real | PASS | `yarn test:integracion` | 13 suites pasadas, 61 tests pasados en 3.17s contra PostgreSQL real |
+| E2E de composición | PASS | `yarn test:e2e` | 1 suite pasada, 1 test pasado en 2.76s levantando AppModule completo |
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente de Fase 3 y revisión independiente en Fase 4.
-- **Tarea que pasa a Completada:** `CMN-TASK-003`.
-- **Revisor:** Pendiente.
+- **Conformidad:** Completada Fase 3 con todas las tareas T01 a T08 finalizadas y controles en verde. Estado del plan: `En verificación`.
+- **Tarea asociada:** `CMN-TASK-003`.
+- **Revisor:** Pendiente de Fase 4 en sesión independiente.
