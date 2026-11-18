@@ -211,8 +211,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T05 | `6d1d9eb` | Completada | Implementación de Consultar y ListarAsignacionesTerritoriales (ACC-UC-016, ACC-BR-029) con alcance por actor |
 | T06 | `2d82dbf` | Completada | Implementación de ResolverAlcanceTerritorialVigente (ACC-UC-017), catálogo de permisos y proyección en autorización (ACC-UC-003) |
 | T07 | `e8ec14c` | Completada | Reemplazo del ContextoSolicitud local por el canónico de src/comun y migración integral de imports |
-| T08 | - | Completada | Entidad TypeORM, mapeador y migración propia de asignaciones territoriales (D-06) |
-| T09 | - | Pendiente | - |
+| T08 | `9fa75f1` | Completada | Entidad TypeORM, mapeador y migración propia de asignaciones territoriales (D-06) |
+| T09 | - | Completada | Implementación de RepositorioAsignacionesTerritorialesTypeOrm y ConsultaAsignacionesTerritorialesTypeOrm |
 | T10 | - | Pendiente | - |
 | T11 | - | Pendiente | - |
 | T12 | - | Pendiente | - |
