@@ -216,8 +216,8 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T10 | `2ae269e` | Completada | Adaptación de ResolvedorChacraPublico de Territorio a puerto interno ACC |
 | T11 | `875896d` | Completada | Integración de transacciones e idempotencia comunes mediante CoordinadorEscriturasTerritoriales (D-05) |
 | T12 | `9883ac9` | Completada | DTOs y ControladorAsignacionesTerritoriales según OpenAPI con ETag, If-Match y RFC 9457 |
-| T13 | - | Completada | Composición de proveedores y exportaciones en IdentidadAccesoModule (D-03, D-09) |
-| T14 | - | Pendiente | - |
+| T13 | `d54c313` | Completada | Composición de proveedores y exportaciones en IdentidadAccesoModule (D-03, D-09) |
+| T14 | - | Completada | Batería integral de pruebas de aceptación (28 escenarios), contratos Spectral, arquitectura y build |
 | T15 | - | Pendiente | - |
 
 ## 9. Evidencia
