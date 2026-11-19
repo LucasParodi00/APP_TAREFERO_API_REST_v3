@@ -10,8 +10,8 @@ import type { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repos
 import { RELOJ } from '../../aplicacion/puertos/reloj.puerto';
 import type { Reloj } from '../../aplicacion/puertos/reloj.puerto';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
+import { PERMISOS_REQUERIDOS_KEY } from '../../../../comun/presentacion';
 import { ES_PUBLICO_KEY } from './publico.decorador';
-import { PERMISOS_REQUERIDOS_KEY } from './requiere-permiso.decorador';
 import { derivarPermisos } from '../../aplicacion/servicios/catalogo-permisos';
 export { derivarPermisos };
 
@@ -49,10 +49,7 @@ export class AutenticacionGuard implements CanActivate {
 
         let contexto: ContextoSolicitud;
 
-        const solicitudId =
-            (req.headers['x-request-id'] as string) ||
-            (req.headers['x-solicitud-id'] as string) ||
-            'sol-default';
+        const solicitudId = (req.headers['x-request-id'] as string) || (req.headers['x-solicitud-id'] as string) || 'sol-default';
 
         if (payload.aud === 'tarefero:plataforma') {
             contexto = {

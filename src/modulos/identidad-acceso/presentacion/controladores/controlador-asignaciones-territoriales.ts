@@ -1,20 +1,9 @@
-import {
-    Body,
-    Controller,
-    Get,
-    HttpCode,
-    HttpStatus,
-    Param,
-    Post,
-    Query,
-    Res,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, Res } from '@nestjs/common';
 import type { Response } from 'express';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { HuellaSolicitud } from '../../../../comun/dominio';
-import { IdempotencyKey, VersionIfMatch } from '../../../../comun/presentacion';
+import { IdempotencyKey, VersionIfMatch, RequierePermiso } from '../../../../comun/presentacion';
 import { ContextoUsuario } from '../decoradores/contexto-usuario.decorador';
-import { RequierePermiso } from '../guardias/requiere-permiso.decorador';
 import { SolicitudAsignacionTerritorialDto } from '../dtos/solicitud-asignacion-territorial.dto';
 import { FiltrosListadoAsignacionesTerritorialesDto } from '../dtos/filtros-listado-asignaciones-territoriales.dto';
 import { CoordinadorEscriturasTerritoriales } from '../../aplicacion/servicios/coordinador-escrituras-territoriales';
