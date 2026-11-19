@@ -39,3 +39,15 @@ module: "CMN"
 - **Depende de:** `CMN-TASK-001`, `CMN-TASK-002`; convenciones.md §3.4; `ADR-0013`.
 - **Plan:** `planes/PLAN-CMN-0003-idempotencia-persistente.md`
 - **Bloqueo:** Ninguno para planificación. Su ejecución requiere el bootstrap y la unidad transaccional de `CMN-TASK-002`.
+
+## CMN-TASK-004 — Promover el decorador @RequierePermiso a src/comun/presentacion
+
+- **Épica:** Transversal / Arquitectura
+- **Tipo:** Técnica
+- **Estado:** En curso
+- **Prioridad:** Alta
+- **Alcance:** Promover la constante `PERMISOS_REQUERIDOS_KEY` y el decorador `@RequierePermiso` desde `src/modulos/identidad-acceso/presentacion/guardias/` hacia `src/comun/presentacion/decoradores/`, exportarlos a través de `src/comun/presentacion/index.ts`, añadir pruebas unitarias dedicadas en `src/comun/pruebas/presentacion/`, y migrar los consumidores de `ACC` (`autenticacion.guard.ts` y controladores) para que consuman el decorador canónico desde `src/comun/presentacion`.
+- **Depende de:** `CMN-TASK-001`; `ADR-0011`; `ADR-0012`; `ADR-0013`.
+- **Plan:** `planes/PLAN-CMN-0004-promover-decorador-requiere-permiso.md`
+- **Bloqueo:** Ninguno.
+
