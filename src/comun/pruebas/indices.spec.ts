@@ -65,6 +65,8 @@ describe('Común - Verificación de APIs públicas por capa (index.ts)', () => {
         expect(Presentacion.ContextoUsuario).toBeDefined();
         expect(Presentacion.VersionIfMatch).toBeDefined();
         expect(Presentacion.IdempotencyKey).toBeDefined();
+        expect(Presentacion.RequierePermiso).toBeDefined();
+        expect(Presentacion.PERMISOS_REQUERIDOS_KEY).toBeDefined();
         expect(Presentacion.FiltroExcepcionesRfc9457).toBeDefined();
     });
 });
