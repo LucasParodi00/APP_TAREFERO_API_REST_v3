@@ -4,7 +4,7 @@ id: PLAN-CMN-0004
 title: "Promover el decorador @RequierePermiso a src/comun/presentacion"
 module: "CMN"
 task: CMN-TASK-004
-status: En ejecución
+status: En verificación
 mode: estandar
 created: 2026-11-19
 updated: 2026-11-19
@@ -98,10 +98,10 @@ Secciones 1–7: las escribe el planificador. 8: el implementador. 9–10: el re
 
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
-| T01 | | Pendiente | |
-| T02 | | Pendiente | |
-| T03 | | Pendiente | |
-| T04 | | Pendiente | |
+| T01 | af9b3e3 | Completado | Promovido decorador y constante con pruebas unitarias en `src/comun/presentacion/` |
+| T02 | 6b05414 | Completado | Actualizada verificación de índices públicos en `indices.spec.ts` |
+| T03 | c3f50f4 | Completado | Migrados guardias y controladores en ACC hacia `@comun/presentacion`, eliminado decorador redundante |
+| T04 | d08f0ce | Completado | Verificación integral de calidad (pruebas unitarias, integración, arquitectura, tipos, build y estilo) |
 
 ## 9. Evidencia
 
