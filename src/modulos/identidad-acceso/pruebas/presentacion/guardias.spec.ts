@@ -204,4 +204,176 @@ describe('T14 — Guardias de Autenticación, Autorización y ContextoSolicitud 
         const { ctx } = crearMockExecutionContext({ authorization: 'Bearer token-valido' });
         await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
     });
+
+    describe('Emisión de permisos de Contexto Productivo (CUL) en AutenticacionGuard (PLAN-ACC-0003, D-01, D-03)', () => {
+        it('emite CUL-UC-001 y CUL-UC-002 para tokens de plataforma (SUPER_ADMINISTRADOR) y niega CUL-UC-012 y CUL-UC-013', async () => {
+            reflectorMock.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(undefined);
+
+            generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
+                sub: 'superadmin-1',
+                sesionId: 'sesion-plataforma-1',
+                rol: RolCodigo.SUPER_ADMINISTRADOR,
+                aud: 'tarefero:plataforma',
+            });
+
+            const { ctx, req } = crearMockExecutionContext({ authorization: 'Bearer token-superadmin' });
+            const resultado = await guard.canActivate(ctx);
+
+            expect(resultado).toBe(true);
+            const contexto = req.contexto as ContextoSolicitud;
+            expect(contexto.roles).toContain(RolCodigo.SUPER_ADMINISTRADOR);
+            expect(contexto.permisos).toContain('CUL-UC-001');
+            expect(contexto.permisos).toContain('CUL-UC-002');
+            expect(contexto.permisos).not.toContain('CUL-UC-012');
+            expect(contexto.permisos).not.toContain('CUL-UC-013');
+        });
+
+        it('emite CUL-UC-002, CUL-UC-012 y CUL-UC-013 para Cuenta de Empresa con rol ADMINISTRADOR y niega CUL-UC-001', async () => {
+            reflectorMock.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(undefined);
+
+            generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
+                sub: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                sesionId: 'sesion-1',
+                rol: RolCodigo.ADMINISTRADOR,
+                aud: 'tarefero:tenant',
+            });
+
+            const sesionActiva = SesionEmpresa.crear({
+                id: 'sesion-1',
+                cuentaEmpresaId: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                canal: CanalAcceso.WEB,
+                creadaEn: new Date(),
+                venceEn: new Date(Date.now() + 100000),
+                hashTokenRenovacion: 'hash',
+                familiaId: 'fam-1',
+            });
+            repoSesionesMock.buscarPorId.mockResolvedValue(sesionActiva);
+
+            const cuentaAdmin = CuentaEmpresa.crear({
+                id: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                correoAcceso: CorreoAcceso.crear('admin@yerba.com'),
+                credencialHash: '$hash',
+                accesoWeb: true,
+                accesoMovil: false,
+                roles: [RolCodigo.ADMINISTRADOR],
+            });
+            repoCuentasMock.buscarPorId.mockResolvedValue(cuentaAdmin);
+
+            const { ctx, req } = crearMockExecutionContext({ authorization: 'Bearer token-admin' });
+            const resultado = await guard.canActivate(ctx);
+
+            expect(resultado).toBe(true);
+            const contexto = req.contexto as ContextoSolicitud;
+            expect(contexto.roles).toContain(RolCodigo.ADMINISTRADOR);
+            expect(contexto.permisos).toContain('CUL-UC-002');
+            expect(contexto.permisos).toContain('CUL-UC-012');
+            expect(contexto.permisos).toContain('CUL-UC-013');
+            expect(contexto.permisos).not.toContain('CUL-UC-001');
+        });
+
+        it('no emite permisos CUL para Cuenta de Empresa con rol CAPATAZ o EMPLEADO', async () => {
+            reflectorMock.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(undefined);
+
+            generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
+                sub: 'cuenta-capataz-1',
+                empresaId: 'empresa-1',
+                sesionId: 'sesion-cap',
+                rol: RolCodigo.CAPATAZ,
+                aud: 'tarefero:tenant',
+            });
+
+            const sesionActiva = SesionEmpresa.crear({
+                id: 'sesion-cap',
+                cuentaEmpresaId: 'cuenta-capataz-1',
+                empresaId: 'empresa-1',
+                canal: CanalAcceso.MOVIL,
+                creadaEn: new Date(),
+                venceEn: new Date(Date.now() + 100000),
+                hashTokenRenovacion: 'hash',
+                familiaId: 'fam-cap',
+            });
+            repoSesionesMock.buscarPorId.mockResolvedValue(sesionActiva);
+
+            const cuentaCapataz = CuentaEmpresa.crear({
+                id: 'cuenta-capataz-1',
+                empresaId: 'empresa-1',
+                empleadoId: '019313ea-1111-7000-8000-000000000088',
+                correoAcceso: CorreoAcceso.crear('capataz@yerba.com'),
+                credencialHash: '$hash',
+                accesoWeb: false,
+                accesoMovil: true,
+                roles: [RolCodigo.CAPATAZ],
+            });
+            repoCuentasMock.buscarPorId.mockResolvedValue(cuentaCapataz);
+
+            const { ctx, req } = crearMockExecutionContext({ authorization: 'Bearer token-capataz' });
+            const resultado = await guard.canActivate(ctx);
+
+            expect(resultado).toBe(true);
+            const contexto = req.contexto as ContextoSolicitud;
+            expect(contexto.permisos).not.toContain('CUL-UC-001');
+            expect(contexto.permisos).not.toContain('CUL-UC-002');
+            expect(contexto.permisos).not.toContain('CUL-UC-012');
+            expect(contexto.permisos).not.toContain('CUL-UC-013');
+        });
+
+        it('rechaza con 403 cuando Administrador intenta acceder a endpoint que requiere CUL-UC-001 (reservado a SuperAdmin)', async () => {
+            reflectorMock.getAllAndOverride
+                .mockReturnValueOnce(false)
+                .mockReturnValueOnce(['CUL-UC-001']);
+
+            generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
+                sub: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                sesionId: 'sesion-1',
+                rol: RolCodigo.ADMINISTRADOR,
+                aud: 'tarefero:tenant',
+            });
+
+            const sesionActiva = SesionEmpresa.crear({
+                id: 'sesion-1',
+                cuentaEmpresaId: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                canal: CanalAcceso.WEB,
+                creadaEn: new Date(),
+                venceEn: new Date(Date.now() + 100000),
+                hashTokenRenovacion: 'hash',
+                familiaId: 'fam-1',
+            });
+            repoSesionesMock.buscarPorId.mockResolvedValue(sesionActiva);
+
+            const cuentaAdmin = CuentaEmpresa.crear({
+                id: 'cuenta-admin-1',
+                empresaId: 'empresa-1',
+                correoAcceso: CorreoAcceso.crear('admin@yerba.com'),
+                credencialHash: '$hash',
+                accesoWeb: true,
+                accesoMovil: false,
+                roles: [RolCodigo.ADMINISTRADOR],
+            });
+            repoCuentasMock.buscarPorId.mockResolvedValue(cuentaAdmin);
+
+            const { ctx } = crearMockExecutionContext({ authorization: 'Bearer token-admin' });
+            await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
+        });
+
+        it('rechaza con 403 cuando SuperAdministrador intenta acceder a endpoint de tenant que requiere CUL-UC-012', async () => {
+            reflectorMock.getAllAndOverride
+                .mockReturnValueOnce(false)
+                .mockReturnValueOnce(['CUL-UC-012']);
+
+            generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
+                sub: 'superadmin-1',
+                sesionId: 'sesion-plataforma-1',
+                rol: RolCodigo.SUPER_ADMINISTRADOR,
+                aud: 'tarefero:plataforma',
+            });
+
+            const { ctx } = crearMockExecutionContext({ authorization: 'Bearer token-superadmin' });
+            await expect(guard.canActivate(ctx)).rejects.toThrow(ForbiddenException);
+        });
+    });
 });
