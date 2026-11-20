@@ -70,3 +70,14 @@ module: 'ACC'
 - **Depende de:** `ACC-TASK-005`; contrato público de validación de Chacras de `TER`; `ACC-DEP-004`; `TER-DEP-002`; `CMN-TASK-002`; `CMN-TASK-003`.
 - **Plan:** `planes/PLAN-ACC-0002-asignar-capataz-a-chacras.md`
 - **Bloqueo:** Ninguno. Plan `PLAN-ACC-0002` aprobado por el Ingeniero el 18/11/2026.
+
+## ACC-TASK-007 — Emitir permisos de Contexto productivo en el contexto autorizado
+
+- **Épica:** `EPIC-002`
+- **Tipo:** Implementación
+- **Estado:** En verificación
+- **Prioridad:** Alta
+- **Alcance:** `ACC-UC-003`, `ACC-DEP-004`; emisión de los permisos definidos por la matriz de autorización de `CUL-UC-001`, `CUL-UC-002`, `CUL-UC-012` y `CUL-UC-013` mediante el `ContextoSolicitud` canónico, conforme a `ADR-0011`.
+- **Depende de:** `ACC-TASK-003`, `CUL-TASK-001`; `CUL-DEP-003`.
+- **Plan:** `planes/PLAN-ACC-0003-emitir-permisos-contexto-productivo.md`
+- **Bloqueo:** Ninguno. La matriz de autorización de CUL y el contrato canónico de permisos están aprobados.
