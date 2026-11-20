@@ -242,8 +242,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
-| T01 | | Completada | Enumeraciones, errores RFC 9457 y objetos de valor con normalización y esquemas de validación seguros |
-| T02–T18 | | Pendiente | |
+| T01 | 1f3783e | Completada | Enumeraciones, errores RFC 9457 y objetos de valor con normalización y esquemas de validación seguros |
+| T02 | | Completada | Raíces Cultivo y Variedad con normalización, pertenencia, inactivación y prohibición de borrado histórico |
+| T03–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
