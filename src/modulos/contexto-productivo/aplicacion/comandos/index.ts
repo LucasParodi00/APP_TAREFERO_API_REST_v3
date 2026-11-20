@@ -4,3 +4,7 @@ export * from './inactivar-cultivo.caso-de-uso';
 export * from './crear-variedad.caso-de-uso';
 export * from './modificar-variedad.caso-de-uso';
 export * from './inactivar-variedad.caso-de-uso';
+export * from './habilitar-cultivo-empresa.caso-de-uso';
+export * from './inhabilitar-cultivo-empresa.caso-de-uso';
+export * from './habilitar-variedad-empresa.caso-de-uso';
+export * from './inhabilitar-variedad-empresa.caso-de-uso';
