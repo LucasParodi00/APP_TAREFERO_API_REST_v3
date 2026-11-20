@@ -162,6 +162,7 @@ export class RestriccionOperativa {
         if (cambios.mensajeOperativo) {
             this._mensajeOperativo = cambios.mensajeOperativo;
         }
+        this._version += 1;
         this._actualizadoEn = FechaHoraUtc.desdeDate(new Date());
     }
 
@@ -173,6 +174,7 @@ export class RestriccionOperativa {
         this._anuladaPorCuentaId = anuladaPorCuentaId;
         this._motivoAnulacion = motivo;
         this._anuladaEn = fechaHora ?? FechaHoraUtc.desdeDate(new Date());
+        this._version += 1;
         this._actualizadoEn = this._anuladaEn;
     }
 }

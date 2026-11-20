@@ -22,32 +22,32 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Tipo:** Especificación
 - **Estado:** Completada
 - **Prioridad:** Alta
-- **Alcance:** Todo el brief; `LAB-UC-001` a `LAB-UC-014`
+- **Alcance:** Todo el brief; `LAB-UC-001` a `LAB-UC-014`, con `LAB-UC-002` y `LAB-UC-011` retirados
 - **Depende de:** Ninguna
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno. Especificación aprobada por el Ingeniero el 06/11/2026.
+- **Bloqueo:** Ninguno. Especificación aprobada por el Ingeniero el 06/11/2026 y reconciliada con PER por decisión expresa del 2026-11-19.
 
-## LAB-TASK-002 — Administrar Tipos de Labor y su configuración
+## LAB-TASK-002 — Administrar Tipos de Labor
 
 - **Épica:** `EPIC-006`
 - **Tipo:** Implementación
 - **Estado:** Lista
 - **Prioridad:** Alta
-- **Alcance:** `LAB-UC-001`, `LAB-UC-002`
-- **Depende de:** `LAB-TASK-001`; contratos de `LAB-DEP-001`, `LAB-DEP-004`, `LAB-DEP-005`, `LAB-DEP-008`
+- **Alcance:** `LAB-UC-001`; `LAB-UC-002` retirado sin implementación
+- **Depende de:** `LAB-TASK-001`; contratos de `LAB-DEP-001`, `LAB-DEP-005`, `LAB-DEP-008`; `ADR-0015`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno. El impacto sobre PER está registrado en `LAB-DEP-004` y deberá resolverse antes de planificar la integración remunerativa.
+- **Bloqueo:** Ninguno. `ADR-0015` fue aceptado el 2026-11-19.
 
 ## LAB-TASK-003 — Planificar y mantener Órdenes de Labor
 
 - **Épica:** `EPIC-006`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Bloqueada
 - **Prioridad:** Alta
 - **Alcance:** `LAB-UC-003`, `LAB-UC-004`
-- **Depende de:** `LAB-TASK-001`, `LAB-TASK-002`; contratos de `LAB-DEP-002`, `LAB-DEP-003`, `LAB-DEP-004`, `LAB-DEP-006`, `LAB-DEP-008`
+- **Depende de:** `LAB-TASK-001`, `LAB-TASK-002`; contratos de `LAB-DEP-002`, `LAB-DEP-003`, `LAB-DEP-004`, `LAB-DEP-006`, `LAB-DEP-008`, `LAB-DEP-011`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno.
+- **Bloqueo:** Contrato funcional con OBS para `LAB-DEP-011`.
 
 ## LAB-TASK-004 — Registrar y operar ejecuciones de Labor
 
@@ -58,18 +58,18 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Alcance:** `LAB-UC-005` a `LAB-UC-008`
 - **Depende de:** `LAB-TASK-001`, `LAB-TASK-002`; contratos de `LAB-DEP-002` a `LAB-DEP-006`, `LAB-DEP-008`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno.
+- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación.
 
-## LAB-TASK-005 — Confirmar, corregir y remunerar ejecuciones
+## LAB-TASK-005 — Confirmar y corregir ejecuciones
 
 - **Épica:** `EPIC-006`
 - **Tipo:** Implementación
 - **Estado:** Lista
 - **Prioridad:** Alta
-- **Alcance:** `LAB-UC-009` a `LAB-UC-011`
-- **Depende de:** `LAB-TASK-004`; contratos de `LAB-DEP-004`, `LAB-DEP-005`, `LAB-DEP-008`
+- **Alcance:** `LAB-UC-009`, `LAB-UC-010`
+- **Depende de:** `LAB-TASK-004`; contratos de `LAB-DEP-005`, `LAB-DEP-008`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno. El impacto sobre PER está registrado en `LAB-DEP-004` y deberá resolverse antes de planificar la integración remunerativa.
+- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación.
 
 ## LAB-TASK-006 — Conciliar tiempos y consultar historia
 
@@ -80,7 +80,7 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Alcance:** `LAB-UC-012`, `LAB-UC-013`
 - **Depende de:** `LAB-TASK-004`, `LAB-TASK-005`; contratos de `LAB-DEP-002`, `LAB-DEP-004`, `LAB-DEP-008`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno.
+- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación.
 
 ## LAB-TASK-007 — Proveer hechos e integrar módulos consumidores
 
@@ -91,4 +91,4 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Alcance:** `LAB-UC-014`
 - **Depende de:** `LAB-TASK-004`, `LAB-TASK-005`; contratos de `LAB-DEP-004`, `LAB-DEP-005`, `LAB-DEP-007`, `LAB-DEP-008`, `LAB-DEP-009`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno. Los contratos de integración se concretarán durante la planificación correspondiente.
+- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación y proveer a PER hechos individuales sin montos ni repartos monetarios.

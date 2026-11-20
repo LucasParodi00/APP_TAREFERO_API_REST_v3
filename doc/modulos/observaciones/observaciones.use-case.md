@@ -44,7 +44,7 @@ La distribución fue aprobada mediante `OBS-Q-016`.
 
 ### OBS-UC-001 — Administrar Tipos de Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador.
 - **Objetivo:** Mantener los tipos configurables que utiliza su Empresa cliente.
 - **Requerimientos:** `OBS-REQ-005`.
@@ -102,7 +102,7 @@ Escenario: Capataz sin permiso de configuración
 
 ### OBS-UC-002 — Iniciar historial fenológico
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL como sistema participante.
 - **Objetivo:** Registrar el primer estado conocido de una Implantación.
 - **Requerimientos:** `OBS-REQ-001`.
@@ -161,7 +161,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-003 — Registrar transición fenológica
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL como sistema participante.
 - **Objetivo:** Registrar el cambio de estado de una Implantación.
 - **Requerimientos:** `OBS-REQ-002`.
@@ -220,7 +220,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-004 — Corregir historial fenológico
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador.
 - **Objetivo:** Corregir un error sin perder el historial anterior.
 - **Requerimientos:** `OBS-REQ-003`.
@@ -276,7 +276,7 @@ Escenario: Capataz sin permiso de corrección
 
 ### OBS-UC-005 — Consultar historial fenológico
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL y LAB como sistemas participantes.
 - **Objetivo:** Comprender la evolución de una Implantación en relación con sus Labores.
 - **Requerimientos:** `OBS-REQ-004`.
@@ -333,7 +333,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-006 — Registrar una Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL, TER y PER como sistemas participantes.
 - **Objetivo:** Registrar un hallazgo general u operativo con su contexto disponible.
 - **Requerimientos:** `OBS-REQ-006`.
@@ -392,7 +392,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-007 — Registrar una Observación sanitaria
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL como sistema participante.
 - **Objetivo:** Registrar un signo, daño o condición anormal de las plantas sin confundir sospecha con diagnóstico.
 - **Requerimientos:** `OBS-REQ-007`.
@@ -452,7 +452,7 @@ Escenario: Actor sin autorización para confirmar
 
 ### OBS-UC-008 — Vincular evidencias
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; ARC como sistema participante.
 - **Objetivo:** Incorporar imágenes u otros Archivos privados al historial del hallazgo.
 - **Requerimientos:** `OBS-REQ-008`.
@@ -460,18 +460,19 @@ Escenario: Actor sin autorización para confirmar
 
 **Precondiciones**
 
-- Existe una Observación de la Empresa.
+- Existe una Observación o un seguimiento de la Empresa.
 
 **Flujo principal**
 
-1. El actor selecciona una o más evidencias disponibles en ARC.
+1. El actor selecciona una o más evidencias disponibles en ARC e informa opcionalmente una descripción para cada una.
 2. El sistema verifica permiso y pertenencia.
 3. ARC valida cada Archivo privado.
-4. OBS conserva las referencias válidas.
+4. OBS conserva las referencias válidas y las descripciones informadas.
 
 **Flujos alternativos**
 
-- **A1 — Sin descripción:** se resuelve según `OBS-Q-018`.
+- **A1 — Sin descripción:** la evidencia se vincula sin descripción.
+- **A2 — Sin evidencias:** el actor no ejecuta la vinculación y la Observación o el seguimiento conserva validez.
 
 **Excepciones**
 
@@ -482,7 +483,7 @@ Escenario: Actor sin autorización para confirmar
 
 **Postcondiciones**
 
-- La evidencia queda vinculada sin copiar el binario dentro de OBS.
+- Cero o varias evidencias quedan vinculadas, con sus descripciones opcionales, sin copiar los binarios dentro de OBS.
 
 **Escenarios de aceptación**
 
@@ -500,6 +501,18 @@ Escenario: Vincular un Archivo de otra Empresa
   Entonces se rechaza con OBS_EVIDENCIA_INVALIDA
 
 @OBS-UC-008 @AC-03
+Escenario: Vincular varias evidencias sin descripción
+  Dado una Observación y varias evidencias válidas de la misma Empresa
+  Cuando un actor autorizado las vincula sin descripciones
+  Entonces OBS conserva todas las referencias sin exigir una descripción
+
+@OBS-UC-008 @AC-04
+Escenario: Conservar una Observación sin evidencias
+  Dado una Observación válida
+  Cuando no se vincula ninguna evidencia
+  Entonces la Observación conserva validez
+
+@OBS-UC-008 @AC-05
 Escenario: Actor sin permiso
   Dado un actor sin autorización sobre la Observación
   Cuando intenta vincular evidencia
@@ -508,7 +521,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-009 — Registrar seguimiento sanitario
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz.
 - **Objetivo:** Registrar la evolución posterior de un hallazgo sanitario.
 - **Requerimientos:** `OBS-REQ-009`.
@@ -564,7 +577,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-010 — Consultar Observaciones
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; CUL, TER, ARC y LAB como sistemas participantes.
 - **Objetivo:** Consultar hallazgos y su historia dentro del contexto autorizado.
 - **Requerimientos:** `OBS-REQ-010`.
@@ -620,7 +633,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-011 — Corregir o anular una Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador.
 - **Objetivo:** Rectificar un hallazgo conservando su historia.
 - **Requerimientos:** `OBS-REQ-011`.
@@ -677,7 +690,7 @@ Escenario: Capataz sin permiso de corrección
 
 ### OBS-UC-012 — Generar una Orden de Labor
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; LAB como sistema participante.
 - **Objetivo:** Convertir un hallazgo en trabajo pendiente sin duplicar la Orden dentro de OBS.
 - **Requerimientos:** `OBS-REQ-012`.
@@ -691,14 +704,16 @@ Escenario: Capataz sin permiso de corrección
 
 1. El actor solicita generar una Orden desde la Observación y elige el Tipo de Labor.
 2. El sistema verifica permiso y pertenencia.
-3. OBS propone a LAB origen, prioridad, contexto, ubicación y descripción disponibles.
-4. LAB valida y crea la Orden con sus propias reglas.
-5. OBS permite consultar la Orden relacionada sin copiarla.
+3. OBS entrega a LAB `observacionOrigenId`, urgencia, contexto, ubicación y descripción disponibles.
+4. LAB valida sus reglas y resuelve la Campaña ACTIVA compatible desde Ciclo, Implantación, Lote y demás contexto recibido.
+5. LAB deriva la prioridad inicial de la urgencia, crea la Orden y almacena de forma inmutable la Campaña resuelta y la Observación de origen.
+6. OBS permite consultar la Orden relacionada en LAB sin copiarla ni administrarla.
 
 **Flujos alternativos**
 
 - **A1 — Varias acciones:** el actor repite el caso de uso y crea otra Orden para la misma Observación.
-- **A2 — Sin Campaña:** LAB aplica la ampliación aprobada en `OBS-Q-008` para una Orden operativa.
+- **A2 — Contexto por precisar:** si existen varias Campañas compatibles, el actor precisa primero el Ciclo o la Implantación y LAB vuelve a resolverla.
+- **A3 — Selección excepcional:** solo si una labor general continúa ambigua después de aportar el contexto disponible, LAB solicita elegir una de las Campañas compatibles.
 
 **Excepciones**
 
@@ -706,28 +721,48 @@ Escenario: Capataz sin permiso de corrección
 |---|---:|---|---|
 | Sin permiso | 2 | Se rechaza sin cambios | `OBS_ACCESO_DENEGADO` |
 | Contexto de otra Empresa | 2 | Se rechaza sin cambios | `OBS_EMPRESA_INCONSISTENTE` |
-| LAB rechaza los datos de la Orden | 4 | No se crea vínculo ni Orden | `OBS_ORDEN_LABOR_INVALIDA` |
+| No existe una Campaña ACTIVA compatible | 4 | LAB rechaza la Orden y OBS no crea vínculo | `LAB_CAMPANIA_NO_RESUELTA` |
+| Persisten varias Campañas compatibles sin precisión o selección excepcional suficiente | 4 | LAB rechaza la Orden y OBS no crea vínculo | `LAB_CAMPANIA_AMBIGUA` |
+| LAB rechaza otros datos de la Orden | 4 | No se crea Orden ni vínculo en OBS | `OBS_ORDEN_LABOR_INVALIDA` |
 
 **Postcondiciones**
 
-- LAB conserva la Orden con una única Observación de origen.
+- LAB conserva la Orden con una única Observación de origen y una Campaña resuelta e inmutable; OBS no conserva una copia de la Orden.
 
 **Escenarios de aceptación**
 
 ```gherkin
 @OBS-UC-012 @AC-01
 Escenario: Generar una Orden urgente desde un hallazgo
-  Dado una Observación con urgencia ALTA
+  Dado una Observación con urgencia ALTA cuyo contexto determina una Campaña ACTIVA compatible
   Cuando un actor autorizado solicita una Orden válida
-  Entonces LAB crea la Orden con prioridad ALTA y origen en la Observación
+  Entonces LAB crea la Orden con prioridad inicial ALTA, Campaña resuelta y origen inmutable en la Observación
 
 @OBS-UC-012 @AC-02
-Escenario: LAB rechaza el contexto requerido
-  Dado una Observación sin los datos exigidos por el Tipo de Labor
+Escenario: No existe una Campaña compatible
+  Dado una Observación cuyo contexto no corresponde a una Campaña ACTIVA compatible
   Cuando se solicita crear la Orden
-  Entonces se rechaza con OBS_ORDEN_LABOR_INVALIDA
+  Entonces LAB rechaza con LAB_CAMPANIA_NO_RESUELTA y OBS no crea vínculo
 
 @OBS-UC-012 @AC-03
+Escenario: Precisar el contexto ante varias Campañas
+  Dado una Observación cuyo Lote es compatible con varias Campañas ACTIVAS
+  Cuando el actor precisa una Implantación que identifica una sola Campaña
+  Entonces LAB asigna esa Campaña y crea la Orden
+
+@OBS-UC-012 @AC-04
+Escenario: Ambigüedad sin resolución suficiente
+  Dado una labor compatible con varias Campañas ACTIVAS
+  Cuando no se precisa Ciclo o Implantación ni corresponde una selección excepcional suficiente
+  Entonces LAB rechaza con LAB_CAMPANIA_AMBIGUA y OBS no crea vínculo
+
+@OBS-UC-012 @AC-05
+Escenario: Corregir la Observación después de crear la Orden
+  Dado una Orden originada en una Observación
+  Cuando la Observación se corrige o anula posteriormente
+  Entonces LAB conserva la Orden y su origen sin eliminarlos ni reescribirlos
+
+@OBS-UC-012 @AC-06
 Escenario: Actor sin permiso
   Dado un actor sin autorización sobre la Observación
   Cuando intenta generar una Orden
@@ -736,7 +771,7 @@ Escenario: Actor sin permiso
 
 ### OBS-UC-013 — Resolver una Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Actor:** Administrador o Capataz; LAB como sistema participante.
 - **Objetivo:** Confirmar que el hallazgo dejó de requerir atención.
 - **Requerimientos:** `OBS-REQ-013`.
@@ -769,7 +804,7 @@ Escenario: Actor sin permiso
 
 **Postcondiciones**
 
-- La resolución queda confirmada y trazable o el estado permanece sin cambios.
+- La resolución queda confirmada y trazable o el estado permanece sin cambios; completar una Orden por sí solo nunca cambia el estado de la Observación.
 
 **Escenarios de aceptación**
 

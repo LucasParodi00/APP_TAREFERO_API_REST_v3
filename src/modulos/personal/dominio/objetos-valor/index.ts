@@ -8,3 +8,5 @@ export * from './notas-empleado.vo';
 export * from './mensaje-operativo.vo';
 export * from './motivo-anulacion-novedad.vo';
 export * from './motivo-fin-periodo.vo';
+export * from './codigo-cuadrilla.vo';
+export * from './nombre-cuadrilla.vo';

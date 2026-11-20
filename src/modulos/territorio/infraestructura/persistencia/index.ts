@@ -2,3 +2,8 @@ export * from './chacra.typeorm-entity';
 export * from './mapeador-chacra.typeorm';
 export * from './repositorio-chacras.typeorm';
 export * from './consulta-chacras.typeorm';
+export * from './lote.typeorm-entity';
+export * from './version-geometrica.typeorm-entity';
+export * from './mapeador-lote.typeorm';
+export * from './repositorio-lotes.typeorm';
+export * from './consulta-lotes.typeorm';

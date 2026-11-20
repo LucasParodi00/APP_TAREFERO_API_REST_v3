@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: API de Personal
   version: 1.0.0
-  description: Contrato HTTP propuesto para PER-TASK-002.
+  description: Contrato HTTP de Personal para los alcances planificados de Empleados, novedades laborales y Cuadrillas.
   contact:
     name: Equipo Tarefero
 servers:
@@ -11,6 +11,7 @@ tags:
   - name: Empleados
   - name: Acceso de Empleados
   - name: Novedades laborales
+  - name: Cuadrillas
 
 paths:
   /empleados:
@@ -666,6 +667,423 @@ paths:
           $ref: '#/components/responses/ErrorVersionOIdempotencia'
         '422':
           $ref: '#/components/responses/ErrorAnulacionNovedad'
+
+  /cuadrillas:
+    get:
+      tags: [Cuadrillas]
+      summary: Listar Cuadrillas visibles
+      description: Devuelve las Cuadrillas permitidas para el actor según PER-UC-007.
+      operationId: listarCuadrillas
+      x-use-case: PER-UC-007
+      x-business-rules: [PER-BR-001, PER-BR-010, PER-BR-011]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoCuadrilla'
+      responses:
+        '200':
+          description: Listado paginado de Cuadrillas visibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaCuadrillas'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+    post:
+      tags: [Cuadrillas]
+      summary: Crear una Cuadrilla
+      description: Crea una Cuadrilla y registra al Capataz como responsable inicial según PER-UC-004.
+      operationId: crearCuadrilla
+      x-use-case: PER-UC-004
+      x-business-rules: [PER-BR-001, PER-BR-009, PER-BR-010, PER-BR-011, PER-BR-012]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearCuadrilla'
+      responses:
+        '201':
+          description: Cuadrilla creada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCuadrilla'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    get:
+      tags: [Cuadrillas]
+      summary: Consultar composición actual de una Cuadrilla
+      description: Expone integrantes y líder vigentes sin historia no autorizada según PER-UC-007.
+      operationId: consultarComposicionCuadrilla
+      x-use-case: PER-UC-007
+      x-business-rules: [PER-BR-001, PER-BR-011, PER-BR-013, PER-BR-014, PER-BR-021]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Composición actual permitida
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCuadrilla'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+    patch:
+      tags: [Cuadrillas]
+      summary: Modificar el nombre de una Cuadrilla
+      description: Modifica únicamente el nombre y conserva el código conforme a PER-UC-005.
+      operationId: modificarCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-010, PER-BR-011]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarCuadrilla'
+      responses:
+        '200':
+          description: Cuadrilla modificada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCuadrilla'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Inactivar una Cuadrilla
+      description: Ejecuta la transición de inactivación de PER-UC-005.
+      operationId: inactivarCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-010, PER-BR-011]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/reactivar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Reactivar una Cuadrilla
+      description: Ejecuta la transición de reactivación de PER-UC-005.
+      operationId: reactivarCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-010, PER-BR-011]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/integrantes:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Incorporar un integrante
+      description: Abre una membresía vigente conforme a PER-UC-005.
+      operationId: incorporarIntegranteCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-010, PER-BR-011, PER-BR-013, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudIncorporarIntegrante'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/integrantes/{empleadoId}/retirar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+      - $ref: '#/components/parameters/EmpleadoId'
+    post:
+      tags: [Cuadrillas]
+      summary: Retirar un integrante
+      description: Finaliza la membresía vigente y, si corresponde, el liderazgo según PER-UC-005.
+      operationId: retirarIntegranteCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-011, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudFinalizarVigencia'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/lider/designar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Designar líder de Cuadrilla
+      description: Designa un integrante vigente como líder según PER-UC-005.
+      operationId: designarLiderCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-011, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudDesignarLider'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/lider/quitar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Quitar líder de Cuadrilla
+      description: Finaliza el liderazgo vigente sin alterar la membresía según PER-UC-005.
+      operationId: quitarLiderCuadrilla
+      x-use-case: PER-UC-005
+      x-business-rules: [PER-BR-011, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudFinalizarVigencia'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorResponsabilidadCuadrilla'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/responsable/reasignar:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    post:
+      tags: [Cuadrillas]
+      summary: Reasignar responsable de Cuadrilla
+      description: Transfiere la responsabilidad a otro Capataz activo según PER-UC-006.
+      operationId: reasignarResponsableCuadrilla
+      x-use-case: PER-UC-006
+      x-business-rules: [PER-BR-001, PER-BR-010, PER-BR-011, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudReasignarResponsable'
+      responses:
+        '200':
+          $ref: '#/components/responses/CuadrillaModificada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorConflictoCuadrillaOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorReglaCuadrilla'
+
+  /cuadrillas/{cuadrillaId}/historia:
+    parameters:
+      - $ref: '#/components/parameters/CuadrillaId'
+    get:
+      tags: [Cuadrillas]
+      summary: Consultar historia de una Cuadrilla
+      description: Devuelve períodos históricos únicamente al Administrador según PER-UC-006.
+      operationId: consultarHistoriaCuadrilla
+      x-use-case: PER-UC-006
+      x-business-rules: [PER-BR-001, PER-BR-010, PER-BR-011, PER-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Historia paginada de la Cuadrilla
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHistoriaCuadrilla'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorCuadrillaNoEncontrada'
         '428':
           $ref: '#/components/responses/ErrorIfMatchRequerido'
 
@@ -700,6 +1118,13 @@ components:
         format: uuid
     IndisponibilidadId:
       name: indisponibilidadId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CuadrillaId:
+      name: cuadrillaId
       in: path
       required: true
       schema:
@@ -764,6 +1189,192 @@ components:
     RolCodigo:
       type: string
       enum: [ADMINISTRADOR, CAPATAZ, EMPLEADO]
+    EstadoCuadrilla:
+      type: string
+      enum: [ACTIVA, INACTIVA]
+
+    SolicitudCrearCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+    SolicitudModificarCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [nombre]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+    SolicitudIncorporarIntegrante:
+      type: object
+      additionalProperties: false
+      required: [empleadoId, inicio]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date
+    SolicitudFinalizarVigencia:
+      type: object
+      additionalProperties: false
+      required: [fin]
+      properties:
+        fin:
+          type: string
+          format: date
+    SolicitudDesignarLider:
+      type: object
+      additionalProperties: false
+      required: [empleadoId, inicio]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date
+    SolicitudReasignarResponsable:
+      type: object
+      additionalProperties: false
+      required: [capatazEmpleadoId]
+      properties:
+        capatazEmpleadoId:
+          type: string
+          format: uuid
+
+    PeriodoResponsabilidadCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [id, capatazEmpleadoId, inicio, asignadaPorCuentaId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        capatazEmpleadoId:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+        asignadaPorCuentaId:
+          type: string
+          format: uuid
+    PeriodoMembresiaCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [id, empleadoId, inicio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+    PeriodoLiderazgoCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [id, empleadoId, inicio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date
+        fin:
+          type: string
+          format: date
+    ResumenCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre, estado, creadorEmpleadoId, responsableEmpleadoId, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+          pattern: '^[A-Z](0[1-9]|[1-9][0-9])$'
+        nombre:
+          type: string
+          maxLength: 150
+        estado:
+          $ref: '#/components/schemas/EstadoCuadrilla'
+        creadorEmpleadoId:
+          type: string
+          format: uuid
+        responsableEmpleadoId:
+          type: string
+          format: uuid
+        liderEmpleadoId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          minimum: 1
+    RespuestaCuadrilla:
+      allOf:
+        - $ref: '#/components/schemas/ResumenCuadrilla'
+        - type: object
+          required: [integrantes]
+          properties:
+            integrantes:
+              type: array
+              items:
+                $ref: '#/components/schemas/PeriodoMembresiaCuadrilla'
+    RespuestaListaCuadrillas:
+      type: object
+      additionalProperties: false
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResumenCuadrilla'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
+    RespuestaHistoriaCuadrilla:
+      type: object
+      additionalProperties: false
+      required: [cuadrillaId, responsabilidades, membresias, liderazgos, paginacion]
+      properties:
+        cuadrillaId:
+          type: string
+          format: uuid
+        responsabilidades:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodoResponsabilidadCuadrilla'
+        membresias:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodoMembresiaCuadrilla'
+        liderazgos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodoLiderazgoCuadrilla'
+        paginacion:
+          $ref: '#/components/schemas/Paginacion'
 
     ContactoEmergenciaEntrada:
       type: object
@@ -1331,6 +1942,39 @@ components:
             $ref: '#/components/schemas/ProblemaDetalle'
     ErrorIfMatchRequerido:
       description: Falta la precondición de versión (`CMN_IF_MATCH_REQUERIDO`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    CuadrillaModificada:
+      description: Cuadrilla modificada
+      headers:
+        ETag:
+          $ref: '#/components/headers/ETag'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RespuestaCuadrilla'
+    ErrorCuadrillaNoEncontrada:
+      description: La referencia no pertenece al tenant autorizado (`PER_TENANT_INVALIDO`); no se revela información de otra Empresa.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorResponsabilidadCuadrilla:
+      description: El actor no posee permiso o no es el Capataz responsable vigente (`PER_ACCESO_DENEGADO`, `PER_CAPATAZ_NO_RESPONSABLE`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorConflictoCuadrillaOIdempotencia:
+      description: Conflicto de versión, código o idempotencia (`PER_VERSION_CONFLICTO`, `PER_CODIGO_CUADRILLA_INVALIDO`, `CMN_IDEMPOTENCIA_CONFLICTO`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorReglaCuadrilla:
+      description: Regla de Cuadrilla incumplida (`PER_CODIGOS_CUADRILLA_AGOTADOS`, `PER_TRANSICION_CUADRILLA_INVALIDA`, `PER_MEMBRESIA_CUADRILLA_INVALIDA`, `PER_MEMBRESIA_SUPERPUESTA`, `PER_LIDER_INVALIDO`, `PER_CAPATAZ_NO_RESPONSABLE`, `PER_TERRITORIO_CUADRILLA_NO_PERMITIDO`).
       content:
         application/problem+json:
           schema:

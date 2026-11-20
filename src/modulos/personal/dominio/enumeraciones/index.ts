@@ -29,3 +29,5 @@ export enum TipoIndisponibilidad {
     SUSPENSION = 'SUSPENSION',
     OTRA_JUSTIFICADA = 'OTRA_JUSTIFICADA',
 }
+
+export * from './estado-cuadrilla.enum';

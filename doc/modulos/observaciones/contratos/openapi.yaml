@@ -1,0 +1,906 @@
+openapi: 3.1.0
+info:
+  title: API de Observaciones
+  version: 1.0.0
+  description: Contrato HTTP para la administración del catálogo de tipos y el registro y consulta de Observaciones generales u operativas de campo.
+  contact:
+    name: Equipo Tarefero
+servers:
+  - url: /api/v1
+tags:
+  - name: Tipos de Observacion
+    description: Catálogo configurable de tipos de observación por Empresa cliente (OBS-UC-001).
+  - name: Observaciones
+    description: Registro, consulta, corrección, anulación y evidencias de observaciones de campo (OBS-UC-006, OBS-UC-008, OBS-UC-010, OBS-UC-011).
+
+paths:
+  /tipos-observacion:
+    get:
+      tags: [Tipos de Observacion]
+      summary: Listar tipos de observación de la Empresa cliente
+      description: Recupera el catálogo de tipos de observación activos e inactivos de la Empresa autenticada.
+      operationId: listarTiposObservacion
+      x-use-case: OBS-UC-001
+      x-business-rules: [OBS-BR-006, OBS-BR-007, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: estado
+          in: query
+          required: false
+          description: Filtrar por estado de vigencia del tipo.
+          schema:
+            $ref: '#/components/schemas/EstadoCatalogo'
+      responses:
+        '200':
+          description: Listado paginado de tipos de observación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaTiposObservacion'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Tipos de Observacion]
+      summary: Crear un nuevo tipo de observación
+      description: Da de alta un nuevo tipo de observación configurable para la Empresa cliente.
+      operationId: crearTipoObservacion
+      x-use-case: OBS-UC-001
+      x-business-rules: [OBS-BR-006, OBS-BR-007, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearTipoObservacion'
+      responses:
+        '201':
+          description: Tipo de observación creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipoObservacionRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /tipos-observacion/{id}:
+    get:
+      tags: [Tipos de Observacion]
+      summary: Consultar detalle de un tipo de observación
+      description: Obtiene la información detallada de un tipo de observación por identificador.
+      operationId: consultarTipoObservacion
+      x-use-case: OBS-UC-001
+      x-business-rules: [OBS-BR-006, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Detalle del tipo de observación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipoObservacionRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    put:
+      tags: [Tipos de Observacion]
+      summary: Modificar un tipo de observación
+      description: Actualiza el nombre o descripción de un tipo de observación existente.
+      operationId: modificarTipoObservacion
+      x-use-case: OBS-UC-001
+      x-business-rules: [OBS-BR-006, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarTipoObservacion'
+      responses:
+        '200':
+          description: Tipo de observación modificado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipoObservacionRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /tipos-observacion/{id}/inactivar:
+    post:
+      tags: [Tipos de Observacion]
+      summary: Inactivar un tipo de observación
+      description: Pasa el estado del tipo a INACTIVO. No se borra físicamente para preservar historia.
+      operationId: inactivarTipoObservacion
+      x-use-case: OBS-UC-001
+      x-business-rules: [OBS-BR-007, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Tipo de observación inactivado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TipoObservacionRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /observaciones:
+    get:
+      tags: [Observaciones]
+      summary: Listar o buscar observaciones de campo
+      description: Consulta paginada con filtros por período, tipo, urgencia, estado y ubicación territorial.
+      operationId: listarObservaciones
+      x-use-case: OBS-UC-010
+      x-business-rules: [OBS-BR-006, OBS-BR-008, OBS-BR-009, OBS-BR-011, OBS-BR-019]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: tipoObservacionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: urgencia
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/UrgenciaObservacion'
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoObservacion'
+        - name: chacraId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: loteId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: implantacionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: fechaDesde
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: fechaHasta
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Listado paginado de observaciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaObservaciones'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Observaciones]
+      summary: Registrar una nueva observación de campo
+      description: Crea un registro de observación general u operativa con contexto territorial opcional.
+      operationId: registrarObservacion
+      x-use-case: OBS-UC-006
+      x-business-rules:
+        - OBS-BR-006
+        - OBS-BR-007
+        - OBS-BR-008
+        - OBS-BR-009
+        - OBS-BR-010
+        - OBS-BR-011
+        - OBS-BR-013
+        - OBS-BR-019
+        - OBS-BR-023
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarObservacion'
+      responses:
+        '201':
+          description: Observación registrada exitosamente.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Versión de concurrencia optimista (W/"version").
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /observaciones/{id}:
+    get:
+      tags: [Observaciones]
+      summary: Consultar detalle de una observación
+      description: Obtiene la ficha completa de una observación incluyendo sus evidencias y referencias de ubicación.
+      operationId: consultarObservacion
+      x-use-case: OBS-UC-010
+      x-business-rules: [OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Detalle completo de la observación.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Versión de concurrencia optimista.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    patch:
+      tags: [Observaciones]
+      summary: Corregir una observación registrada
+      description: Corrige datos descriptivos o de ubicación de una observación conservando trazabilidad y motivo obligatorio.
+      operationId: corregirObservacion
+      x-use-case: OBS-UC-011
+      x-business-rules: [OBS-BR-008, OBS-BR-009, OBS-BR-011, OBS-BR-019, OBS-BR-024]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCorregirObservacion'
+      responses:
+        '200':
+          description: Observación corregida.
+          headers:
+            ETag:
+              schema:
+                type: string
+              description: Nueva versión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionFallida'
+
+  /observaciones/{id}/anular:
+    post:
+      tags: [Observaciones]
+      summary: Anular una observación
+      description: Pasa la observación a estado ANULADA exigiendo un motivo explicativo.
+      operationId: anularObservacion
+      x-use-case: OBS-UC-011
+      x-business-rules: [OBS-BR-008, OBS-BR-019, OBS-BR-024]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAnularObservacion'
+      responses:
+        '200':
+          description: Observación anulada exitosamente.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionFallida'
+
+  /observaciones/{id}/evidencias:
+    post:
+      tags: [Observaciones]
+      summary: Adjuntar una evidencia a la observación
+      description: Vincula un archivo privado existente de ARC como evidencia con descripción individual opcional.
+      operationId: adjuntarEvidenciaObservacion
+      x-use-case: OBS-UC-008
+      x-business-rules: [OBS-BR-008, OBS-BR-013]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAdjuntarEvidencia'
+      responses:
+        '201':
+          description: Evidencia adjuntada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EvidenciaRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT con contexto de usuario, sesión y Empresa cliente.
+
+  parameters:
+    PathId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identificador único del recurso (UUID v7).
+
+    Limite:
+      name: limite
+      in: query
+      required: false
+      description: Cantidad máxima de registros a devolver (1 a 100).
+      schema:
+        type: integer
+        default: 20
+        minimum: 1
+        maximum: 100
+
+    Desplazamiento:
+      name: desplazamiento
+      in: query
+      required: false
+      description: Cantidad de registros a omitir para paginación.
+      schema:
+        type: integer
+        default: 0
+        minimum: 0
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Clave UUID v7 para garantizar ejecución idempotente de operaciones de escritura.
+      schema:
+        type: string
+        format: uuid
+
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: Versión de concurrencia optimista requerida para modificaciones (ej. W/"1").
+      schema:
+        type: string
+
+  schemas:
+    EstadoCatalogo:
+      type: string
+      enum: [ACTIVO, INACTIVO]
+
+    UrgenciaObservacion:
+      type: string
+      enum: [BAJA, MEDIA, ALTA, CRITICA]
+
+    EstadoObservacion:
+      type: string
+      enum: [BORRADOR, REGISTRADA, EN_ATENCION, RESUELTA, ANULADA]
+
+    PuntoGeograficoDto:
+      type: object
+      required: [latitud, longitud]
+      properties:
+        latitud:
+          type: number
+          format: double
+          minimum: -90
+          maximum: 90
+        longitud:
+          type: number
+          format: double
+          minimum: -180
+          maximum: 180
+
+    SolicitudCrearTipoObservacion:
+      type: object
+      required: [nombre]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          maxLength: 500
+
+    SolicitudModificarTipoObservacion:
+      type: object
+      required: [nombre]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          maxLength: 500
+
+    TipoObservacionRespuesta:
+      type: object
+      required: [id, empresaId, nombre, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        estado:
+          $ref: '#/components/schemas/EstadoCatalogo'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaTiposObservacion:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoObservacionRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    SolicitudRegistrarObservacion:
+      type: object
+      required: [tipoObservacionId, nota, urgencia, momentoObservado]
+      properties:
+        tipoObservacionId:
+          type: string
+          format: uuid
+        nota:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        urgencia:
+          $ref: '#/components/schemas/UrgenciaObservacion'
+        momentoObservado:
+          type: string
+          format: date-time
+        empleadoObservadorId:
+          type: string
+          format: uuid
+          nullable: true
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        puntoGeografico:
+          $ref: '#/components/schemas/PuntoGeograficoDto'
+          nullable: true
+        descripcionUbicacion:
+          type: string
+          maxLength: 500
+          nullable: true
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudEvidenciaInicial'
+
+    SolicitudEvidenciaInicial:
+      type: object
+      required: [archivoId]
+      properties:
+        archivoId:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+          maxLength: 300
+
+    SolicitudAdjuntarEvidencia:
+      type: object
+      required: [archivoId]
+      properties:
+        archivoId:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+          maxLength: 300
+
+    SolicitudCorregirObservacion:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+        nota:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        urgencia:
+          $ref: '#/components/schemas/UrgenciaObservacion'
+        descripcionUbicacion:
+          type: string
+          maxLength: 500
+        puntoGeografico:
+          $ref: '#/components/schemas/PuntoGeograficoDto'
+
+    SolicitudAnularObservacion:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+
+    EvidenciaRespuesta:
+      type: object
+      required: [id, empresaId, observacionId, archivoId, creadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        observacionId:
+          type: string
+          format: uuid
+        archivoId:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+          nullable: true
+        creadoEn:
+          type: string
+          format: date-time
+
+    ObservacionResumenRespuesta:
+      type: object
+      required: [id, empresaId, tipoObservacionId, nota, urgencia, estado, momentoObservado, creadoEn, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        tipoObservacionId:
+          type: string
+          format: uuid
+        tipoObservacionNombre:
+          type: string
+        nota:
+          type: string
+        urgencia:
+          $ref: '#/components/schemas/UrgenciaObservacion'
+        estado:
+          $ref: '#/components/schemas/EstadoObservacion'
+        momentoObservado:
+          type: string
+          format: date-time
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        cantidadEvidencias:
+          type: integer
+        creadoEn:
+          type: string
+          format: date-time
+        version:
+          type: integer
+
+    ObservacionDetalleRespuesta:
+      type: object
+      required:
+        - id
+        - empresaId
+        - tipoObservacionId
+        - nota
+        - urgencia
+        - estado
+        - momentoObservado
+        - registradoPorCuentaId
+        - version
+        - creadoEn
+        - actualizadoEn
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        tipoObservacionId:
+          type: string
+          format: uuid
+        tipoObservacionNombre:
+          type: string
+        nota:
+          type: string
+        urgencia:
+          $ref: '#/components/schemas/UrgenciaObservacion'
+        estado:
+          $ref: '#/components/schemas/EstadoObservacion'
+        momentoObservado:
+          type: string
+          format: date-time
+        registradoPorCuentaId:
+          type: string
+          format: uuid
+        empleadoObservadorId:
+          type: string
+          format: uuid
+          nullable: true
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        periodoFenologicoId:
+          type: string
+          format: uuid
+          nullable: true
+        puntoGeografico:
+          $ref: '#/components/schemas/PuntoGeograficoDto'
+          nullable: true
+        descripcionUbicacion:
+          type: string
+          nullable: true
+        motivoAnulacion:
+          type: string
+          nullable: true
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenciaRespuesta'
+        version:
+          type: integer
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaObservaciones:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ObservacionResumenRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    ProblemaRfc9457:
+      type: object
+      required: [type, title, status, codigo]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        codigo:
+          type: string
+        errores:
+          type: array
+          items:
+            type: object
+            properties:
+              campo:
+                type: string
+              mensaje:
+                type: string
+
+  responses:
+    ErrorSolicitudInvalida:
+      description: Solicitud con datos inválidos o reglas incumplidas (400 Bad Request).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorAutenticacionRequerida:
+      description: Credenciales inválidas o sesión ausente (401 Unauthorized).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorAccesoDenegado:
+      description: El usuario carece de permisos para la operación (403 Forbidden).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorRecursoNoEncontrado:
+      description: El recurso solicitado no existe dentro de la Empresa (404 Not Found).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorConflicto:
+      description: Conflicto con el estado actual del recurso (409 Conflict).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorPrecondicionFallida:
+      description: La versión informada en If-Match no coincide con la versión actual (412 Precondition Failed).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'

@@ -136,6 +136,15 @@ El brief no se reescribe: la normalización ocurre al derivar la especificación
 - **Módulo dueño:** `EMP`
 - **Ejemplo:** una Empresa cliente puede administrar varias Chacras bajo los límites de su Suscripción de Empresa.
 
+### Ejecución de Labor
+
+- **Definición:** registro del trabajo efectivamente realizado para una Labor, originado o no en una Orden de Labor y conservado con sus participantes, tiempos, cantidades, recursos y trazabilidad.
+- **Sinónimos aceptados:** trabajo realizado
+- **No usar:** Orden de Labor; Tarea técnica del proyecto
+- **Nombre en código:** `EjecucionLabor`
+- **Módulo dueño:** `LAB`
+- **Ejemplo:** una Orden planificada puede cumplirse mediante varias Ejecuciones de Labor en jornadas distintas.
+
 ### Estado fenológico
 
 - **Definición:** etapa configurable por una Empresa cliente para un Cultivo que expresa un momento reconocible de la evolución de sus plantas. Su orden organiza el catálogo, pero no obliga por sí mismo a una progresión automática.
@@ -181,6 +190,15 @@ El brief no se reescribe: la normalización ocurre al derivar la especificación
 - **Módulo dueño:** `CUL`
 - **Ejemplo:** un Lote puede conservar Implantaciones históricas y tener más de una activa solo cuando sus sectores o superficies sean diferenciables.
 
+### Labor
+
+- **Definición:** término general para un trabajo de campo o mantenimiento gestionado por LAB. Cuando importa distinguir planificación de realización efectiva se usan Orden de Labor y Ejecución de Labor.
+- **Sinónimos aceptados:** trabajo de campo
+- **No usar:** Tarea técnica del proyecto; Orden de Labor o Ejecución de Labor cuando sea necesario distinguirlas
+- **Nombre en código:** `Labor`
+- **Módulo dueño:** `LAB`
+- **Ejemplo:** cortar pasto es una Labor que puede planificarse y luego ejecutarse.
+
 ### Lote
 
 - **Definición:** subdivisión territorial u operativa de una Chacra en la que puede desarrollarse actividad productiva. No conserva un cultivo permanente como parte de su identidad.
@@ -207,6 +225,15 @@ El brief no se reescribe: la normalización ocurre al derivar la especificación
 - **Nombre en código:** `ObservacionSanitaria`
 - **Módulo dueño:** `OBS`
 - **Ejemplo:** manchas en hojas registradas como hallazgo con una posible causa todavía no confirmada.
+
+### Orden de Labor
+
+- **Definición:** planificación de una Labor que establece el contexto y alcance previstos y puede originar una o varias Ejecuciones de Labor.
+- **Sinónimos aceptados:** trabajo planificado
+- **No usar:** Ejecución de Labor; Tarea técnica del proyecto
+- **Nombre en código:** `OrdenLabor`
+- **Módulo dueño:** `LAB`
+- **Ejemplo:** una Orden de Labor planifica cortar el pasto de un Lote durante una fecha prevista.
 
 ### Plan de suscripción
 
@@ -244,6 +271,15 @@ El brief no se reescribe: la normalización ocurre al derivar la especificación
 - **Módulo dueño:** `LAB`
 - **Ejemplo:** servicio contratado para cortar el pasto.
 
+### Tipo de Labor
+
+- **Definición:** definición reutilizable de una Empresa cliente que identifica la naturaleza de una Labor y determina el contexto, las magnitudes y las unidades aplicables.
+- **Sinónimos aceptados:** tipo de trabajo de campo
+- **No usar:** Orden de Labor; Ejecución de Labor
+- **Nombre en código:** `TipoLabor`
+- **Módulo dueño:** `LAB`
+- **Ejemplo:** cortar pasto y aplicar fertilizante son Tipos de Labor diferentes.
+
 ### Suscripción de Empresa
 
 - **Definición:** relación comercial mediante la cual una Empresa cliente contrata un Plan de suscripción durante una vigencia y recibe sus capacidades y límites. Pertenece a la Empresa, no a una persona.
@@ -252,6 +288,15 @@ El brief no se reescribe: la normalización ocurre al derivar la especificación
 - **Nombre en código:** `SuscripcionEmpresa`
 - **Módulo dueño:** `SUS`; su desarrollo funcional se realizará al final del proyecto
 - **Ejemplo:** al contratar Tarefero, la Empresa obtiene una Suscripción de Empresa que limita sus Cuentas de Empresa activas, Chacras y otros recursos definidos por el Plan de suscripción.
+
+### Unidad
+
+- **Definición:** referencia canónica para expresar una cantidad medible, con identidad y código estables, nombre o símbolo, magnitud y estado. Una Unidad inactiva no se usa en definiciones nuevas, pero conserva su significado en referencias históricas.
+- **Sinónimos aceptados:** unidad de medida
+- **No usar:** texto libre como sustituto de una Unidad canónica
+- **Nombre en código:** `Unidad`
+- **Módulo dueño:** `INV`
+- **Ejemplo:** kilogramo como Unidad de masa utilizada por un campo Decimal de un Perfil de cultivo.
 
 ### Usuario
 

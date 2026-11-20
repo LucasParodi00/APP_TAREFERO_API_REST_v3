@@ -216,6 +216,7 @@ export class Empleado {
 
         periodoAbierto.cerrar(fechaFin, motivoFin);
         this._estado = EstadoEmpleado.INACTIVO;
+        this._version += 1;
         this._actualizadoEn = FechaHoraUtc.desdeDate(new Date());
     }
 
@@ -242,6 +243,7 @@ export class Empleado {
 
         this._periodosLaborales.push(nuevoPeriodo);
         this._estado = EstadoEmpleado.ACTIVO;
+        this._version += 1;
         this._actualizadoEn = FechaHoraUtc.desdeDate(new Date());
     }
 
@@ -269,6 +271,7 @@ export class Empleado {
         if (datos.especialidad !== undefined) this._especialidad = datos.especialidad ?? undefined;
         if (datos.notas !== undefined) this._notas = datos.notas ?? undefined;
 
+        this._version += 1;
         this._actualizadoEn = FechaHoraUtc.desdeDate(new Date());
     }
 

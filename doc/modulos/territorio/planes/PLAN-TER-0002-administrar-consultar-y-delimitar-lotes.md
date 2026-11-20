@@ -7,11 +7,11 @@ task:
   - TER-TASK-005
   - TER-TASK-006
   - TER-TASK-007
-status: Bloqueado
+status: En verificación
 mode: estandar
 created: 2026-11-12
-updated: 2026-11-13
-approved_by: null
+updated: 2026-11-19
+approved_by: "Ingeniero — 2026-11-18"
 ---
 
 # PLAN-TER-0002 — Administrar, consultar y delimitar Lotes
@@ -31,6 +31,7 @@ approved_by: null
   6. Listar Lotes de la Empresa o de una Chacra específica, con filtros por estado y condición geométrica, paginación en base de datos (`limite`, `desplazamiento`) y orden determinista.
   7. Consultar el historial cronológico inmutable de versiones geométricas de un Lote.
   8. Reemplazar el adaptador provisional de `ConsultaLotesActivosPorChacra` de `PLAN-TER-0001` por la consulta real contra la base de datos de Lotes para hacer operativa `TER-BR-023`.
+  9. Proveer a otros módulos (especialmente `CUL` para `CUL-DEP-002` y `LAB`) un contrato público interno de solo lectura `ResolvedorLotePublico` con `id`, `empresaId`, `chacraId`, `codigo`, `estado` y `superficieOficialHectareas`, con su token `TOKEN_RESOLVEDOR_LOTE_PUBLICO` exportado por `TerritorioModule`.
 - **No incluye:** registro de labores operativas ni maquinaria (`LAB`); seguimiento de implantaciones agrícolas (`CUL`); administración de cuadrillas (`PER`); sesiones o asignación de cuentas en `ACC`.
 - **Dependencias técnicas:** implementación previa de Chacras (`PLAN-TER-0001`); `CMN-TASK-002`/`PLAN-CMN-0002` para la conexión TypeORM/`pg` y PostgreSQL con PostGIS; `CMN-TASK-003`/`PLAN-CMN-0003` para idempotencia persistente; `ACC-TASK-006`/`PLAN-ACC-0002` para proyectar el alcance de Chacras en el `ContextoSolicitud` de los flujos reales de Capataz; puertos controlados de procesos activos (`TER-DEP-003`, `TER-DEP-004`).
 
@@ -38,13 +39,13 @@ approved_by: null
 
 - [x] Los ítems del alcance están `Aprobado`: `TER-UC-006` a `TER-UC-013`, `TER-BR-009` a `TER-BR-023`, `TER-ENT-002`, `TER-ENT-003`, `B-02` a `B-12` y `TER-Q-011` a `TER-Q-023`.
 - [x] No hay preguntas bloqueantes abiertas que afecten el alcance.
-- [ ] `PLAN-TER-0001` está cerrado e implementado en base de datos.
-- [ ] `CMN-TASK-002` está implementada y PostGIS está verificado y operativo en PostgreSQL.
-- [ ] `CMN-TASK-003` está implementada y la idempotencia persistente está disponible.
-- [ ] `ACC` proyecta el alcance vigente de Chacras del Capataz en el `ContextoSolicitud` canónico para las pruebas integradas y E2E; TER puede desarrollar previamente sus reglas con dobles.
-- [x] Las decisiones D-01 a D-05 fueron corregidas y aprobadas por el Ingeniero el 2026-11-13.
+- [x] `PLAN-TER-0001` (Chacras) está completamente implementado y verificado en `src/modulos/territorio/` con 100% de tests pasando, proveyendo la entidad y tabla `chacras`.
+- [x] `CMN-TASK-002` / `PLAN-CMN-0002` (bootstrap TypeORM y PostGIS) está implementado en `src/comun/` y disponible para su reutilización.
+- [x] `CMN-TASK-003` / `PLAN-CMN-0003` (idempotencia persistente) está implementado en `src/comun/` y disponible para su reutilización.
+- [x] Se incorpora formalmente el contrato interno `ResolvedorLotePublico` en D-06 para resolver las necesidades de `CUL-DEP-002` y `LAB`.
+- [x] Las decisiones D-01 a D-06 fueron aprobadas por el Ingeniero el 2026-11-18.
 
-**Bloqueos del plan:** además del estado de `PLAN-TER-0001`, falta ejecutar `PLAN-CMN-0002` y `PLAN-CMN-0003`. La ausencia de `ACC-TASK-006` bloquea las pruebas integradas y E2E de Capataz, pero no las pruebas de Dominio y Aplicación con dobles.
+**Bloqueos del plan:** Ninguno. Plan aprobado por el Ingeniero el 2026-11-18, listo para ejecución en Fase 3.
 
 ## 3. Contexto actual
 
@@ -114,13 +115,24 @@ approved_by: null
 - **Decisión del ingeniero:** Opción A corregida, aprobada el 2026-11-13.
 - **ADR:** No: diseño hexagonal estándar.
 
+### D-06 — Contrato público interno de Lote para CUL y otros módulos
+
+| Opción | A favor | En contra |
+|---|---|---|
+| A: TER publica el puerto `ResolvedorLotePublico` con `resolverPorId(loteId)` devolviendo `{ id, empresaId, chacraId, codigo, estado, superficieOficialHectareas }` o `null`; el adaptador usa `ConsultaLotes` y `TerritorioModule` exporta el token `TOKEN_RESOLVEDOR_LOTE_PUBLICO` | Cumple estrictamente `CUL-DEP-002` (`CUL-BR-008` a `CUL-BR-013`) y necesidades de `LAB`, no expone entidades TypeORM ni geometrías GeoJSON, y sigue el patrón canónico ya aplicado en D-12 para Chacras | Introduce un contrato de integración pública interna en el monolito modular |
+| B: que CUL consulte directamente TypeORM o la tabla `lotes` | Menor código aparente | Viola aislamiento modular, capas y propiedad exclusiva de datos de arquitectura.md §5 |
+
+- **Recomendación:** A. `null` significa Lote inexistente. CUL valida que el Lote pertenezca a la Empresa solicitada, que su estado sea `ACTIVO` y obtiene su superficie oficial para las implantaciones.
+- **Decisión del ingeniero:** Opción A, aprobada el 2026-11-18.
+- **ADR:** No: aplica el patrón arquitectónico canónico ya aprobado en D-12 de PLAN-TER-0001 y en EMP.
+
 ## 5. Tareas
 
 | ID | Tarea | Capa | Implementa | Archivos previstos | Verificación |
 |---|---|---|---|---|---|
 | T01 | Implementar objetos de valor (`CodigoLote`, `SuperficieHectareas`, `PoligonoGeoJson`, catálogos `TipoSuelo`, `SistemaRiegoPrincipal`), enumeraciones y errores de Lote | Dominio | `TER-BR-010`, `TER-BR-011`, `TER-BR-012`, `TER-BR-013`, `TER-BR-020`, `TER-BR-021` | `src/modulos/territorio/dominio/objetos-valor/`, `enumeraciones/`, `errores/` | Pruebas unitarias de validación de código, tipos de suelo, riego y polígonos GeoJSON |
 | T02 | Implementar agregado `Lote` y entidad `VersionGeometrica` con transiciones de estado, inmutabilidad y versiones | Dominio | `TER-ENT-002`, `TER-ENT-003`, `TER-BR-009`, `TER-BR-016`, `TER-BR-017`, `TER-BR-018` | `src/modulos/territorio/dominio/agregados/lote.ts`, `entidades/version-geometrica.ts` | Pruebas unitarias de creación, adición de versiones, inactivación, reactivación y reglas de identidad inmutable |
-| T03 | Definir contratos de repositorio (`RepositorioLotes`, `ConsultaLotes`), servicio espacial, puertos separados de procesos activos de `CUL` y `LAB`, y `ResolvedorLotePublico` de solo lectura con `id`, `empresaId`, `chacraId`, `codigo` y `estado` | Dominio / Aplicación | `TER-DEP-001` a `TER-DEP-007`, `TER-BR-014`, `TER-BR-015`, `TER-BR-018`, `TER-BR-019`, `TER-BR-022` | `dominio/repositorios/`, `aplicacion/puertos/` | Compilación estricta y pruebas con dobles; separación limpia de escritura y lectura; contrato público sin importar internos de TER ni exponer geometrías o persistencia |
+| T03 | Definir contratos de repositorio (`RepositorioLotes`, `ConsultaLotes`), servicio espacial, puertos separados de procesos activos de `CUL` y `LAB`, y `ResolvedorLotePublico` de solo lectura con `id`, `empresaId`, `chacraId`, `codigo`, `estado` y `superficieOficialHectareas` | Dominio / Aplicación | `TER-DEP-001` a `TER-DEP-007`, `CUL-DEP-002`, `TER-BR-014`, `TER-BR-015`, `TER-BR-018`, `TER-BR-019`, `TER-BR-022`, D-06 | `dominio/repositorios/`, `aplicacion/puertos/` | Compilación estricta y pruebas con dobles; separación limpia de escritura y lectura; contrato público sin importar internos de TER ni exponer geometrías o persistencia |
 | T04 | Implementar caso de uso `RegistrarLote` (con delimitación opcional), permiso por UC, Empresa contextual, auditoría e idempotencia transversal | Aplicación | `TER-UC-006`, `TER-BR-009` a `TER-BR-017`, `TER-BR-023` | `aplicacion/comandos/registrar-lote.caso-de-uso.ts` | Todos los escenarios `@TER-UC-006`, matriz de permisos, aislamiento entre Empresas, reintento idéntico, carga distinta con la misma clave y registro espacial concurrente |
 | T05 | Implementar `DelimitarLote` con idempotencia, validación espacial concurrente, cálculo de hectáreas e incremento de versión | Aplicación | `TER-UC-010`, `TER-BR-013` a `TER-BR-016` | `aplicacion/comandos/delimitar-lote.caso-de-uso.ts` | Todos los escenarios `@TER-UC-010`; reintento idéntico; conflicto de clave; igualdad, contención, superposición y contacto; dos delimitaciones simultáneas |
 | T06 | Implementar caso de uso `ModificarLote` (datos descriptivos y versión optimista) | Aplicación | `TER-UC-009`, `TER-BR-010`, `TER-BR-011`, `TER-BR-020`, `TER-BR-021` | `aplicacion/comandos/modificar-lote.caso-de-uso.ts` | Pruebas de Aplicación de todos los escenarios `@TER-UC-009` |
@@ -128,11 +140,11 @@ approved_by: null
 | T08 | Implementar `ConsultarLote` y `ConsultarVersionesGeometricas` con permiso, Empresa y alcance de Capataz recibido desde el `ContextoSolicitud` canónico | Aplicación | `TER-UC-007`, `TER-UC-013`, `TER-BR-018`, `TER-BR-022` | `aplicacion/consultas/consultar-lote.caso-de-uso.ts`, `consultar-versiones-geometricas.caso-de-uso.ts` | Escenarios `@TER-UC-007` y `@TER-UC-013`; alcance permitido, vacío, ajeno, ausente y malformado; actor y motivo de cada versión |
 | T09 | Implementar `ListarLotes` con permiso, Empresa, alcance previo a la paginación, filtros por Chacra, estado y condición geométrica, y orden determinista | Aplicación | `TER-UC-008`, `TER-BR-018`, `TER-BR-022` | `aplicacion/consultas/listar-lotes.caso-de-uso.ts` | Escenarios `@TER-UC-008`; matriz de permisos; filtros combinados; total calculado solo sobre Empresa y alcance autorizados |
 | T10 | Crear entidades TypeORM y migración de tablas `lotes` y `versiones_geometricas_lote` con columnas PostGIS, índices y restricciones | Infraestructura | `TER-ENT-002`, `TER-ENT-003`, `TER-BR-014`, `TER-BR-016` | `infraestructura/persistencia/`, `migraciones/territorio/` | Migración reversible real en PostgreSQL/PostGIS; unicidad `(chacra_id, codigo_normalizado)`; GiST; índice único parcial de versión vigente; el `down` no elimina la extensión PostGIS compartida |
-| T11 | Implementar `RepositorioLotesTypeOrm`, `ConsultaLotesTypeOrm` y `ServicioEspacialPostGis` con intersección de interiores, contacto permitido, cálculo geodésico y bloqueo asesor transaccional por Empresa | Infraestructura | `TER-UC-006` a `TER-UC-013`, D-02, D-03, D-04 | `infraestructura/persistencia/`, `infraestructura/servicios/` | PostgreSQL/PostGIS real: igualdad, contención, solapamiento y contacto; dos escrituras simultáneas; `ST_Area(geometria::geography)`; cierre e inserción atómicos de versiones; pruebas negativas multiempresa |
+| T11 | Implementar `RepositorioLotesTypeOrm`, `ConsultaLotesTypeOrm`, `AdaptadorResolvedorLotePublico` y `ServicioEspacialPostGis` con intersección de interiores, contacto permitido, cálculo geodésico y bloqueo asesor transaccional por Empresa | Infraestructura | `TER-UC-006` a `TER-UC-013`, `CUL-DEP-002`, D-02, D-03, D-04, D-06 | `infraestructura/persistencia/`, `infraestructura/adaptadores/`, `infraestructura/servicios/` | PostgreSQL/PostGIS real: igualdad, contención, solapamiento y contacto; dos escrituras simultáneas; `ST_Area(geometria::geography)`; cierre e inserción atómicos de versiones; resolución pública para CUL; pruebas negativas multiempresa |
 | T12 | Conectar la consulta real de `ConsultaLotesActivosPorChacra` para reemplazar el adaptador provisional de `PLAN-TER-0001` | Infraestructura | `TER-BR-023` | `infraestructura/adaptadores/` | Reemplazo verificado; prueba de regresión de `PLAN-TER-0001` con rechazo real si la Chacra contiene Lotes activos |
 | T13 | Implementar DTOs, validadores de geometría GeoJSON y controladores HTTP de Lotes | Presentación | Contrato OpenAPI Lotes | `presentacion/controladores/controlador-lotes.ts`, `dtos/` | Pruebas de contrato y endpoints: `/chacras/{id}/lotes`, `/lotes`, `/lotes/{id}`, `/delimitar`, `/inactivar`, `/reactivar`, `/geometrias` |
-| T14 | Componer `TerritorioModule` sobre la conexión TypeORM/`pg` compartida, registrar adaptadores y controladores, sustituir el adaptador nulo de Lotes activos y exportar solo `ResolvedorLotePublico` | Composición | `TerritorioModule`, `TER-DEP-003` a `TER-DEP-007` | `src/modulos/territorio/territorio.module.ts`, registro mínimo en `src/app.module.ts` | Inicio real de la aplicación, migraciones, resolución desde consumidor sin acceso a tablas de TER y fallo de composición si conviven adaptadores nulos y reales; no se agrega una librería PostGIS a Node.js |
-| T15 | Pruebas de aceptación integrales y regresión del módulo completo | Aceptación | `@TER-UC-006` a `@TER-UC-013` | `src/modulos/territorio/pruebas/aceptacion/` | Un test por escenario Gherkin; ejemplos de cada BR; matriz completa de actores permitidos y denegados; soporte válido e inválido; alcance real de ACC en integración/E2E; regresión global sin fallos |
+| T14 | Componer `TerritorioModule` sobre la conexión TypeORM/`pg` compartida, registrar adaptadores y controladores, sustituir el adaptador nulo de Lotes activos y exportar `TOKEN_RESOLVEDOR_LOTE_PUBLICO` y `TOKEN_RESOLVEDOR_CHACRA_PUBLICO` | Composición | `TerritorioModule`, `TER-DEP-003` a `TER-DEP-007`, `CUL-DEP-002`, D-06 | `src/modulos/territorio/territorio.module.ts`, `src/modulos/territorio/index.ts`, registro mínimo en `src/app.module.ts` | Inicio real de la aplicación, migraciones, resolución desde consumidor CUL/LAB sin acceso a tablas de TER y fallo de composición si conviven adaptadores nulos y reales; no se agrega una librería PostGIS a Node.js |
+| T15 | Pruebas de aceptación integrales, regresión del módulo completo y pruebas unitarias/integración de `ResolvedorLotePublico` | Aceptación | `@TER-UC-006` a `@TER-UC-013`, `CUL-DEP-002` | `src/modulos/territorio/pruebas/aceptacion/`, `pruebas/aplicacion/`, `pruebas/infraestructura/` | Un test por escenario Gherkin; ejemplos de cada BR; matriz completa de actores permitidos y denegados; soporte válido e inválido; resolución de Lote existente, inexistente, activo, inactivo y superficie calculada; regresión global sin fallos |
 
 ## 6. Verificación y riesgos
 
@@ -167,33 +179,40 @@ No se requieren cambios de especificación. Todos los requerimientos, reglas (`T
 
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
-| T01 | | Pendiente | |
-| T02 | | Pendiente | |
-| T03 | | Pendiente | |
-| T04 | | Pendiente | |
-| T05 | | Pendiente | |
-| T06 | | Pendiente | |
-| T07 | | Pendiente | |
-| T08 | | Pendiente | |
-| T09 | | Pendiente | |
-| T10 | | Pendiente | |
-| T11 | | Pendiente | |
-| T12 | | Pendiente | |
-| T13 | | Pendiente | |
-| T14 | | Pendiente | |
-| T15 | | Pendiente | |
+| T01 | En rama | Completada | Value Objects (`CodigoLote`, `NombreLote`, `SuperficieHectareas`, `PoligonoGeoJson`), enumeraciones y errores de dominio de Lotes (`TER-BR-009`, `TER-BR-010`, `TER-BR-015`, `TER-BR-018`). |
+| T02 | En rama | Completada | Agregado `Lote` y entidad interna `VersionGeometrica` con invariantes de transición, unicidad e inmutabilidad (`TER-BR-011`, `TER-BR-012`, `TER-BR-013`, `TER-BR-016`, `TER-BR-021`, `TER-BR-022`). |
+| T03 | En rama | Completada | Puertos `RepositorioLotes`, `ConsultaLotes`, `ServicioEspacial`, `VerificadorProcesosLote` y `ResolvedorLotePublico` con tokens de inyección y modelos de lectura. |
+| T04 | En rama | Completada | Caso de uso `RegistrarLoteCasoDeUso` (`TER-UC-006`) con soporte opcional de delimitación inicial y validaciones. |
+| T05 | En rama | Completada | Caso de uso `DelimitarLoteCasoDeUso` (`TER-UC-010`) con versionado de geometrías y cálculo de hectáreas. |
+| T06 | En rama | Completada | Caso de uso `ModificarLoteCasoDeUso` (`TER-UC-009`) con concurrencia optimista (`If-Match`). |
+| T07 | En rama | Completada | Casos de uso `InactivarLoteCasoDeUso` (`TER-UC-011`) con verificación de procesos CUL/LAB y `ReactivarLoteCasoDeUso` (`TER-UC-012`) con validación de Chacra activa y no superposición. |
+| T08 | En rama | Completada | Casos de uso `ConsultarLoteCasoDeUso` (`TER-UC-007`) y `ConsultarVersionesGeometricasCasoDeUso` (`TER-UC-013`) con filtrado por alcance territorial. |
+| T09 | En rama | Completada | Caso de uso `ListarLotesCasoDeUso` (`TER-UC-008`) con paginación, filtros de estado/condición geométrica y alcance territorial. |
+| T10 | En rama | Completada | Entidades TypeORM `LoteTypeOrmEntity`, `VersionGeometricaTypeOrmEntity`, `MapeadorLoteTypeOrm` y migración `1731542400000-CrearTablasLotesYVersiones.ts`. |
+| T11 | En rama | Completada | `RepositorioLotesTypeOrm`, `ConsultaLotesTypeOrm`, `ServicioEspacialPostGis` (PostGIS ST_Area geography, no superposición) y `AdaptadorResolvedorLotePublico` (método `resolverPublicoPorId` obligatorio en `ConsultaLotes`, invocación directa, propagación de fallas técnicas y tests de existencia, inexistencia y error técnico). |
+| T12 | En rama | Completada | `AdaptadorConsultaLotesActivos` conectado a tabla real de lotes para validar `TER-BR-023` al inactivar chacras, reemplazando el adaptador nulo provisional. |
+| T13 | En rama | Completada | DTOs de validación con class-validator y `ControladorLotes` HTTP con manejo de cabeceras ETag (`TER-UC-006` a `TER-UC-013`). |
+| T14 | En rama | Completada | `TerritorioModule` configurado con todos los proveedores, adaptadores y exportación de `TOKEN_RESOLVEDOR_LOTE_PUBLICO` para módulos consumidores (`CUL-DEP-002`, `LAB`). |
+| T15 | En rama | Completada | Pruebas de aceptación integrales (`lotes.aceptacion.spec.ts`) y suite completa de regresión sin errores ni degradación (181 tests en Territorio, 853 tests globales). |
 
 ## 9. Evidencia
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| | NOT RUN | | La Fase 2 no ejecuta implementación ni afirma resultados de calidad |
+| Formato | OK | `yarn format:check` | `All matched files use Prettier code style!` |
+| Tipos | OK | `yarn typecheck` | `tsc --noEmit` completado en 13.00s sin errores (exit code 0). |
+| Lint del módulo | OK | `npx eslint "src/modulos/territorio/**/*.ts"` | 0 problemas (0 errores, 0 warnings). |
+| Contrato OpenAPI | OK | `yarn test:contratos` | Spectral lint sin errores (0 errors, 5 warnings en módulo externo). |
+| Arquitectura | OK | `yarn test:arquitectura` | `depcruise src` — 0 violations en 499 módulos y 2136 dependencias. |
+| Pruebas Unitarias/Integración TER | OK | `yarn test src/modulos/territorio/pruebas/` | 27 suites ejecutadas, 27 aprobadas, 181 pruebas unitarias e integración pasadas. |
+| Regresión Global | OK | `yarn test` | 101 suites ejecutadas, 101 aprobadas, 853 pruebas aprobadas en el repositorio. |
+| Build de Producción | OK | `yarn build` | `nest build` completado exitosamente en 23.41s (exit code 0). |
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente de Fase 3 y verificación independiente en Fase 4.
-- **Desviaciones:** Ninguna registrada.
+- **Conformidad:** Fase 3 (Implementación) completada en su totalidad conforme al diseño aprobado en Fase 2.
+- **Desviaciones:** Ninguna.
 - **Ítems que pasan a Implementado:** `TER-REQ-006` a `TER-REQ-013`, `TER-UC-006` a `TER-UC-013`, `TER-BR-009` a `TER-BR-023`, `TER-ENT-002`, `TER-ENT-003`.
 - **Tareas que pasan a Completada:** `TER-TASK-005`, `TER-TASK-006`, `TER-TASK-007`.
-- **Revisor:** Pendiente; debe ser una sesión distinta de la implementación.
-- **Estado final:** Pendiente.
+- **Revisor:** Pendiente Fase 4 (Verificación independiente por revisor de código / QA senior en sesión separada).
+- **Estado final:** En verificación.

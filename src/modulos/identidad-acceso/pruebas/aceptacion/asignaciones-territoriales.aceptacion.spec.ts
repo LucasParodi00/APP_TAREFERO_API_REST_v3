@@ -90,11 +90,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             empresaId: string,
         ): Promise<AsignacionTerritorialCapataz | null> {
             for (const asig of this.storage.values()) {
-                if (
-                    asig.empresaId === empresaId &&
-                    asig.cuentaEmpresaId === cuentaEmpresaId &&
-                    asig.chacraId === chacraId
-                ) {
+                if (asig.empresaId === empresaId && asig.cuentaEmpresaId === cuentaEmpresaId && asig.chacraId === chacraId) {
                     return asig;
                 }
             }
@@ -153,9 +149,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             empresaId: string,
             filtros: FiltrosListarAsignacionesTerritoriales,
         ): Promise<ResultadoListadoAsignacionesTerritoriales> {
-            let matches = Array.from(this.repo.storage.values()).filter(
-                (a) => a.empresaId === empresaId,
-            );
+            let matches = Array.from(this.repo.storage.values()).filter((a) => a.empresaId === empresaId);
 
             if (filtros.cuentaEmpresaId) {
                 matches = matches.filter((a) => a.cuentaEmpresaId === filtros.cuentaEmpresaId);
@@ -168,10 +162,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             }
 
             const total = matches.length;
-            const slice = matches.slice(
-                filtros.desplazamiento,
-                filtros.desplazamiento + filtros.limite,
-            );
+            const slice = matches.slice(filtros.desplazamiento, filtros.desplazamiento + filtros.limite);
 
             return {
                 datos: slice.map((a) => ({
@@ -192,10 +183,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             };
         }
 
-        async resolverChacrasActivas(
-            empresaId: string,
-            cuentaEmpresaId: string,
-        ): Promise<string[]> {
+        async resolverChacrasActivas(empresaId: string, cuentaEmpresaId: string): Promise<string[]> {
             const matches = Array.from(this.repo.storage.values())
                 .filter(
                     (a) =>
@@ -366,10 +354,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                 { empresaId: EMPRESA_ID, cuentaEmpresaId: CUENTA_CAPATAZ_ID, chacraId: CHACRA_1_ID },
                 contextoAdmin,
             );
-            await ucInactivar.ejecutar(
-                { empresaId: EMPRESA_ID, asignacionId: asig.id, versionEsperada: 1 },
-                contextoAdmin,
-            );
+            await ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId: asig.id, versionEsperada: 1 }, contextoAdmin);
 
             await expect(
                 ucAsignar.ejecutar(
@@ -417,24 +402,15 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
 
         it('@ACC-UC-014 @AC-02 Denegar la inactivación a un actor sin permiso', async () => {
             await expect(
-                ucInactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 },
-                    contextoSinPermiso,
-                ),
+                ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 }, contextoSinPermiso),
             ).rejects.toThrow(AccesoDenegado);
         });
 
         it('@ACC-UC-014 @AC-03 Rechazar una transición de estado inválida', async () => {
-            await ucInactivar.ejecutar(
-                { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 },
-                contextoAdmin,
-            );
+            await ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 }, contextoAdmin);
 
             await expect(
-                ucInactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 },
-                    contextoAdmin,
-                ),
+                ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 }, contextoAdmin),
             ).rejects.toThrow(TransicionAsignacionTerritorialInvalida);
         });
 
@@ -454,10 +430,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                 contextoAdmin,
             );
             asignacionId = asig.id;
-            await ucInactivar.ejecutar(
-                { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 },
-                contextoAdmin,
-            );
+            await ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 1 }, contextoAdmin);
         });
 
         it('@ACC-UC-015 @AC-01 Reactivar explícitamente una asignación territorial', async () => {
@@ -472,10 +445,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
 
         it('@ACC-UC-015 @AC-02 Denegar la reactivación a un actor sin permiso', async () => {
             await expect(
-                ucReactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 },
-                    contextoSinPermiso,
-                ),
+                ucReactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 }, contextoSinPermiso),
             ).rejects.toThrow(AccesoDenegado);
         });
 
@@ -484,10 +454,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             cuenta.suspender();
 
             await expect(
-                ucReactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 },
-                    contextoAdmin,
-                ),
+                ucReactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 }, contextoAdmin),
             ).rejects.toThrow(CuentaCapatazNoDisponible);
         });
 
@@ -499,10 +466,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             });
 
             await expect(
-                ucReactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 },
-                    contextoAdmin,
-                ),
+                ucReactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 }, contextoAdmin),
             ).rejects.toThrow(ChacraNoDisponible);
         });
 
@@ -516,16 +480,10 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
         });
 
         it('@ACC-UC-015 @AC-06 Rechazar la reactivación de una asignación ya activa', async () => {
-            await ucReactivar.ejecutar(
-                { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 },
-                contextoAdmin,
-            );
+            await ucReactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 2 }, contextoAdmin);
 
             await expect(
-                ucReactivar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId, versionEsperada: 3 },
-                    contextoAdmin,
-                ),
+                ucReactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId, versionEsperada: 3 }, contextoAdmin),
             ).rejects.toThrow(TransicionAsignacionTerritorialInvalida);
         });
     });
@@ -546,10 +504,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                 { empresaId: EMPRESA_ID, cuentaEmpresaId: CUENTA_CAPATAZ_ID, chacraId: CHACRA_2_ID },
                 contextoAdmin,
             );
-            await ucInactivar.ejecutar(
-                { empresaId: EMPRESA_ID, asignacionId: a2.id, versionEsperada: 1 },
-                contextoAdmin,
-            );
+            await ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId: a2.id, versionEsperada: 1 }, contextoAdmin);
             asigInactivaId = a2.id;
 
             const a3 = await ucAsignar.ejecutar(
@@ -583,28 +538,19 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
 
         it('@ACC-UC-016 @AC-03 Denegar la consulta a un actor sin permiso', async () => {
             await expect(
-                ucConsultar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId: asigActivaId },
-                    contextoSinPermiso,
-                ),
+                ucConsultar.ejecutar({ empresaId: EMPRESA_ID, asignacionId: asigActivaId }, contextoSinPermiso),
             ).rejects.toThrow(AccesoDenegado);
         });
 
         it('@ACC-UC-016 @AC-04 Impedir que un Capataz consulte asignaciones ajenas', async () => {
             await expect(
-                ucConsultar.ejecutar(
-                    { empresaId: EMPRESA_ID, asignacionId: asigOtroCapatazId },
-                    contextoCapataz,
-                ),
+                ucConsultar.ejecutar({ empresaId: EMPRESA_ID, asignacionId: asigOtroCapatazId }, contextoCapataz),
             ).rejects.toThrow(AsignacionTerritorialFueraDeAlcance);
         });
 
         it('@ACC-UC-016 @AC-05 Impedir una consulta de otra Empresa', async () => {
             await expect(
-                ucConsultar.ejecutar(
-                    { empresaId: OTRA_EMPRESA_ID, asignacionId: asigActivaId },
-                    contextoAdmin,
-                ),
+                ucConsultar.ejecutar({ empresaId: OTRA_EMPRESA_ID, asignacionId: asigActivaId }, contextoAdmin),
             ).rejects.toThrow(EmpresaFueraDeAlcance);
         });
     });
@@ -634,11 +580,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
         });
 
         it('@ACC-UC-017 @AC-03 Excluir una asignación inactiva', async () => {
-            const asignacion2 = await repoAsignaciones.buscarPorCuentaYChacra(
-                CUENTA_CAPATAZ_ID,
-                CHACRA_2_ID,
-                EMPRESA_ID,
-            );
+            const asignacion2 = await repoAsignaciones.buscarPorCuentaYChacra(CUENTA_CAPATAZ_ID, CHACRA_2_ID, EMPRESA_ID);
             await ucInactivar.ejecutar(
                 { empresaId: EMPRESA_ID, asignacionId: asignacion2!.id, versionEsperada: 1 },
                 contextoAdmin,
@@ -665,9 +607,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             const cuenta = repoCuentas.cuentas.get(CUENTA_CAPATAZ_ID)!;
             cuenta.suspender();
 
-            await expect(
-                ucResolverAlcance.ejecutar(EMPRESA_ID, CUENTA_CAPATAZ_ID),
-            ).rejects.toThrow(AccesoDenegado);
+            await expect(ucResolverAlcance.ejecutar(EMPRESA_ID, CUENTA_CAPATAZ_ID)).rejects.toThrow(AccesoDenegado);
         });
 
         it('@ACC-UC-017 @AC-06 Rechazar un alcance territorial inconsistente', async () => {
@@ -678,9 +618,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             };
             const ucInvalido = new ResolverAlcanceTerritorialVigente(repoCuentas, mockConsultaCorrupta);
 
-            await expect(
-                ucInvalido.ejecutar(EMPRESA_ID, CUENTA_CAPATAZ_ID),
-            ).rejects.toThrow();
+            await expect(ucInvalido.ejecutar(EMPRESA_ID, CUENTA_CAPATAZ_ID)).rejects.toThrow();
         });
     });
 });

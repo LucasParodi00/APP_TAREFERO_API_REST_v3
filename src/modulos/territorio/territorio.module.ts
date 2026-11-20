@@ -1,68 +1,121 @@
 import { Module } from '@nestjs/common';
-import { ControladorChacras } from './presentacion/controladores/controlador-chacras';
-import { RegistrarChacraCasoDeUso } from './aplicacion/comandos/registrar-chacra.caso-de-uso';
-import { ConsultarChacraCasoDeUso } from './aplicacion/consultas/consultar-chacra.caso-de-uso';
-import { ListarChacrasCasoDeUso } from './aplicacion/consultas/listar-chacras.caso-de-uso';
-import { ModificarChacraCasoDeUso } from './aplicacion/comandos/modificar-chacra.caso-de-uso';
-import { InactivarChacraCasoDeUso } from './aplicacion/comandos/inactivar-chacra.caso-de-uso';
-import { TOKEN_REPOSITORIO_CHACRAS, RepositorioChacras } from './dominio/repositorios';
-import { TOKEN_CONSULTA_CHACRAS, ConsultaChacras } from './aplicacion/consultas';
-import { GENERADOR_IDENTIFICADORES, RELOJ, GeneradorIdentificadores, Reloj } from '../../comun/aplicacion';
+import { ControladorChacras, ControladorLotes } from './presentacion/controladores';
+import {
+    RegistrarChacraCasoDeUso,
+    ModificarChacraCasoDeUso,
+    InactivarChacraCasoDeUso,
+    RegistrarLoteCasoDeUso,
+    DelimitarLoteCasoDeUso,
+    ModificarLoteCasoDeUso,
+    InactivarLoteCasoDeUso,
+    ReactivarLoteCasoDeUso,
+} from './aplicacion/comandos';
+import {
+    ConsultarChacraCasoDeUso,
+    ListarChacrasCasoDeUso,
+    ConsultarLoteCasoDeUso,
+    ListarLotesCasoDeUso,
+    ConsultarVersionesGeometricasCasoDeUso,
+    TOKEN_CONSULTA_CHACRAS,
+    TOKEN_CONSULTA_LOTES,
+} from './aplicacion/consultas';
+import { TOKEN_REPOSITORIO_CHACRAS, TOKEN_REPOSITORIO_LOTES } from './dominio/repositorios';
 import {
     TOKEN_CONSULTA_LOTES_ACTIVOS_POR_CHACRA,
     TOKEN_RESOLVEDOR_CHACRA_PUBLICO,
-    ConsultaLotesActivosPorChacra,
+    TOKEN_RESOLVEDOR_LOTE_PUBLICO,
+    TOKEN_SERVICIO_ESPACIAL,
+    TOKEN_VERIFICADOR_PROCESOS_CULTIVO,
+    TOKEN_VERIFICADOR_PROCESOS_LABORES,
 } from './aplicacion/puertos';
-import { AdaptadorConsultaLotesActivosNulo } from './infraestructura/adaptadores/consulta-lotes-activos-nulo.adaptador';
-import { AdaptadorResolvedorChacraPublico } from './infraestructura/adaptadores/resolvedor-chacra-publico.adaptador';
+import {
+    AdaptadorConsultaLotesActivos,
+    AdaptadorResolvedorChacraPublico,
+    AdaptadorResolvedorLotePublico,
+    AdaptadorVerificadorProcesosCultivoNulo,
+    AdaptadorVerificadorProcesosLaboresNulo,
+} from './infraestructura/adaptadores';
+import {
+    RepositorioChacrasTypeOrm,
+    ConsultaChacrasTypeOrm,
+    RepositorioLotesTypeOrm,
+    ConsultaLotesTypeOrm,
+} from './infraestructura/persistencia';
+import { ServicioEspacialPostGis } from './infraestructura/servicios';
 
 @Module({
-    controllers: [ControladorChacras],
+    controllers: [ControladorChacras, ControladorLotes],
     providers: [
         {
             provide: TOKEN_CONSULTA_LOTES_ACTIVOS_POR_CHACRA,
-            useClass: AdaptadorConsultaLotesActivosNulo,
+            useClass: AdaptadorConsultaLotesActivos,
         },
         {
             provide: TOKEN_RESOLVEDOR_CHACRA_PUBLICO,
-            useFactory: (consulta: ConsultaChacras) => new AdaptadorResolvedorChacraPublico(consulta),
-            inject: [TOKEN_CONSULTA_CHACRAS],
+            useClass: AdaptadorResolvedorChacraPublico,
         },
         {
-            provide: RegistrarChacraCasoDeUso,
-            useFactory: (repo: RepositorioChacras, gen: GeneradorIdentificadores, reloj: Reloj) =>
-                new RegistrarChacraCasoDeUso(repo, gen, reloj),
-            inject: [TOKEN_REPOSITORIO_CHACRAS, GENERADOR_IDENTIFICADORES, RELOJ],
+            provide: TOKEN_RESOLVEDOR_LOTE_PUBLICO,
+            useClass: AdaptadorResolvedorLotePublico,
         },
         {
-            provide: ConsultarChacraCasoDeUso,
-            useFactory: (consulta: ConsultaChacras) => new ConsultarChacraCasoDeUso(consulta),
-            inject: [TOKEN_CONSULTA_CHACRAS],
+            provide: TOKEN_VERIFICADOR_PROCESOS_CULTIVO,
+            useClass: AdaptadorVerificadorProcesosCultivoNulo,
         },
         {
-            provide: ListarChacrasCasoDeUso,
-            useFactory: (consulta: ConsultaChacras) => new ListarChacrasCasoDeUso(consulta),
-            inject: [TOKEN_CONSULTA_CHACRAS],
+            provide: TOKEN_VERIFICADOR_PROCESOS_LABORES,
+            useClass: AdaptadorVerificadorProcesosLaboresNulo,
         },
         {
-            provide: ModificarChacraCasoDeUso,
-            useFactory: (repo: RepositorioChacras, reloj: Reloj) => new ModificarChacraCasoDeUso(repo, reloj),
-            inject: [TOKEN_REPOSITORIO_CHACRAS, RELOJ],
+            provide: TOKEN_REPOSITORIO_CHACRAS,
+            useClass: RepositorioChacrasTypeOrm,
         },
         {
-            provide: InactivarChacraCasoDeUso,
-            useFactory: (repo: RepositorioChacras, consultaLotes: ConsultaLotesActivosPorChacra, reloj: Reloj) =>
-                new InactivarChacraCasoDeUso(repo, consultaLotes, reloj),
-            inject: [TOKEN_REPOSITORIO_CHACRAS, TOKEN_CONSULTA_LOTES_ACTIVOS_POR_CHACRA, RELOJ],
+            provide: TOKEN_CONSULTA_CHACRAS,
+            useClass: ConsultaChacrasTypeOrm,
         },
-    ],
-    exports: [
-        TOKEN_RESOLVEDOR_CHACRA_PUBLICO,
+        {
+            provide: TOKEN_REPOSITORIO_LOTES,
+            useClass: RepositorioLotesTypeOrm,
+        },
+        {
+            provide: TOKEN_CONSULTA_LOTES,
+            useClass: ConsultaLotesTypeOrm,
+        },
+        {
+            provide: TOKEN_SERVICIO_ESPACIAL,
+            useClass: ServicioEspacialPostGis,
+        },
         RegistrarChacraCasoDeUso,
         ConsultarChacraCasoDeUso,
         ListarChacrasCasoDeUso,
         ModificarChacraCasoDeUso,
         InactivarChacraCasoDeUso,
+        RegistrarLoteCasoDeUso,
+        DelimitarLoteCasoDeUso,
+        ModificarLoteCasoDeUso,
+        InactivarLoteCasoDeUso,
+        ReactivarLoteCasoDeUso,
+        ConsultarLoteCasoDeUso,
+        ListarLotesCasoDeUso,
+        ConsultarVersionesGeometricasCasoDeUso,
+    ],
+    exports: [
+        TOKEN_RESOLVEDOR_CHACRA_PUBLICO,
+        TOKEN_RESOLVEDOR_LOTE_PUBLICO,
+        RegistrarChacraCasoDeUso,
+        ConsultarChacraCasoDeUso,
+        ListarChacrasCasoDeUso,
+        ModificarChacraCasoDeUso,
+        InactivarChacraCasoDeUso,
+        RegistrarLoteCasoDeUso,
+        DelimitarLoteCasoDeUso,
+        ModificarLoteCasoDeUso,
+        InactivarLoteCasoDeUso,
+        ReactivarLoteCasoDeUso,
+        ConsultarLoteCasoDeUso,
+        ListarLotesCasoDeUso,
+        ConsultarVersionesGeometricasCasoDeUso,
     ],
 })
 export class TerritorioModule {}

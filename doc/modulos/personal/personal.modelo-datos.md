@@ -28,6 +28,7 @@ erDiagram
     EMPLEADO ||--o{ CONFIGURACION_REMUNERACION : especializa
     CONFIGURACION_REMUNERACION ||--o{ TARIFA_REMUNERACION : valora
     EMPLEADO ||--o{ DEVENGO_BRUTO : genera
+    DEVENGO_BRUTO ||--|{ COMPONENTE_DEVENGO : compone
 ```
 
 Todas las entidades de este modelo contienen `empresaId` conforme a `PER-BR-001`.
@@ -340,9 +341,12 @@ Todas las entidades de este modelo contienen `empresaId` conforme a `PER-BR-001`
 | `empresaId` | Referencia externa | Sí | `PER-BR-001` | `B-05` |
 | `empleadoId` | Referencia `PER-ENT-001` | No | Ausente para configuración general | `B-04`, `PER-Q-017` |
 | `modalidad` | Enumeración | Sí | `PER-BR-023` | `PER-Q-016` |
+| `componentesHabilitados` | Conjunto de enumeraciones | Cond. | Obligatorio y no vacío para MIXTA; `PER-BR-035` | `PER-Q-048` |
 | `inicio` | Fecha | Sí | `PER-BR-025` | `PER-Q-018` |
-| `fin` | Fecha | No | No anterior al inicio | `PER-Q-018` |
+| `fin` | Fecha | No | No anterior al inicio; sin superposición según `PER-BR-029` | `PER-Q-018`, `PER-Q-048` |
 | `importeBase` | Dinero | Cond. | Requerido según modalidad | `PER-Q-031` |
+| `monedaCodigo` | Código ISO-4217 | Cond. | Instantánea de `Empresa.monedaPrincipal`; requerida con importe | `PER-Q-047` |
+| `decimalesMoneda` | Entero | Cond. | Instantánea de decimales menores ISO-4217 | `PER-Q-047`, `PER-Q-048` |
 
 ### PER-ENT-017 — Tarifa de remuneración
 
@@ -355,11 +359,16 @@ Todas las entidades de este modelo contienen `empresaId` conforme a `PER-BR-001`
 | `id` | Identificador | Sí | Único | Convenciones |
 | `empresaId` | Referencia externa | Sí | `PER-BR-001` | `B-05` |
 | `configuracionId` | Referencia `PER-ENT-016` | Sí | Misma Empresa | `PER-Q-017` |
-| `importe` | Dinero | Sí | Positivo | `PER-Q-017`, `PER-Q-031` |
-| `unidad` | Texto tipado | Cond. | Requerida para POR_LABOR o POR_PRODUCCION | `PER-Q-016` |
+| `modalidadVariable` | Enumeración | Sí | POR_LABOR o POR_PRODUCCION | `PER-Q-044` |
+| `importe` | Decimal exacto | Sí | Positivo | `PER-Q-017`, `PER-Q-031`, `PER-Q-048` |
+| `monedaCodigo` | Código ISO-4217 | Sí | Instantánea de `Empresa.monedaPrincipal`; `PER-BR-030` | `PER-Q-047` |
+| `decimalesMoneda` | Entero | Sí | Instantánea de decimales menores ISO-4217 | `PER-Q-047`, `PER-Q-048` |
+| `unidadCodigo` | Código canónico | Sí | No admite texto libre; `PER-BR-031` | `PER-Q-047` |
+| `unidadSimbolo` | Texto | Sí | Instantánea mínima de unidad | `PER-Q-047` |
+| `unidadMagnitud` | Texto tipado | Sí | Debe ser compatible con LAB o COS | `PER-Q-047` |
 | `tipoLaborId` | Referencia externa | No | `PER-BR-027`, `PER-DEP-005` | `B-04`, `PER-Q-032` |
 | `inicio` | Fecha | Sí | `PER-BR-025` | `PER-Q-018` |
-| `fin` | Fecha | No | No anterior al inicio | `PER-Q-018` |
+| `fin` | Fecha | No | No anterior al inicio; sin superposición según `PER-BR-029` | `PER-Q-018`, `PER-Q-048` |
 
 ### PER-ENT-018 — Devengo bruto
 
@@ -372,28 +381,63 @@ Todas las entidades de este modelo contienen `empresaId` conforme a `PER-BR-001`
 | `id` | Identificador | Sí | Único | Convenciones |
 | `empresaId` | Referencia externa | Sí | `PER-BR-001` | `B-05` |
 | `empleadoId` | Referencia `PER-ENT-001` | Sí | Misma Empresa | `PER-Q-019` |
+| `version` | Entero | Sí | Positivo y secuencial por cálculo lógico | `PER-Q-049` |
+| `devengoAnteriorId` | Referencia `PER-ENT-018` | No | Requerida para recálculo o ajuste | `PER-Q-049` |
 | `periodoInicio` | Fecha | Sí | No posterior a fin | `PER-Q-019`, `PER-Q-031` |
 | `periodoFin` | Fecha | Sí | — | `PER-Q-019`, `PER-Q-031` |
 | `modalidadAplicada` | Enumeración | Sí | `PER-BR-023` | `PER-Q-031` |
-| `cantidadAplicada` | Decimal | Cond. | Horas, días, Labores o producción atribuidos individualmente | `PER-Q-031`, `PER-Q-040` |
-| `valorAplicado` | Dinero | Sí | Fijado por `PER-BR-025` | `PER-Q-018`, `PER-Q-031` |
-| `importeBruto` | Dinero | Sí | `PER-BR-026` | `PER-Q-019`, `PER-Q-031` |
-| `origenes` | Referencias externas | Sí | Hechos confirmados de PER/LAB/COS | `PER-Q-019` |
-| `calculadoEn` | FechaHora | Sí | Inmutable | `PER-Q-019` |
+| `monedaCodigo` | Código ISO-4217 | Sí | Instantánea común a todos los componentes | `PER-Q-047` |
+| `decimalesMoneda` | Entero | Sí | Instantánea de decimales menores ISO-4217 | `PER-Q-047`, `PER-Q-048` |
+| `importeBruto` | Decimal exacto | Sí | Suma de componentes redondeados; `PER-BR-033` | `PER-Q-019`, `PER-Q-031`, `PER-Q-048` |
+| `estado` | Enumeración | Sí | CONFIRMADO; inmutable | `PER-Q-049` |
+| `confirmadoEn` | FechaHora | Sí | Inmutable | `PER-Q-019`, `PER-Q-049` |
+| `confirmadoPorCuentaId` | Referencia externa | Sí | Actor autorizado de ACC | `PER-Q-049` |
 
-## 3. Datos de otros módulos
+### PER-ENT-019 — Componente de Devengo
+
+- **Estado:** Aprobado
+- **Descripción:** parte calculada y redondeada de un Devengo, con su tarifa, cantidad y fuentes versionadas.
+- **Identidad:** Identificador generado.
+
+| Atributo | Tipo | Requerido | Restricción | Origen |
+|---|---|:---:|---|---|
+| `id` | Identificador | Sí | Único | Convenciones |
+| `empresaId` | Referencia externa | Sí | `PER-BR-001` | `B-05` |
+| `devengoId` | Referencia `PER-ENT-018` | Sí | Misma Empresa | `PER-Q-048` |
+| `tipoComponente` | Enumeración | Sí | MENSUAL, JORNAL, POR_HORA, POR_LABOR o POR_PRODUCCION | `PER-Q-048` |
+| `cantidadAplicada` | Decimal exacto | Cond. | Individual para componentes variables; no negativa | `PER-Q-031`, `PER-Q-040`, `PER-Q-045` |
+| `valorUnitarioAplicado` | Decimal exacto | Sí | Fijado por `PER-BR-025` | `PER-Q-018`, `PER-Q-031` |
+| `importeExacto` | Decimal exacto | Sí | Resultado previo al redondeo | `PER-Q-048` |
+| `importeRedondeado` | Decimal exacto | Sí | HALF_UP según el Devengo; `PER-BR-033` | `PER-Q-048` |
+| `unidadCodigo` | Código canónico | Cond. | Requerido con cantidad de LAB o COS | `PER-Q-047` |
+| `unidadSimbolo` | Texto | Cond. | Instantánea mínima | `PER-Q-047` |
+| `unidadMagnitud` | Texto tipado | Cond. | Instantánea mínima | `PER-Q-047` |
+| `origenesVersionados` | Referencias externas versionadas | Sí | Hechos confirmados de PER, LAB o COS usados en el cálculo | `PER-Q-045`, `PER-Q-049` |
+
+## 3. Proyecciones funcionales de consulta
+
+Estas proyecciones no son endpoints ni agregados; delimitan los datos funcionales que pueden consultarse conforme a `PER-Q-050` y `PER-Q-051`.
+
+| Proyección | Contenido incluido | Contenido excluido | Regla |
+|---|---|---|---|
+| Ficha laboral propia | Datos personales y laborales, especialidad, períodos y licencias del Empleado resuelto por ACC | Notas administrativas internas, identificadores de auditoría, evidencias privadas y remuneraciones | `PER-BR-038` |
+| Asistencias propias | Asistencias y versiones propias permitidas | Asistencias ajenas y datos internos de auditoría | `PER-BR-038` |
+| Indisponibilidades propias | Períodos, tipo y estado propios permitidos | Evidencias privadas, diagnósticos internos y datos ajenos | `PER-BR-021`, `PER-BR-038` |
+| Contexto de consumidor | Una sola proyección autorizada de empleado operativo, Cuadrilla, Asistencia confirmada, configuración o Devengo | Contexto universal y propósito libre | `PER-BR-037` |
+
+## 4. Datos de otros módulos
 
 | Dato | Módulo dueño | Cómo se usa | Dependencia |
 |---|---|---|---|
-| Empresa cliente | EMP | Tenant y vigencia | `PER-DEP-001` |
+| Empresa cliente, moneda principal y zona horaria | EMP | Tenant, vigencia e instantáneas de cálculo | `PER-DEP-001` |
 | Límite de Empleados activos | SUS | Validar alta o reactivación | `PER-DEP-002` |
 | Cuenta, vínculo opcional por `empleadoId`, roles, permisos y Sesiones | ACC | Autorizar acceso sin duplicar la Cuenta ni el vínculo en PER | `PER-DEP-003` |
 | Archivos y evidencias | ARC | Referencias sin copiar binarios | `PER-DEP-004` |
-| Labor, ubicación y cantidades | LAB | Hechos para cálculo; ubicación efectiva de Cuadrilla | `PER-DEP-005` |
-| Cantidad productiva | COS | Hechos para POR_PRODUCCION | `PER-DEP-006` |
+| Labor, ubicación y hechos individuales versionados | LAB | Cálculo POR_LABOR y ubicación efectiva de Cuadrilla | `PER-DEP-005` |
+| Cantidad productiva individual versionada | COS | Cálculo POR_PRODUCCION | `PER-DEP-006` |
 | Obligación y pago | ECO | Recibe el Devengo bruto | `PER-DEP-007` |
 
-## 4. Índices y restricciones necesarias
+## 5. Índices y restricciones necesarias
 
 | Necesidad | Motivo | Migración |
 |---|---|---|
@@ -406,9 +450,10 @@ Todas las entidades de este modelo contienen `empresaId` conforme a `PER-BR-001`
 | Unicidad de Empresa, Empleado y fecha de Asistencia | `PER-BR-016` | Pendiente de planificación |
 | Versiones de Asistencia únicas y secuenciales | `PER-BR-020` | Pendiente de planificación |
 | Intervalos consultables por versión y sin superposición | `PER-BR-018` | Pendiente de planificación |
-| Configuraciones y tarifas por Empresa, alcance y vigencia | `PER-BR-024`, `PER-BR-025`, `PER-BR-027` | Pendiente de planificación |
-| Devengos por Empresa, Empleado y período | `PER-UC-012` | Pendiente de planificación |
+| Configuraciones y tarifas por Empresa, alcance, especificidad y vigencia sin superposición | `PER-BR-024`, `PER-BR-025`, `PER-BR-027`, `PER-BR-029` | Pendiente de planificación |
+| Versiones de Devengo únicas y secuenciales por Empresa, Empleado y período lógico | `PER-BR-034`, `PER-UC-012` | Pendiente de planificación |
+| Componentes consultables por Devengo y fuentes versionadas | `PER-BR-033`, `PER-BR-034` | Pendiente de planificación |
 
-## 5. Propiedad de tarifas
+## 6. Propiedad de tarifas
 
 Conforme a `PER-Q-032`, `PER-ENT-017` pertenece a PER. Las referencias a tipos de Labor o unidades productivas no transfieren a PER la propiedad de los catálogos, hechos ni cantidades de LAB o COS.

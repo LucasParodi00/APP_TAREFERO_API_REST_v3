@@ -24,7 +24,7 @@ erDiagram
 
 ### OBS-ENT-001 — Período fenológico
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** intervalo durante el cual una Implantación completa se encuentra registrada en un Estado fenológico.
 - **Identidad:** Identificador generado.
 
@@ -62,7 +62,7 @@ erDiagram
 
 ### OBS-ENT-002 — Tipo de Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** clasificación configurable que una Empresa cliente utiliza para registrar sus hallazgos.
 - **Identidad:** Identificador generado.
 
@@ -91,7 +91,7 @@ erDiagram
 
 ### OBS-ENT-003 — Observación
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** hallazgo puntual general, operativo o sanitario registrado dentro de una Empresa cliente.
 - **Identidad:** Identificador generado.
 
@@ -124,8 +124,8 @@ erDiagram
 | `OBS-ENT-002` | Muchas Observaciones a un Tipo | Sí | `B-02` |
 | `OBS-ENT-004` | Una Observación tiene como máximo un detalle sanitario | No | `OBS-Q-022` |
 | `OBS-ENT-006` | Una Observación puede recibir varios seguimientos | No | `OBS-Q-014` |
-| `OBS-ENT-007` | Una Observación puede tener evidencias | No | `B-02`, `OBS-Q-018` |
-| Orden de `LAB` | Una Observación puede originar varias Órdenes; la relación la conserva LAB | No | `OBS-Q-008`, `OBS-Q-009` |
+| `OBS-ENT-007` | Una Observación puede tener cero o varias evidencias | No | `B-02`, `OBS-Q-018` |
+| Orden de `LAB` | Una Observación puede originar varias Órdenes; LAB conserva `observacionOrigenId` y la Campaña resuelta de forma inmutable, sin que OBS copie o administre la Orden | No | `OBS-Q-008`, `OBS-Q-009`, `LAB-Q-025`, `LAB-Q-030` |
 | `OBS-ENT-003` anterior | Una corrección puede reemplazar una versión | No | `OBS-BR-024` |
 
 **Estados y transiciones**
@@ -140,7 +140,7 @@ erDiagram
 
 ### OBS-ENT-004 — Detalle sanitario
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** información estructurada de una Observación sanitaria sobre las plantas de una Implantación.
 - **Identidad:** la misma Observación asociada.
 
@@ -166,7 +166,7 @@ erDiagram
 
 ### OBS-ENT-005 — Problema sanitario
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** causa o problema configurable que una Empresa cliente puede asociar a determinados Cultivos.
 - **Identidad:** Identificador generado.
 
@@ -188,7 +188,7 @@ erDiagram
 
 ### OBS-ENT-006 — Seguimiento sanitario
 
-- **Estado:** Propuesto
+- **Estado:** Aprobado
 - **Descripción:** evaluación posterior vinculada a una Observación sanitaria sin sustituir su hallazgo original.
 - **Identidad:** Identificador generado.
 
@@ -209,12 +209,12 @@ erDiagram
 | Con | Cardinalidad | Requerida | Origen |
 |---|---|:---:|---|
 | `OBS-ENT-003` | Muchos seguimientos a una Observación sanitaria | Sí | `OBS-Q-014` |
-| `OBS-ENT-007` | Un seguimiento puede aportar evidencias | No | `OBS-Q-014`, `OBS-Q-018` |
+| `OBS-ENT-007` | Un seguimiento puede aportar cero o varias evidencias | No | `OBS-Q-014`, `OBS-Q-018` |
 
 ### OBS-ENT-007 — Evidencia de Observación
 
-- **Estado:** Propuesto
-- **Descripción:** vínculo entre una Observación o uno de sus seguimientos y un Archivo privado.
+- **Estado:** Aprobado
+- **Descripción:** vínculo opcional entre una Observación o uno de sus seguimientos y un Archivo privado, con descripción individual opcional.
 - **Identidad:** Identificador generado.
 
 | Atributo | Tipo | Requerido | Restricción | Origen |
@@ -224,7 +224,7 @@ erDiagram
 | `observacionId` | Referencia `OBS-ENT-003` | Sí | `OBS-BR-013` | `B-02` |
 | `seguimientoId` | Referencia `OBS-ENT-006` | No | Si se informa, pertenece a la misma Observación | `OBS-Q-014` |
 | `archivoId` | Referencia externa | Sí | Archivo privado de la misma Empresa; `OBS-BR-013`, `OBS-DEP-005` | `B-02` |
-| `descripcion` | Texto | No | Pendiente de `OBS-Q-018` | IA, `OBS-Q-018` |
+| `descripcion` | Texto | No | Opcional; `OBS-BR-013` | IA, `OBS-Q-018` |
 | `vinculadoPorCuentaId` | Referencia externa | Sí | `OBS-DEP-002` | Convenciones |
 | `vinculadoEn` | FechaHora | Sí | Auditoría | Convenciones |
 
@@ -232,7 +232,7 @@ erDiagram
 
 | Con | Cardinalidad | Requerida | Origen |
 |---|---|:---:|---|
-| `OBS-ENT-003` | Muchas evidencias a una Observación | Sí | `B-02` |
+| `OBS-ENT-003` | Cero o muchas evidencias a una Observación | Sí | `B-02`, `OBS-Q-018` |
 | `OBS-ENT-006` | Una evidencia puede documentar un seguimiento | No | `OBS-Q-014` |
 | Archivo de `ARC` | Una referencia a un Archivo privado | Sí | `B-02`, `OBS-DEP-005` |
 
@@ -245,7 +245,7 @@ erDiagram
 | Cultivo, Implantación, Perfil y Estado fenológico | `CUL` | Contexto y compatibilidad productiva | `OBS-DEP-003` |
 | Chacra, Lote y geometría | `TER` | Contexto territorial opcional y validación | `OBS-DEP-004` |
 | Archivo | `ARC` | Evidencia privada referenciada | `OBS-DEP-005` |
-| Orden de Labor y su estado | `LAB` | Atención del hallazgo sin copiar la Orden | `OBS-DEP-006` |
+| Orden de Labor, procedencia, prioridad, Campaña resuelta y estado | `LAB` | Atención del hallazgo y consulta del resultado sin copiar ni administrar la Orden | `OBS-DEP-006` |
 | Empleado | `PER` | Persona que realizó materialmente la observación | `OBS-DEP-007` |
 
 ## 4. Índices y restricciones necesarias

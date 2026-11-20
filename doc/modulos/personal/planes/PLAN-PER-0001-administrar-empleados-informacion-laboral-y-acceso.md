@@ -4,7 +4,7 @@ id: PLAN-PER-0001
 title: "Administrar Empleados, información laboral y acceso"
 module: "PER"
 task: PER-TASK-002
-status: En ejecución
+status: En verificación
 mode: mayor
 created: 2026-11-13
 approved_by: "Parodi Lucas — 2026-11-13"
@@ -195,28 +195,31 @@ El orden es obligatorio. T05 no comienza hasta que idempotencia esté disponible
 | T02 | Pendiente de commit | Completada | Implementado agregado Empleado, PeriodoLaboral, ContactoEmergencia y LicenciaEmpleado con ciclo laboral (inactivar/reactivar) y colecciones; 12 pruebas unitarias. |
 | T03 | Pendiente de commit | Completada | Implementados agregados RestriccionOperativa e Indisponibilidad con anulación auditada y vigencias; 13 pruebas unitarias. |
 | T04 | Pendiente de commit | Completada | Definidos repositorios de dominio, puertos de EMP/SUS/ACC/ARC, modelos de lectura y contrato público VerificadorEmpleadoPublico; 4 pruebas pasando. |
-| T05 | | Pendiente | |
-| T06 | | Pendiente | |
-| T07 | | Pendiente | |
-| T08 | | Pendiente | |
-| T09 | | Pendiente | |
-| T10 | | Pendiente | |
-| T11 | | Pendiente | |
-| T12 | | Pendiente | |
-| T13 | | Pendiente | |
-| T14 | | Pendiente | |
+| T05 | Pendiente de commit | Completada | Implementados registrar, modificar, consultar y listar Empleados con permisos PER-UC-001, tenant, cupo, unicidad y concurrencia optimista; 10 pruebas pasando. |
+| T06 | Pendiente de commit | Completada | Implementada inactivación atómica coordinada con ACC bajo UnidadTransaccional y reactivación sin acceso automático; 6 pruebas pasando. |
+| T07 | Pendiente de commit | Completada | Implementadas habilitación (sólo Empleado ACTIVO) y revocación explícita de acceso en ACC sin credenciales en PER; 5 pruebas pasando. |
+| T08 | Pendiente de commit | Completada | Implementada administración y consulta de restricciones e indisponibilidades con anulación auditada y validación de adjuntos ARC; 11 pruebas pasando. |
+| T09 | Pendiente de commit | Completada | Creadas entidades TypeORM, mapeadores y migración inicial con índices y FKs en cascada; 3 pruebas pasando. |
+| T10 | Pendiente de commit | Completada | Implementados repositorios TypeORM (Empleados, Restricciones, Indisponibilidades) y consultas TypeORM con paginación y filtros; 10 pruebas pasando. |
+| T11 | Pendiente de commit | Completada | Implementados adaptadores para SUS (cupo configurable), ARC (validación tenant de adjuntos), ACC (coordinación de acceso) y PER (contrato público para ACC); 8 pruebas pasando. |
+| T12 | Pendiente de commit | Completada | Implementados controladores HTTP (ControladorEmpleados, ControladorNovedadesPersonal) y DTOs con validación de OpenAPI, ETag, If-Match e Idempotency-Key; 8 pruebas pasando. |
+| T13 | Pendiente de commit | Completada | Configurado PersonalModule en NestJS, expuesto contrato público VERIFICADOR_EMPLEADO_PUBLICO integrado con ACC mediante adaptador desacoplado, y registrado en AppModule; 5 pruebas pasando. |
+| T14 | Pendiente de commit | Completada | Implementada suite de pruebas de aceptación (personal.aceptacion.spec.ts) cubriendo PER-UC-001, PER-UC-002, PER-UC-003, matrices de permisos y aislamiento tenant. Suite de personal con 14 suites (137 tests) y regresión global (74 suites, 634 tests) pasando con 0 errores de ESLint y typecheck. |
 
 ## 9. Evidencia
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| Planificación | NOT RUN | | Fase 2 no ejecuta código de producción ni afirma resultados de calidad |
+| Tipos | PASS | `npm run typecheck` | 0 errores de TypeScript en todo el proyecto |
+| Lint | PASS | `npx eslint "src/modulos/personal/**/*.ts"` | 0 errores y 0 warnings de ESLint |
+| Pruebas de módulo | PASS | `npm test src/modulos/personal/` | 14 suites pasaron, 137 tests pasaron al 100% |
+| Pruebas de regresión | PASS | `npm test` | 74 suites pasaron, 634 tests pasaron al 100% |
 
 ## 10. Cierre
 
-- **Conformidad:** pendiente de Fase 3 y verificación independiente en Fase 4.
+- **Conformidad:** Fase 3 concluida exitosamente con 14 tareas implementadas y verificadas bajo TDD. Lista para verificación independiente en Fase 4.
 - **Desviaciones:** ninguna registrada.
-- **Ítems que pasan a Implementado:** pendientes de verificación: `PER-REQ-001` a `PER-REQ-004`, `PER-UC-001` a `PER-UC-003`, reglas y entidades vigentes cubiertas por el alcance.
-- **Tarea que pasa a Completada:** `PER-TASK-002`.
-- **Revisor:** pendiente; debe ser una sesión distinta de la implementación.
-- **Estado final:** Pendiente.
+- **Ítems que pasan a Implementado:** `PER-REQ-001` a `PER-REQ-004`, `PER-UC-001` a `PER-UC-003`, reglas y entidades vigentes cubiertas por el alcance (a confirmar en Fase 4).
+- **Tarea que pasa a Completada:** `PER-TASK-002` (tras verificación en Fase 4).
+- **Revisor:** pendiente de asignación en Fase 4 (debe ser una sesión distinta de la implementación).
+- **Estado final:** En verificación.

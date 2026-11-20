@@ -172,6 +172,7 @@ export class Indisponibilidad {
         if (cambios.archivoId !== undefined) {
             this._archivoId = cambios.archivoId ?? undefined;
         }
+        this._version += 1;
         this._actualizadoEn = FechaHoraUtc.desdeDate(new Date());
     }
 
@@ -183,6 +184,7 @@ export class Indisponibilidad {
         this._anuladaPorCuentaId = anuladaPorCuentaId;
         this._motivoAnulacion = motivo;
         this._anuladaEn = fechaHora ?? FechaHoraUtc.desdeDate(new Date());
+        this._version += 1;
         this._actualizadoEn = this._anuladaEn;
     }
 }

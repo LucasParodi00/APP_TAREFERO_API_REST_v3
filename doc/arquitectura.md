@@ -60,7 +60,7 @@ NestJS se limita a Presentación, adaptadores de Infraestructura y punto de comp
 | `CUL` | Contexto productivo | `doc/modulos/contexto-productivo/` · `src/modulos/contexto-productivo/` | Cultivos, variedades, implantaciones, perfiles, campañas y ciclos | Cultivo, Implantación, Campaña, Ciclo productivo | Aprobado |
 | `PER` | Personal | `doc/modulos/personal/` · `src/modulos/personal/` | Empleados, cuadrillas, asistencia y tarifas | Empleado, Cuadrilla, Asistencia, Tarifa | Aprobado |
 | `LAB` | Labores | `doc/modulos/labores/` · `src/modulos/labores/` | Planificación y ejecución de trabajos y recursos declarados | Tipo de labor, Orden, Registro de labor | Aprobado |
-| `INV` | Inventario | `doc/modulos/inventario/` · `src/modulos/inventario/` | Artículos, unidades, partidas, almacenes y movimientos | Artículo, Almacén, Movimiento, Transferencia | Aprobado |
+| `INV` | Inventario | `doc/modulos/inventario/` · `src/modulos/inventario/` | Artículos, unidades, partidas, almacenes y movimientos | Artículo, Unidad, Almacén, Movimiento, Transferencia | Aprobado |
 | `TCE` | Terceros | `doc/modulos/terceros/` · `src/modulos/terceros/` | Identidad de proveedores, compradores y destinos | Tercero, Proveedor, Cliente, Destino | Aprobado |
 | `COM` | Compras | `doc/modulos/compras/` · `src/modulos/compras/` | Compras, recepciones y devoluciones | Compra, Recepción, Devolución | Aprobado |
 | `OBS` | Observaciones | `doc/modulos/observaciones/` · `src/modulos/observaciones/` | Seguimiento general, fenológico y sanitario | Observación y sus detalles | Aprobado |
@@ -213,6 +213,20 @@ Reglas estrictas de `src/comun/`:
   - `src/modulos/<m>/aplicacion` puede usar `src/comun/aplicacion` y `src/comun/dominio` (TypeScript puro).
   - `src/modulos/<m>/infraestructura` puede usar `src/comun/infraestructura`, `src/comun/aplicacion` y `src/comun/dominio`.
   - `src/modulos/<m>/presentacion` puede usar `src/comun/presentacion`, `src/comun/aplicacion` y `src/comun/dominio`.
+
+### 6.2 Catálogos de referencia transitorios (`recursos/catalogos/`)
+
+Decisión: `ADR-0015`. `recursos/catalogos/` es una ubicación excepcional, fuera de `src/modulos/` y de `src/comun/`, reservada para datos de referencia transitorios, inmutables y versionados cuya existencia esté autorizada expresamente por ese ADR. No constituye un módulo funcional, una capa común ni una superficie pública entre módulos.
+
+El recurso autorizado es `recursos/catalogos/unidades.v1.json`: la versión 1 del catálogo semilla de Unidades que utilizarán temporalmente CUL y LAB hasta que INV provea el catálogo definitivo. La propiedad funcional permanece en INV; la ubicación física transitoria no transfiere esa propiedad a CUL, LAB ni `src/comun/`.
+
+Reglas de consumo y evolución:
+
+- CUL y LAB definen cada uno su propio puerto consumidor en su capa de Aplicación y su propio adaptador en su Infraestructura. Esos adaptadores locales pueden leer `recursos/catalogos/unidades.v1.json`; Dominio y Aplicación no acceden directamente al archivo.
+- No se crea en `src/comun/` un puerto ni un adaptador para este catálogo, ni se crea una entidad, tabla o caso de uso de administración de Unidades en CUL o LAB. El único artefacto compartido durante la transición es el archivo de datos.
+- Una versión publicada no se sobrescribe ni cambia de contenido. Cualquier cambio del conjunto de identificadores, códigos, símbolos o magnitudes requiere un archivo con una versión nueva y una actualización explícita de `ADR-0015`; el cambio de versión de cada consumidor es deliberado y no admite fallback silencioso.
+- INV deberá adoptar los mismos identificadores reservados por el catálogo transitorio antes de reemplazar los adaptadores locales. El reemplazo cambia la composición hacia el contrato público de INV, sin migrar ni reinterpretar las referencias ya persistidas por CUL o LAB.
+- Agregar otro catálogo a `recursos/catalogos/`, retirar una versión o alterar estas reglas requiere una decisión explícita en `ADR-0015`; la reutilización potencial no autoriza nuevas excepciones.
 
 ## 7. Capas y dependencias permitidas
 

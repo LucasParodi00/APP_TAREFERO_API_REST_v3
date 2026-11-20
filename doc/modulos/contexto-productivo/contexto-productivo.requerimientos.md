@@ -40,65 +40,66 @@ owner: "Analista"
 ### CUL-BR-003 — Cultivo habilitado para la Empresa
 
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-009`, `CUL-Q-015`
+- **Origen:** `CUL-Q-009`, `CUL-Q-015`, `CUL-Q-023`, `CUL-Q-027`
 - **Tipo:** Validación
-- **Regla:** Una Empresa cliente solo puede usar en nuevas Implantaciones y Perfiles los Cultivos globales que su Administrador haya habilitado.
+- **Regla:** Una Empresa cliente solo puede usar en nuevos Perfiles, versiones de Perfil, Implantaciones, Ciclos productivos o Estados fenológicos los Cultivos globales ACTIVOS que su Administrador haya habilitado expresamente para esa Empresa; una validación de varios Cultivos cumple únicamente si todos están habilitados para esa Empresa.
 - **Si se incumple:** se rechaza con `CUL_CULTIVO_NO_HABILITADO`.
 
 | Situación | Resultado |
 |---|---|
-| Cultivo activo y habilitado | Se acepta |
-| Cultivo global no habilitado para la Empresa | Se rechaza |
-| Cultivo inactivo con historia | Se consulta, pero no se usa en registros nuevos |
+| Cultivo global ACTIVO y habilitado para la Empresa | Se acepta para un uso nuevo |
+| Cultivo global no habilitado o inhabilitado para la Empresa | Se rechaza |
+| Cultivo global o habilitación inactivos con historia | Se consultan, pero no se usan en registros nuevos |
 
 ### CUL-BR-004 — Precedencia de Perfil
 
 - **Estado:** Aprobado
-- **Origen:** `B-08`, `CUL-Q-006`
+- **Origen:** `B-08`, `CUL-Q-006`, `CUL-Q-024`
 - **Tipo:** Invariante
-- **Regla:** La configuración aplicable se resuelve con precedencia Lote → Empresa cliente → Perfil base, sin permitir que una especialización desactive campos base obligatorios.
+- **Regla:** La configuración aplicable se resuelve con precedencia Lote → Empresa cliente → Perfil base; cada versión especializada referencia una versión exacta de su Perfil padre y no puede desactivar campos base obligatorios ni migrar automáticamente cuando el padre publica otra versión.
 - **Si se incumple:** se rechaza con `CUL_PERFIL_INCOMPATIBLE`.
 
 | Situación | Resultado |
 |---|---|
-| Lote especializa un límite permitido | Se aplica la especialización |
-| Empresa no especializa un campo | Se usa el Perfil base |
+| Lote especializa un límite permitido sobre una versión exacta de Empresa | Se aplica la especialización |
+| Empresa no especializa un campo de la versión padre fijada | Se usa ese campo del Perfil padre |
 | Especialización desactiva un campo base obligatorio | Se rechaza |
 
 ### CUL-BR-005 — Campos tipados y verificables
 
 - **Estado:** Aprobado
-- **Origen:** `B-05` a `B-08`, `CUL-Q-019`
+- **Origen:** `B-05` a `B-08`, `CUL-Q-019`, `LAB-Q-031`
 - **Tipo:** Validación
-- **Regla:** Cada campo de Perfil declara código estable, nombre, descripción, destino funcional, tipo, obligatoriedad y validaciones; admite Texto, Entero, Decimal con unidad, Booleano, Fecha o Selección de catálogo y nunca código ejecutable ni fórmulas libres.
+- **Regla:** Cada campo de Perfil declara código estable, nombre, descripción, destino funcional, tipo, obligatoriedad y validaciones; los destinos admitidos en esta versión son Implantación, Ciclo productivo, Observación y Cosecha; admite Texto, Entero, Decimal con Unidad, Booleano, Fecha o Selección de catálogo y nunca código ejecutable ni fórmulas libres. Labor no es un destino admitido en esta versión.
 - **Si se incumple:** se rechaza con `CUL_CAMPO_PERFIL_INVALIDO`.
 
 | Situación | Resultado |
 |---|---|
 | Decimal con unidad y rango | Se acepta |
 | Selección con valores permitidos | Se acepta |
+| Campo con destino Labor | Se rechaza |
 | Campo con fórmula libre ejecutable | Se rechaza |
 
 ### CUL-BR-006 — Versiones de Perfil inmutables
 
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-007`, `CUL-Q-022`
+- **Origen:** `CUL-Q-007`, `CUL-Q-022`, `CUL-Q-024`, `CUL-Q-025`
 - **Tipo:** Invariante
-- **Regla:** Una versión PUBLICADA de Perfil no se modifica; un cambio crea una versión nueva y las versiones usadas se conservan aunque pasen a INACTIVAS.
+- **Regla:** Un Perfil conserva identidad y alcance estables y contiene versiones con número correlativo; una versión PUBLICADA no se modifica, solo una queda PUBLICADA para usos nuevos y publicar su sucesora deja la anterior INACTIVA sin migrar especializaciones ni Ciclos que ya fijaron una versión.
 - **Si se incumple:** se rechaza con `CUL_VERSION_PERFIL_INMUTABLE`.
 
 | Situación | Resultado |
 |---|---|
-| Editar Perfil en BORRADOR | Se acepta |
-| Publicar una nueva versión | Se acepta |
+| Editar una versión en BORRADOR | Se acepta |
+| Publicar la siguiente versión correlativa | Se publica y la anterior queda INACTIVA para usos nuevos |
 | Modificar una versión PUBLICADA | Se rechaza |
 
 ### CUL-BR-007 — Perfil obligatorio y bloqueado por Ciclo
 
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-013`
+- **Origen:** `CUL-Q-013`, `CUL-Q-024`
 - **Tipo:** Invariante
-- **Regla:** Cada Ciclo productivo elige una versión PUBLICADA de Perfil compatible; puede cambiarla mientras la Campaña está en BORRADOR y queda inmutable al activarla.
+- **Regla:** Cada Ciclo productivo elige una versión PUBLICADA exacta y compatible; puede cambiarla mientras la Campaña está en BORRADOR y la referencia queda inmutable al activarla, aunque después esa versión pase a INACTIVA para usos nuevos.
 - **Si se incumple:** se rechaza con `CUL_PERFIL_CICLO_INVALIDO`.
 
 | Situación | Resultado |
@@ -110,15 +111,16 @@ owner: "Analista"
 ### CUL-BR-008 — Datos mínimos de Implantación
 
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `CUL-Q-016`, `TER-BR-018`
+- **Origen:** `B-01`, `CUL-Q-016`, `CUL-Q-023`, `TER-BR-018`
 - **Tipo:** Validación
-- **Regla:** Una Implantación requiere Lote ACTIVO, Cultivo habilitado, fecha de inicio y superficie o sector diferenciable; la Variedad es opcional y, si existe, debe pertenecer al Cultivo.
+- **Regla:** Una Implantación requiere Lote ACTIVO, Cultivo habilitado, fecha de inicio y superficie o sector diferenciable; la Variedad es opcional y, si existe, debe pertenecer al Cultivo y estar habilitada para la Empresa.
 - **Si se incumple:** se rechaza con `CUL_IMPLANTACION_INVALIDA`.
 
 | Situación | Resultado |
 |---|---|
 | Lote activo y datos completos | Se acepta |
 | Lote inactivo | Se rechaza con `TER_LOTE_INACTIVO` |
+| Variedad no habilitada para la Empresa | Se rechaza con `CUL_VARIEDAD_NO_HABILITADA` |
 | Falta superficie o sector | Se rechaza con `CUL_IMPLANTACION_INVALIDA` |
 
 ### CUL-BR-009 — Superficies activas sin superposición
@@ -208,14 +210,15 @@ owner: "Analista"
 ### CUL-BR-015 — Campañas simultáneas y multicultivo
 
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-005`, `CUL-Q-011`
+- **Origen:** `CUL-Q-005`, `CUL-Q-011`, `LAB-Q-025`
 - **Tipo:** Invariante
-- **Regla:** Una Empresa puede tener Campañas ACTIVAS superpuestas cuando sus Ciclos productivos sean distintos; una Campaña puede reunir varios Cultivos y cada Ciclo conserva su Implantación, Cultivo y Perfil.
+- **Regla:** Una Empresa puede tener varias Campañas ACTIVAS compatibles o superpuestas cuando sus Ciclos productivos sean distintos; una Campaña puede reunir varios Cultivos y cada Ciclo conserva su Implantación, Cultivo y Perfil. Ninguna resolución de contexto puede asumir que existe una única Campaña ACTIVA por Empresa.
 - **Si se incumple:** se rechaza con `CUL_CICLO_CAMPANIA_DUPLICADO`.
 
 | Situación | Resultado |
 |---|---|
 | Dos Campañas con Ciclos distintos | Se acepta |
+| Dos Campañas ACTIVAS compatibles con un mismo Lote pero distinguibles por Ciclo | Se aceptan; no se elige una por Empresa |
 | Una Campaña con Yerba mate y Naranja en Ciclos separados | Se acepta |
 | Mismo Ciclo incorporado dos veces | Se rechaza |
 
@@ -317,6 +320,135 @@ owner: "Analista"
 | Consultar una Campaña que lo usó | Se permite |
 | Borrarlo con referencias | Se rechaza |
 
+### CUL-BR-023 — Variedad habilitada para la Empresa
+
+- **Estado:** Aprobado
+- **Origen:** `CUL-Q-015`, `CUL-Q-023`
+- **Tipo:** Validación
+- **Regla:** Una Empresa cliente solo puede usar en una nueva Implantación una Variedad global ACTIVA habilitada expresamente para esa Empresa y cuyo Cultivo también esté habilitado.
+- **Si se incumple:** se rechaza con `CUL_VARIEDAD_NO_HABILITADA`.
+
+| Situación | Resultado |
+|---|---|
+| Cultivo y Variedad ACTIVOS y habilitados para la Empresa | Se acepta |
+| Variedad habilitada pero Cultivo inhabilitado | Se rechaza |
+| Variedad no habilitada con referencias históricas | Se consulta, pero no se usa en una Implantación nueva |
+
+### CUL-BR-024 — Efecto temporal de una inhabilitación
+
+- **Estado:** Aprobado
+- **Origen:** `CUL-Q-023`
+- **Tipo:** Temporal
+- **Regla:** Inhabilitar un Cultivo o una Variedad para una Empresa impide nuevos usos desde ese momento, pero no modifica ni interrumpe Ciclos productivos ya ACTIVOS ni referencias históricas.
+- **Si se incumple:** se rechaza con `CUL_HABILITACION_HISTORICA_INALTERABLE`.
+
+| Situación | Resultado |
+|---|---|
+| Crear una Implantación después de inhabilitar el Cultivo | Se rechaza con `CUL_CULTIVO_NO_HABILITADO` |
+| Continuar un Ciclo ya ACTIVO cuando se inhabilita su Cultivo | Se permite sin alterar su contexto fijado |
+| Intentar retirar la referencia histórica por la inhabilitación | Se rechaza con `CUL_HABILITACION_HISTORICA_INALTERABLE` |
+
+### CUL-BR-025 — Unidad compatible en campos Decimales
+
+- **Estado:** Aprobado
+- **Origen:** `CUL-Q-019`, `CUL-Q-026`, `ADR-0015`, `LAB-Q-033`
+- **Tipo:** Validación
+- **Regla:** Un campo Decimal nuevo referencia una Unidad ACTIVA y de magnitud compatible. Mientras `INV` no exista, la referencia se resuelve exclusivamente contra el catálogo transitorio compartido, cerrado, inmutable y versionado de `ADR-0015`; `CUL` no crea ni administra otro catálogo y no admite fallback permisivo o silencioso. Sus identificadores, códigos, símbolos y magnitudes quedan reservados para adopción posterior por `INV`, y una versión histórica conserva su referencia aunque la Unidad pase a INACTIVA.
+- **Si se incumple:** se rechaza con `CUL_UNIDAD_INVALIDA`.
+
+| Situación | Resultado |
+|---|---|
+| Campo base Decimal con Unidad ACTIVA del catálogo transitorio vigente | Se acepta y queda fijada su magnitud |
+| Especialización cambia entre Unidades de la misma magnitud | Se acepta |
+| Especialización usa una Unidad de magnitud incompatible o inactiva | Se rechaza |
+| La fuente de Unidades no está disponible o no reconoce el identificador | Se rechaza; no se acepta texto libre ni valor por defecto |
+
+### CUL-BR-026 — Resolución de Campañas activas compatibles
+
+- **Estado:** Aprobado
+- **Origen:** `CUL-BR-015`, `LAB-Q-025`, `LAB-BR-028`
+- **Tipo:** Cálculo
+- **Regla:** CUL resuelve o entrega las Campañas ACTIVAS compatibles con la Empresa y el contexto informado —Ciclo productivo, Implantación, Lote, Chacra u otro contexto disponible— sin asumir unicidad por Empresa. Un Ciclo o una Implantación permiten identificar su Campaña propietaria mediante las relaciones productivas; con solo Lote o contexto general el resultado puede contener cero, una o varias candidatas. El módulo consumidor decide cómo tratar esa cardinalidad; para LAB rige `LAB-BR-028`.
+- **Si se incumple:** las referencias incompatibles entre sí o de otra Empresa se rechazan con `CUL_CONTEXTO_INVALIDO`; cero o varias candidatas no constituyen por sí solas un error de CUL.
+
+| Situación | Resultado |
+|---|---|
+| Ciclo ACTIVO informado | Se identifica su Campaña propietaria |
+| Implantación informada con su relación productiva aplicable | Se identifica la Campaña propietaria correspondiente |
+| Lote compatible con dos Campañas ACTIVAS | Se entregan ambas candidatas |
+| Lote sin Campañas ACTIVAS compatibles | Se entrega un resultado vacío |
+| Ciclo y Lote pertenecen a Empresas diferentes | Se rechaza con `CUL_CONTEXTO_INVALIDO` |
+
+### CUL-BR-027 — Pertenencia del Estado fenológico
+
+- **Estado:** Aprobado
+- **Origen:** `OBS-Q-001`, `OBS-BR-002`, `CUL-Q-027`
+- **Tipo:** Invariante
+- **Regla:** Un Estado fenológico informado debe existir, pertenece a una única Empresa cliente y a un único Cultivo, y solo es compatible con Implantaciones de esa misma Empresa y Cultivo.
+- **Si se incumple:** se rechaza con `CUL_ESTADO_FENOLOGICO_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Estado de Yerba mate de la Empresa e Implantación de Yerba mate de esa Empresa | Se acepta |
+| Estado del mismo Cultivo perteneciente a otra Empresa | Se rechaza |
+| Estado de otro Cultivo de la misma Empresa | Se rechaza |
+
+### CUL-BR-028 — Código estable del Estado fenológico
+
+- **Estado:** Aprobado
+- **Origen:** `CUL-Q-027`
+- **Tipo:** Invariante
+- **Regla:** El código de un Estado fenológico permanece estable después de su creación; sus demás datos administrables pueden modificarse sin cambiar su identidad.
+- **Si se incumple:** se rechaza con `CUL_CODIGO_ESTADO_FENOLOGICO_INALTERABLE`.
+
+| Situación | Resultado |
+|---|---|
+| Modificar el nombre conservando el código | Se acepta |
+| Reordenar el Estado conservando el código | Se acepta |
+| Intentar reemplazar el código existente | Se rechaza |
+
+### CUL-BR-029 — Orden del catálogo fenológico
+
+- **Estado:** Aprobado
+- **Origen:** glosario.md; `CUL-Q-027`
+- **Tipo:** Validación
+- **Regla:** El orden de un Estado fenológico es positivo y único dentro de su Empresa y Cultivo; puede reordenarse, pero solo organiza el catálogo y no obliga a una progresión automática.
+- **Si se incumple:** se rechaza con `CUL_ORDEN_FENOLOGICO_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Órdenes 1, 2 y 3 para un Cultivo de una Empresa | Se acepta |
+| Reordenar dos Estados sin repetir posiciones | Se acepta |
+| Repetir el orden 2 dentro de la misma Empresa y Cultivo | Se rechaza |
+
+### CUL-BR-030 — Vigencia del Estado fenológico
+
+- **Estado:** Aprobado
+- **Origen:** `OBS-Q-019`, `CUL-Q-027`
+- **Tipo:** Temporal
+- **Regla:** Solo un Estado fenológico ACTIVO puede seleccionarse en un registro nuevo; un Estado INACTIVO conserva su identidad y sigue siendo válido para interpretar referencias históricas.
+- **Si se incumple:** se rechaza el uso nuevo con `CUL_ESTADO_FENOLOGICO_INACTIVO`.
+
+| Situación | Resultado |
+|---|---|
+| Estado ACTIVO compatible en un período nuevo | Se acepta |
+| Estado INACTIVO en un período nuevo | Se rechaza |
+| Estado posteriormente INACTIVO en un período histórico | Se conserva como válido |
+
+### CUL-BR-031 — Prohibición de borrado del Estado fenológico
+
+- **Estado:** Aprobado
+- **Origen:** `OBS-Q-019`, `CUL-Q-027`
+- **Tipo:** Invariante
+- **Regla:** Ningún Estado fenológico se elimina, haya sido utilizado o no; toda baja se realiza exclusivamente mediante inactivación y se conservan todas las referencias históricas.
+- **Si se incumple:** se rechaza con `CUL_BORRADO_ESTADO_FENOLOGICO_NO_PERMITIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Inactivar un Estado utilizado | Se acepta y se conserva la historia |
+| Inactivar un Estado nunca utilizado | Se acepta |
+| Intentar eliminar un Estado utilizado o nunca utilizado | Se rechaza con `CUL_BORRADO_ESTADO_FENOLOGICO_NO_PERMITIDO` |
+
 ## 2. Requerimientos funcionales
 
 ### CUL-REQ-001 — Administrar catálogo productivo
@@ -328,17 +460,17 @@ owner: "Analista"
 
 ### CUL-REQ-002 — Configurar Perfiles de cultivo
 - **Estado:** Aprobado
-- **Origen:** `B-05` a `B-08`, `CUL-Q-006`, `CUL-Q-007`, `CUL-Q-019`
+- **Origen:** `B-05` a `B-08`, `CUL-Q-006`, `CUL-Q-007`, `CUL-Q-019`, `CUL-Q-023` a `CUL-Q-026`, `ADR-0015`, `LAB-Q-031`, `LAB-Q-033`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir mantener, versionar, publicar e inactivar Perfiles base y especializaciones por Empresa cliente y Lote.
-- **Reglas que aplica:** `CUL-BR-003` a `CUL-BR-006`, `CUL-BR-022`.
+- **Requerimiento:** El sistema debe permitir mantener la identidad de Perfiles base y especializaciones por Empresa cliente y Lote, y crear, editar, publicar e inactivar sus versiones sin cambios parciales ante un rechazo; los campos solo usan destinos admitidos y los Decimales validan su Unidad contra la fuente canónica vigente, transitoriamente `ADR-0015` y definitivamente `INV`.
+- **Reglas que aplica:** `CUL-BR-003` a `CUL-BR-006`, `CUL-BR-022`, `CUL-BR-024`, `CUL-BR-025`.
 
 ### CUL-REQ-003 — Registrar una Implantación
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `CUL-Q-016`
+- **Origen:** `B-01`, `CUL-Q-016`, `CUL-Q-023`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir registrar una Implantación en un Lote autorizado.
-- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-008`, `CUL-BR-009`.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-008`, `CUL-BR-009`, `CUL-BR-023`, `CUL-BR-024`.
 
 ### CUL-REQ-004 — Finalizar una Implantación
 - **Estado:** Aprobado
@@ -352,7 +484,7 @@ owner: "Analista"
 - **Origen:** `B-02`, `CUL-Q-002`, `CUL-Q-017`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir crear y modificar una Campaña en BORRADOR con sus datos, alcance y Ciclos productivos.
-- **Reglas que aplica:** `CUL-BR-007`, `CUL-BR-011`, `CUL-BR-013`, `CUL-BR-015`, `CUL-BR-020`, `CUL-BR-021`.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-007`, `CUL-BR-011`, `CUL-BR-013`, `CUL-BR-015`, `CUL-BR-020`, `CUL-BR-021`, `CUL-BR-024`.
 
 ### CUL-REQ-006 — Activar una Campaña
 - **Estado:** Aprobado
@@ -366,7 +498,7 @@ owner: "Analista"
 - **Origen:** `CUL-Q-014`, `CUL-Q-018`
 - **Prioridad:** Must
 - **Requerimiento:** Mientras una Campaña esté ACTIVA, el sistema debe permitir agregar Lotes explícitamente y auditar la ampliación.
-- **Reglas que aplica:** `CUL-BR-012`, `CUL-BR-013`.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-012`, `CUL-BR-013`, `CUL-BR-024`.
 
 ### CUL-REQ-008 — Finalizar un Ciclo productivo
 - **Estado:** Aprobado
@@ -391,10 +523,10 @@ owner: "Analista"
 
 ### CUL-REQ-011 — Resolver contexto para módulos operativos
 - **Estado:** Aprobado
-- **Origen:** `B-03`, `CUL-Q-004`, `CUL-Q-008`, `CUL-Q-021`
+- **Origen:** `B-03`, `CUL-Q-004`, `CUL-Q-008`, `CUL-Q-021`, `CUL-Q-027`, `LAB-Q-025`, `OBS-Q-001`, `OBS-DEP-003`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando un módulo dueño registra o consulta un hecho, el sistema debe resolver la Campaña, el Ciclo, la Implantación y el Perfil aplicables sin copiar ese hecho en CUL.
-- **Reglas que aplica:** `CUL-BR-016`, `CUL-BR-018`, `CUL-BR-019`.
+- **Requerimiento:** Cuando un módulo dueño registra o consulta un hecho, el sistema debe resolver el contexto productivo aplicable sin copiar el hecho en CUL. Debe poder entregar las Campañas ACTIVAS compatibles; consultar una Implantación con su Cultivo, Lote y Chacra territorial; validar la existencia, pertenencia, compatibilidad y vigencia de un Estado fenológico; y validar una lista de Cultivos habilitados para la Empresa.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-015`, `CUL-BR-016`, `CUL-BR-018`, `CUL-BR-019`, `CUL-BR-026`, `CUL-BR-027`, `CUL-BR-030`, `CUL-BR-031`.
 
 ### CUL-REQ-012 — Validar disponibilidad territorial
 - **Estado:** Aprobado
@@ -402,6 +534,20 @@ owner: "Analista"
 - **Prioridad:** Must
 - **Requerimiento:** Cuando se registra actividad productiva, el sistema debe validar la vigencia territorial y debe informar a Territorio si existen Implantaciones activas.
 - **Reglas que aplica:** `CUL-BR-008`, `CUL-BR-009`, `CUL-BR-010`.
+
+### CUL-REQ-013 — Administrar habilitaciones productivas por Empresa
+- **Estado:** Aprobado
+- **Origen:** `CUL-Q-015`, `CUL-Q-023`
+- **Prioridad:** Must
+- **Requerimiento:** El sistema debe permitir al Administrador habilitar e inhabilitar Cultivos y Variedades globales para su Empresa sin alterar usos activos ni históricos.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-022` a `CUL-BR-024`.
+
+### CUL-REQ-014 — Administrar Estados fenológicos
+- **Estado:** Aprobado
+- **Origen:** `OBS-Q-001`, `OBS-Q-019`, `CUL-Q-027`
+- **Prioridad:** Must
+- **Requerimiento:** El sistema debe permitir al Administrador crear, consultar, modificar, reordenar e inactivar Estados fenológicos propios de un Cultivo de su Empresa, conservando los que ya fueron utilizados.
+- **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-027` a `CUL-BR-031`.
 
 ## 3. Dependencias con otros módulos
 
@@ -415,11 +561,11 @@ owner: "Analista"
 
 ### CUL-DEP-002 — Territorio — Chacras, Lotes y superficies
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `CUL-Q-002`, `CUL-Q-014`, `CUL-Q-016`; `TER-DEP-003`
+- **Origen:** `B-01`, `CUL-Q-002`, `CUL-Q-014`, `CUL-Q-016`, `CUL-Q-027`; `TER-DEP-003`
 - **Módulo:** `TER`
 - **Dirección:** Este módulo consume identidad, pertenencia, estado y superficie; provee existencia de Implantaciones activas
-- **Qué:** Chacras y Lotes de la Empresa, superficie vigente y restricción operativa.
-- **Para qué:** `CUL-BR-008` a `CUL-BR-013`.
+- **Qué:** Chacras y Lotes de la Empresa, pertenencia del Lote a su Chacra, superficie vigente y restricción operativa.
+- **Para qué:** `CUL-BR-008` a `CUL-BR-013`, `CUL-REQ-011`.
 
 ### CUL-DEP-003 — Identidad y acceso — Contexto autorizado
 - **Estado:** Aprobado
@@ -431,19 +577,19 @@ owner: "Analista"
 
 ### CUL-DEP-004 — Labores — Hechos de trabajo
 - **Estado:** Aprobado
-- **Origen:** `B-03`, `B-04`, `CUL-Q-004`
+- **Origen:** `B-03`, `B-04`, `CUL-Q-004`, `LAB-Q-025`, `LAB-Q-031`
 - **Módulo:** `LAB`
 - **Dirección:** Este módulo provee contexto; consume referencias
-- **Qué:** LAB conserva las Labores y referencia Campaña, Ciclo e Implantación.
-- **Para qué:** `CUL-BR-016`, `CUL-BR-019`, `CUL-REQ-011`.
+- **Qué:** CUL entrega las Campañas ACTIVAS compatibles y las referencias de Ciclo productivo e Implantación según el contexto disponible; LAB conserva sus Labores, decide ante cero, una o varias candidatas conforme a `LAB-BR-028` y no captura campos dinámicos de Perfil en esta versión.
+- **Para qué:** `CUL-BR-015`, `CUL-BR-016`, `CUL-BR-019`, `CUL-BR-026`, `CUL-REQ-011`.
 
 ### CUL-DEP-005 — Observaciones — Hechos productivos
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-004`, `CUL-Q-008`
+- **Origen:** `CUL-Q-004`, `CUL-Q-008`, `CUL-Q-027`, `OBS-Q-001`, `OBS-Q-019`, `OBS-DEP-003`
 - **Módulo:** `OBS`
 - **Dirección:** Este módulo provee contexto; consume referencias
-- **Qué:** OBS conserva sus observaciones y aplica el Perfil correspondiente.
-- **Para qué:** `CUL-BR-019`, `CUL-REQ-011`.
+- **Qué:** CUL provee a OBS el catálogo de Estados fenológicos por Empresa y Cultivo, la consulta de Implantación con sus referencias productivas y territoriales, la validación de Estados fenológicos y la validación de Cultivos habilitados; OBS conserva los períodos fenológicos, las Observaciones y los demás hechos que le pertenecen.
+- **Para qué:** `CUL-BR-019`, `CUL-BR-027` a `CUL-BR-031`, `CUL-REQ-011`, `CUL-REQ-014`.
 
 ### CUL-DEP-006 — Cosechas — Producción y fechas
 - **Estado:** Aprobado
@@ -463,14 +609,16 @@ owner: "Analista"
 
 ### CUL-DEP-008 — Inventario — Unidades
 - **Estado:** Aprobado
-- **Origen:** `CUL-Q-019`; arquitectura.md §4
+- **Origen:** `CUL-Q-019`, `CUL-Q-026`, `ADR-0015`, `LAB-Q-033`; arquitectura.md §4
 - **Módulo:** `INV`
 - **Dirección:** Este módulo consume
-- **Qué:** Catálogo canónico de unidades usado por campos Decimales.
-- **Para qué:** `CUL-BR-005`.
+- **Qué:** `INV` es dueño definitivo del catálogo canónico de Unidades. Hasta que exista, CUL consume el catálogo transitorio compartido de `ADR-0015`, cerrado, inmutable y versionado, cuyos identificadores, códigos, símbolos y magnitudes serán adoptados por `INV`; CUL no crea CRUD, tablas ni catálogo propio y no usa fallback permisivo o silencioso.
+- **Para qué:** `CUL-BR-005`, `CUL-BR-025`, `CUL-REQ-002`.
 
 ## 4. Fuera de alcance
 
 - Labores, Observaciones, Cosechas, Pesajes, calidades, descartes e indicadores pertenecen a sus módulos dueños — `CUL-Q-004`, `CUL-Q-008`, `CUL-Q-021`.
+- Los campos dinámicos de Perfil destinados a Labor quedan fuera de esta versión; LAB no los captura — `LAB-Q-031`.
 - Los campos concretos de cada Cultivo se definirán Perfil por Perfil; no se fija Yerba mate ni Naranja como obligatorio — `CUL-Q-009`, `CUL-Q-012`.
+- Los períodos y el Historial fenológico pertenecen a OBS; CUL conserva únicamente el catálogo de Estados fenológicos — `OBS-Q-001`, `CUL-Q-027`.
 - Rutas API, persistencia física y formularios quedan para fases posteriores.

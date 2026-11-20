@@ -77,3 +77,5 @@ export interface IndisponibilidadLectura {
     creadoEn: string;
     actualizadoEn: string;
 }
+
+export * from './cuadrilla-lectura';

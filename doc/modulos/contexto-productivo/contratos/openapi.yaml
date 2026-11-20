@@ -1,0 +1,1992 @@
+openapi: 3.1.0
+info:
+  title: Tarefero — Contexto productivo
+  version: 0.2.0
+  description: Contrato HTTP de CUL para PLAN-CUL-0001, incluidos catálogos, Perfiles, habilitaciones y Estados fenológicos.
+  contact:
+    name: Equipo Tarefero
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Catálogo productivo
+  - name: Habilitaciones productivas
+  - name: Perfiles de cultivo
+  - name: Estados fenológicos
+
+paths:
+  /cultivos:
+    post:
+      tags: [Catálogo productivo]
+      summary: Crear un Cultivo global
+      description: Crea un recurso del catálogo global conforme a CUL-UC-001.
+      operationId: crearCultivo
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-001, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearCultivo'
+      responses:
+        '201':
+          description: Cultivo creado
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          description: Código o nombre normalizado ya utilizado (`CUL_CULTIVO_DUPLICADO`) o conflicto de idempotencia (`CMN_IDEMPOTENCIA_CONFLICTO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Catálogo productivo]
+      summary: Listar Cultivos globales
+      description: Consulta el catálogo global de Cultivos conforme a CUL-UC-001.
+      operationId: listarCultivos
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-001, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - $ref: '#/components/parameters/OrdenCultivo'
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoCultivo'
+        - name: texto
+          in: query
+          schema:
+            type: string
+            maxLength: 150
+      responses:
+        '200':
+          description: Página de Cultivos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoCultivos'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /cultivos/{cultivoId}:
+    parameters:
+      - $ref: '#/components/parameters/CultivoId'
+    get:
+      tags: [Catálogo productivo]
+      summary: Consultar un Cultivo global
+      description: Obtiene el detalle vigente o histórico de un Cultivo global.
+      operationId: consultarCultivo
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-001, CUL-BR-022]
+      responses:
+        '200':
+          description: Cultivo encontrado
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCultivo'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Cultivo inexistente dentro del alcance (`CUL_CULTIVO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /cultivos/{cultivoId}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/CultivoId'
+    post:
+      tags: [Catálogo productivo]
+      summary: Inactivar un Cultivo global
+      description: Ejecuta la transición de inactivación prevista por CUL-UC-001.
+      operationId: inactivarCultivo
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-001, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Cultivo inactivado sin perder historia
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Se intentó borrar o alterar historia referenciada (`CUL_REGISTRO_HISTORICO_EN_USO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /cultivos/{cultivoId}/variedades:
+    parameters:
+      - $ref: '#/components/parameters/CultivoId'
+    post:
+      tags: [Catálogo productivo]
+      summary: Crear una Variedad global
+      description: Crea una Variedad dentro de un Cultivo global conforme a CUL-UC-001.
+      operationId: crearVariedad
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-002, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearVariedad'
+      responses:
+        '201':
+          description: Variedad creada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVariedad'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          description: Código o nombre ya utilizado en el Cultivo (`CUL_VARIEDAD_INVALIDA`) o conflicto de idempotencia (`CMN_IDEMPOTENCIA_CONFLICTO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: La Variedad no pertenece al Cultivo indicado (`CUL_VARIEDAD_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Catálogo productivo]
+      summary: Listar Variedades de un Cultivo
+      description: Consulta las Variedades pertenecientes al Cultivo indicado.
+      operationId: listarVariedades
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-002, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - $ref: '#/components/parameters/OrdenVariedad'
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoVariedad'
+        - name: texto
+          in: query
+          schema:
+            type: string
+            maxLength: 150
+      responses:
+        '200':
+          description: Página de Variedades
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoVariedades'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /variedades/{variedadId}:
+    parameters:
+      - $ref: '#/components/parameters/VariedadId'
+    get:
+      tags: [Catálogo productivo]
+      summary: Consultar una Variedad global
+      description: Obtiene el detalle vigente o histórico de una Variedad global.
+      operationId: consultarVariedad
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-002, CUL-BR-022]
+      responses:
+        '200':
+          description: Variedad encontrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVariedad'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Variedad inexistente dentro del alcance (`CUL_VARIEDAD_NO_ENCONTRADA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /variedades/{variedadId}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/VariedadId'
+    post:
+      tags: [Catálogo productivo]
+      summary: Inactivar una Variedad global
+      description: Ejecuta la transición de inactivación prevista por CUL-UC-001.
+      operationId: inactivarVariedad
+      x-use-case: CUL-UC-001
+      x-business-rules: [CUL-BR-002, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Variedad inactivada sin perder historia
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVariedad'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Se intentó borrar o alterar historia referenciada (`CUL_REGISTRO_HISTORICO_EN_USO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /habilitaciones-productivas:
+    get:
+      tags: [Habilitaciones productivas]
+      summary: Listar habilitaciones productivas de la Empresa contextual
+      description: Consulta habilitaciones de la Empresa obtenida del contexto autenticado.
+      operationId: listarHabilitacionesProductivas
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-023, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: tipo
+          in: query
+          schema:
+            type: string
+            enum: [CULTIVO, VARIEDAD]
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoHabilitacion'
+        - name: cultivoId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: orden
+          in: query
+          schema:
+            type: string
+            enum: [nombre:asc, nombre:desc, estado:asc, estado:desc]
+            default: nombre:asc
+      responses:
+        '200':
+          description: Página de habilitaciones de la Empresa contextual
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoHabilitaciones'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /habilitaciones-productivas/cultivos:
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Habilitar un Cultivo para la Empresa contextual
+      description: Crea la habilitación de un Cultivo para la Empresa autenticada.
+      operationId: habilitarCultivoEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudHabilitarCultivo'
+      responses:
+        '201':
+          description: Cultivo habilitado para la Empresa
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo inexistente, globalmente INACTIVO o no habilitable (`CUL_CULTIVO_NO_HABILITADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /habilitaciones-productivas/cultivos/{habilitacionId}/habilitar:
+    parameters:
+      - $ref: '#/components/parameters/HabilitacionId'
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Rehabilitar un Cultivo para la Empresa contextual
+      description: Devuelve una habilitación de Cultivo al estado HABILITADA.
+      operationId: rehabilitarCultivoEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Cultivo habilitado nuevamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo global INACTIVO o no habilitable (`CUL_CULTIVO_NO_HABILITADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /habilitaciones-productivas/cultivos/{habilitacionId}/inhabilitar:
+    parameters:
+      - $ref: '#/components/parameters/HabilitacionId'
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Inhabilitar un Cultivo para la Empresa contextual
+      description: Impide usos nuevos del Cultivo en la Empresa autenticada.
+      operationId: inhabilitarCultivoEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Cultivo inhabilitado para usos nuevos sin alterar historia
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Se intentó alterar un Ciclo ACTIVO o una referencia histórica (`CUL_HABILITACION_HISTORICA_INALTERABLE`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /habilitaciones-productivas/variedades:
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Habilitar una Variedad para la Empresa contextual
+      description: Crea la habilitación de una Variedad para la Empresa autenticada.
+      operationId: habilitarVariedadEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-023, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudHabilitarVariedad'
+      responses:
+        '201':
+          description: Variedad habilitada para la Empresa
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionVariedad'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Variedad global INACTIVA o Cultivo no habilitado (`CUL_VARIEDAD_NO_HABILITADA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /habilitaciones-productivas/variedades/{habilitacionId}/habilitar:
+    parameters:
+      - $ref: '#/components/parameters/HabilitacionId'
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Rehabilitar una Variedad para la Empresa contextual
+      description: Devuelve una habilitación de Variedad al estado HABILITADA.
+      operationId: rehabilitarVariedadEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-003, CUL-BR-022, CUL-BR-023, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Variedad habilitada nuevamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionVariedad'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Variedad global INACTIVA o Cultivo no habilitado (`CUL_VARIEDAD_NO_HABILITADA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /habilitaciones-productivas/variedades/{habilitacionId}/inhabilitar:
+    parameters:
+      - $ref: '#/components/parameters/HabilitacionId'
+    post:
+      tags: [Habilitaciones productivas]
+      summary: Inhabilitar una Variedad para la Empresa contextual
+      description: Impide usos nuevos de la Variedad en la Empresa autenticada.
+      operationId: inhabilitarVariedadEmpresa
+      x-use-case: CUL-UC-012
+      x-business-rules: [CUL-BR-022, CUL-BR-023, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Variedad inhabilitada para usos nuevos sin alterar historia
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHabilitacionVariedad'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Se intentó alterar un Ciclo ACTIVO o una referencia histórica (`CUL_HABILITACION_HISTORICA_INALTERABLE`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /perfiles-cultivo:
+    post:
+      tags: [Perfiles de cultivo]
+      summary: Crear un Perfil con su primera versión en BORRADOR
+      description: Crea la identidad estable del Perfil y su versión inicial conforme a CUL-UC-002.
+      operationId: crearPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-003, CUL-BR-004, CUL-BR-005, CUL-BR-006, CUL-BR-024, CUL-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearPerfilCultivo'
+      responses:
+        '201':
+          description: Perfil creado con versión 1 en BORRADOR
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPerfilCultivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo no habilitado (`CUL_CULTIVO_NO_HABILITADO`), precedencia incompatible (`CUL_PERFIL_INCOMPATIBLE`), campo inválido (`CUL_CAMPO_PERFIL_INVALIDO`) o Unidad inválida (`CUL_UNIDAD_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+    get:
+      tags: [Perfiles de cultivo]
+      summary: Listar Perfiles del alcance autorizado
+      description: Consulta Perfiles visibles para el actor y el alcance autenticado.
+      operationId: listarPerfilesCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-003, CUL-BR-004, CUL-BR-006, CUL-BR-022, CUL-BR-024]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: cultivoId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: alcance
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlcancePerfil'
+        - name: loteId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: estadoVersion
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoVersionPerfil'
+        - name: orden
+          in: query
+          schema:
+            type: string
+            enum: [nombre:asc, nombre:desc, cultivo:asc, cultivo:desc]
+            default: nombre:asc
+      responses:
+        '200':
+          description: Página de Perfiles autorizados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoPerfiles'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /perfiles-cultivo/{perfilId}:
+    parameters:
+      - $ref: '#/components/parameters/PerfilId'
+    get:
+      tags: [Perfiles de cultivo]
+      summary: Consultar un Perfil de cultivo
+      description: Obtiene la identidad y las versiones vigentes de un Perfil autorizado.
+      operationId: consultarPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-004, CUL-BR-006, CUL-BR-022]
+      responses:
+        '200':
+          description: Perfil encontrado
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaPerfilCultivo'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Perfil inexistente dentro del alcance (`CUL_PERFIL_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /perfiles-cultivo/{perfilId}/versiones:
+    parameters:
+      - $ref: '#/components/parameters/PerfilId'
+    post:
+      tags: [Perfiles de cultivo]
+      summary: Crear la siguiente versión en BORRADOR
+      description: Inicia la versión correlativa siguiente del Perfil indicado.
+      operationId: crearVersionPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-003, CUL-BR-004, CUL-BR-005, CUL-BR-006, CUL-BR-024, CUL-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearVersionPerfil'
+      responses:
+        '201':
+          description: Siguiente versión creada en BORRADOR
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo no habilitado (`CUL_CULTIVO_NO_HABILITADO`), precedencia incompatible (`CUL_PERFIL_INCOMPATIBLE`), campo inválido (`CUL_CAMPO_PERFIL_INVALIDO`) o Unidad inválida (`CUL_UNIDAD_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+    get:
+      tags: [Perfiles de cultivo]
+      summary: Listar las versiones de un Perfil
+      description: Consulta las versiones vigentes e históricas de un Perfil autorizado.
+      operationId: listarVersionesPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-006, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoVersionPerfil'
+        - name: orden
+          in: query
+          schema:
+            type: string
+            enum: [numero:asc, numero:desc]
+            default: numero:desc
+      responses:
+        '200':
+          description: Página de versiones del Perfil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoVersionesPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /perfiles-cultivo/{perfilId}/versiones/{versionId}:
+    parameters:
+      - $ref: '#/components/parameters/PerfilId'
+      - $ref: '#/components/parameters/VersionPerfilId'
+    get:
+      tags: [Perfiles de cultivo]
+      summary: Consultar una versión de Perfil
+      description: Obtiene una versión exacta con sus campos tipados.
+      operationId: consultarVersionPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-004, CUL-BR-005, CUL-BR-006, CUL-BR-022, CUL-BR-025]
+      responses:
+        '200':
+          description: Versión encontrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionPerfil'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+    patch:
+      tags: [Perfiles de cultivo]
+      summary: Modificar una versión en BORRADOR
+      description: Reemplaza atómicamente el contenido editable de un BORRADOR.
+      operationId: modificarBorradorPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-003, CUL-BR-004, CUL-BR-005, CUL-BR-006, CUL-BR-024, CUL-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarBorradorPerfil'
+      responses:
+        '200':
+          description: BORRADOR reemplazado atómicamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo no habilitado (`CUL_CULTIVO_NO_HABILITADO`), precedencia incompatible (`CUL_PERFIL_INCOMPATIBLE`), campo inválido (`CUL_CAMPO_PERFIL_INVALIDO`), versión inmutable (`CUL_VERSION_PERFIL_INMUTABLE`) o Unidad inválida (`CUL_UNIDAD_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+
+  /perfiles-cultivo/{perfilId}/versiones/{versionId}/publicar:
+    parameters:
+      - $ref: '#/components/parameters/PerfilId'
+      - $ref: '#/components/parameters/VersionPerfilId'
+    post:
+      tags: [Perfiles de cultivo]
+      summary: Publicar una versión de Perfil
+      description: Publica el BORRADOR y actualiza la versión disponible para usos nuevos.
+      operationId: publicarVersionPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-003, CUL-BR-004, CUL-BR-005, CUL-BR-006, CUL-BR-024, CUL-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Versión PUBLICADA y anterior INACTIVA en una sola operación
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Cultivo no habilitado (`CUL_CULTIVO_NO_HABILITADO`), precedencia incompatible (`CUL_PERFIL_INCOMPATIBLE`), campo inválido (`CUL_CAMPO_PERFIL_INVALIDO`), versión inmutable (`CUL_VERSION_PERFIL_INMUTABLE`) o Unidad inválida (`CUL_UNIDAD_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+
+  /perfiles-cultivo/{perfilId}/versiones/{versionId}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/PerfilId'
+      - $ref: '#/components/parameters/VersionPerfilId'
+    post:
+      tags: [Perfiles de cultivo]
+      summary: Inactivar una versión PUBLICADA
+      description: Retira la versión de usos nuevos y conserva sus referencias históricas.
+      operationId: inactivarVersionPerfilCultivo
+      x-use-case: CUL-UC-002
+      x-business-rules: [CUL-BR-006, CUL-BR-022]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Versión INACTIVA para usos nuevos con historia conservada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionPerfil'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Se intentó borrar o alterar una versión histórica (`CUL_REGISTRO_HISTORICO_EN_USO`) o se aplicó una transición inválida (`CUL_VERSION_PERFIL_INMUTABLE`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /cultivos/{cultivoId}/estados-fenologicos:
+    parameters:
+      - $ref: '#/components/parameters/CultivoId'
+    post:
+      tags: [Estados fenológicos]
+      summary: Crear un Estado fenológico
+      description: Crea un Estado fenológico ACTIVO para el Cultivo habilitado de la Empresa autenticada conforme a CUL-UC-013.
+      operationId: crearEstadoFenologico
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-003, CUL-BR-027, CUL-BR-028, CUL-BR-029, CUL-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearEstadoFenologico'
+      responses:
+        '201':
+          description: Estado fenológico creado y disponible para registros nuevos
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEstadoFenologico'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          description: Conflicto concurrente o de idempotencia (`CMN_IDEMPOTENCIA_CONFLICTO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: Cultivo no habilitado (`CUL_CULTIVO_NO_HABILITADO`), Estado fenológico inválido (`CUL_ESTADO_FENOLOGICO_INVALIDO`) u orden no positivo o repetido (`CUL_ORDEN_FENOLOGICO_INVALIDO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Estados fenológicos]
+      summary: Listar Estados fenológicos
+      description: Consulta los Estados ACTIVOS e INACTIVOS del Cultivo y Empresa autorizados en su orden vigente.
+      operationId: listarEstadosFenologicos
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-003, CUL-BR-027, CUL-BR-029, CUL-BR-030, CUL-BR-031]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: estado
+          in: query
+          schema:
+            $ref: '#/components/schemas/EstadoEstadoFenologico'
+        - name: texto
+          in: query
+          schema:
+            type: string
+        - name: orden
+          in: query
+          schema:
+            type: string
+            enum: [orden:asc, orden:desc, nombre:asc, nombre:desc, codigo:asc, codigo:desc]
+            default: orden:asc
+      responses:
+        '200':
+          description: Página de Estados fenológicos autorizados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoEstadosFenologicos'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /cultivos/{cultivoId}/estados-fenologicos/reordenar:
+    parameters:
+      - $ref: '#/components/parameters/CultivoId'
+    post:
+      tags: [Estados fenológicos]
+      summary: Reordenar Estados fenológicos
+      description: Reemplaza atómicamente el orden del catálogo fenológico del Cultivo y Empresa autorizados sin imponer transiciones al Historial de OBS.
+      operationId: reordenarEstadosFenologicos
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-003, CUL-BR-027, CUL-BR-028, CUL-BR-029]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudReordenarEstadosFenologicos'
+      responses:
+        '200':
+          description: Catálogo reordenado atómicamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCatalogoEstadosFenologicos'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Orden no positivo, repetido o catálogo incompleto (`CUL_ORDEN_FENOLOGICO_INVALIDO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /estados-fenologicos/{estadoFenologicoId}:
+    parameters:
+      - $ref: '#/components/parameters/EstadoFenologicoId'
+    get:
+      tags: [Estados fenológicos]
+      summary: Consultar un Estado fenológico
+      description: Obtiene el Estado fenológico autorizado, incluso cuando está INACTIVO para usos nuevos.
+      operationId: consultarEstadoFenologico
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-027, CUL-BR-028, CUL-BR-029, CUL-BR-030, CUL-BR-031]
+      responses:
+        '200':
+          description: Estado fenológico encontrado
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEstadoFenologico'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+    patch:
+      tags: [Estados fenológicos]
+      summary: Modificar un Estado fenológico
+      description: Modifica nombre y descripción; si se informa código debe conservar el valor estable y el orden se cambia exclusivamente mediante la operación de reordenamiento.
+      operationId: modificarEstadoFenologico
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-027, CUL-BR-028]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarEstadoFenologico'
+      responses:
+        '200':
+          description: Datos administrables modificados sin cambiar el código
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEstadoFenologico'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          description: Intento de cambiar el código estable (`CUL_CODIGO_ESTADO_FENOLOGICO_INALTERABLE`) o referencia incompatible (`CUL_ESTADO_FENOLOGICO_INVALIDO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /estados-fenologicos/{estadoFenologicoId}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/EstadoFenologicoId'
+    post:
+      tags: [Estados fenológicos]
+      summary: Inactivar un Estado fenológico
+      description: Impide usos nuevos y conserva las referencias históricas administradas por OBS.
+      operationId: inactivarEstadoFenologico
+      x-use-case: CUL-UC-013
+      x-business-rules: [CUL-BR-027, CUL-BR-030, CUL-BR-031]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Estado fenológico INACTIVO con referencias históricas conservadas
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEstadoFenologico'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  headers:
+    ETag:
+      description: Versión técnica actual del recurso
+      schema:
+        type: string
+        pattern: '^"[0-9]+"$'
+
+  parameters:
+    CultivoId:
+      name: cultivoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    VariedadId:
+      name: variedadId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    HabilitacionId:
+      name: habilitacionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PerfilId:
+      name: perfilId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    VersionPerfilId:
+      name: versionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    EstadoFenologicoId:
+      name: estadoFenologicoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: '^"[0-9]+"$'
+      description: ETag de la versión técnica conocida
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 255
+    Limite:
+      name: limite
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 25
+    Desplazamiento:
+      name: desplazamiento
+      in: query
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+    OrdenCultivo:
+      name: orden
+      in: query
+      schema:
+        type: string
+        enum: [nombre:asc, nombre:desc, codigo:asc, codigo:desc]
+        default: nombre:asc
+    OrdenVariedad:
+      name: orden
+      in: query
+      schema:
+        type: string
+        enum: [nombre:asc, nombre:desc, codigo:asc, codigo:desc]
+        default: nombre:asc
+
+  schemas:
+    EstadoCultivo:
+      type: string
+      enum: [ACTIVO, INACTIVO]
+    EstadoVariedad:
+      type: string
+      enum: [ACTIVA, INACTIVA]
+    EstadoHabilitacion:
+      type: string
+      enum: [HABILITADA, INHABILITADA]
+    AlcancePerfil:
+      type: string
+      enum: [BASE, EMPRESA, LOTE]
+    EstadoVersionPerfil:
+      type: string
+      enum: [BORRADOR, PUBLICADA, INACTIVA]
+    DestinoCampoPerfil:
+      type: string
+      enum: [IMPLANTACION, CICLO, OBSERVACION, COSECHA]
+    EstadoEstadoFenologico:
+      type: string
+      enum: [ACTIVO, INACTIVO]
+
+    SolicitudCrearEstadoFenologico:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        nombre:
+          type: string
+          minLength: 1
+        descripcion:
+          type: string
+        orden:
+          type: integer
+          minimum: 1
+
+    SolicitudModificarEstadoFenologico:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        nombre:
+          type: string
+          minLength: 1
+        descripcion:
+          type: [string, 'null']
+
+    PosicionEstadoFenologico:
+      type: object
+      additionalProperties: false
+      required: [estadoFenologicoId, orden]
+      properties:
+        estadoFenologicoId:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          minimum: 1
+
+    SolicitudReordenarEstadosFenologicos:
+      type: object
+      additionalProperties: false
+      required: [posiciones]
+      properties:
+        posiciones:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PosicionEstadoFenologico'
+
+    RespuestaEstadoFenologico:
+      type: object
+      required: [id, empresaId, cultivoId, codigo, nombre, orden, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        cultivoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        orden:
+          type: integer
+          minimum: 1
+        estado:
+          $ref: '#/components/schemas/EstadoEstadoFenologico'
+
+    RespuestaCatalogoEstadosFenologicos:
+      type: object
+      required: [datos]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEstadoFenologico'
+
+    SolicitudCrearCultivo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '^[A-Z0-9_]+$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+
+    RespuestaCultivo:
+      type: object
+      required: [id, codigo, nombre, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        estado:
+          $ref: '#/components/schemas/EstadoCultivo'
+
+    SolicitudCrearVariedad:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: '^[A-Z0-9_]+$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+
+    RespuestaVariedad:
+      type: object
+      required: [id, cultivoId, codigo, nombre, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cultivoId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        estado:
+          $ref: '#/components/schemas/EstadoVariedad'
+
+    SolicitudHabilitarCultivo:
+      type: object
+      additionalProperties: false
+      required: [cultivoId]
+      properties:
+        cultivoId:
+          type: string
+          format: uuid
+
+    SolicitudHabilitarVariedad:
+      type: object
+      additionalProperties: false
+      required: [variedadId]
+      properties:
+        variedadId:
+          type: string
+          format: uuid
+
+    RespuestaHabilitacionCultivo:
+      type: object
+      required: [id, cultivo, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cultivo:
+          $ref: '#/components/schemas/RespuestaCultivo'
+        estado:
+          $ref: '#/components/schemas/EstadoHabilitacion'
+
+    RespuestaHabilitacionVariedad:
+      type: object
+      required: [id, variedad, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        variedad:
+          $ref: '#/components/schemas/RespuestaVariedad'
+        estado:
+          $ref: '#/components/schemas/EstadoHabilitacion'
+
+    CampoPerfilComun:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, destino, obligatorio]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: '^[A-Z0-9_]+$'
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+        destino:
+          $ref: '#/components/schemas/DestinoCampoPerfil'
+        obligatorio:
+          type: boolean
+
+    CampoTextoSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo]
+          properties:
+            tipo:
+              const: TEXTO
+            validaciones:
+              type: object
+              additionalProperties: false
+              properties:
+                longitudMinima:
+                  type: integer
+                  minimum: 0
+                longitudMaxima:
+                  type: integer
+                  minimum: 1
+
+    CampoEnteroSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo]
+          properties:
+            tipo:
+              const: ENTERO
+            validaciones:
+              type: object
+              additionalProperties: false
+              properties:
+                minimo:
+                  type: integer
+                maximo:
+                  type: integer
+
+    CampoDecimalSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo, unidadId]
+          properties:
+            tipo:
+              const: DECIMAL
+            unidadId:
+              type: string
+              format: uuid
+            validaciones:
+              type: object
+              additionalProperties: false
+              properties:
+                minimo:
+                  type: string
+                  pattern: '^-?[0-9]+(?:\.[0-9]+)?$'
+                maximo:
+                  type: string
+                  pattern: '^-?[0-9]+(?:\.[0-9]+)?$'
+
+    CampoBooleanoSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo]
+          properties:
+            tipo:
+              const: BOOLEANO
+
+    CampoFechaSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo]
+          properties:
+            tipo:
+              const: FECHA
+            validaciones:
+              type: object
+              additionalProperties: false
+              properties:
+                minima:
+                  type: string
+                  format: date
+                maxima:
+                  type: string
+                  format: date
+
+    CampoSeleccionSolicitud:
+      allOf:
+        - $ref: '#/components/schemas/CampoPerfilComun'
+        - type: object
+          required: [tipo, validaciones]
+          properties:
+            tipo:
+              const: SELECCION
+            validaciones:
+              type: object
+              additionalProperties: false
+              required: [valoresPermitidos]
+              properties:
+                valoresPermitidos:
+                  type: array
+                  minItems: 1
+                  uniqueItems: true
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 150
+
+    CampoPerfilSolicitud:
+      oneOf:
+        - $ref: '#/components/schemas/CampoTextoSolicitud'
+        - $ref: '#/components/schemas/CampoEnteroSolicitud'
+        - $ref: '#/components/schemas/CampoDecimalSolicitud'
+        - $ref: '#/components/schemas/CampoBooleanoSolicitud'
+        - $ref: '#/components/schemas/CampoFechaSolicitud'
+        - $ref: '#/components/schemas/CampoSeleccionSolicitud'
+      discriminator:
+        propertyName: tipo
+
+    SolicitudCrearPerfilCultivo:
+      type: object
+      additionalProperties: false
+      required: [cultivoId, alcance, nombre, campos]
+      properties:
+        cultivoId:
+          type: string
+          format: uuid
+        alcance:
+          $ref: '#/components/schemas/AlcancePerfil'
+        empresaId:
+          type: string
+          format: uuid
+        loteId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+        versionPadreId:
+          type: string
+          format: uuid
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoPerfilSolicitud'
+
+    SolicitudCrearVersionPerfil:
+      type: object
+      additionalProperties: false
+      required: [campos]
+      properties:
+        versionPadreId:
+          type: string
+          format: uuid
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoPerfilSolicitud'
+
+    SolicitudModificarBorradorPerfil:
+      type: object
+      additionalProperties: false
+      required: [campos]
+      properties:
+        versionPadreId:
+          type: string
+          format: uuid
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampoPerfilSolicitud'
+
+    RespuestaCampoPerfil:
+      type: object
+      required: [id, codigo, nombre, destino, tipo, obligatorio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        destino:
+          $ref: '#/components/schemas/DestinoCampoPerfil'
+        tipo:
+          type: string
+          enum: [TEXTO, ENTERO, DECIMAL, BOOLEANO, FECHA, SELECCION]
+        obligatorio:
+          type: boolean
+        unidadId:
+          type: [string, 'null']
+          format: uuid
+        validaciones:
+          type: [object, 'null']
+          additionalProperties: true
+
+    RespuestaVersionPerfil:
+      type: object
+      required: [id, perfilId, numero, estado, campos]
+      properties:
+        id:
+          type: string
+          format: uuid
+        perfilId:
+          type: string
+          format: uuid
+        numero:
+          type: integer
+          minimum: 1
+        versionPadreId:
+          type: [string, 'null']
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoVersionPerfil'
+        campos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCampoPerfil'
+
+    RespuestaPerfilCultivo:
+      type: object
+      required: [id, cultivoId, alcance, nombre]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cultivoId:
+          type: string
+          format: uuid
+        alcance:
+          $ref: '#/components/schemas/AlcancePerfil'
+        empresaId:
+          type: [string, 'null']
+          format: uuid
+        loteId:
+          type: [string, 'null']
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: [string, 'null']
+        versionBorrador:
+          oneOf:
+            - $ref: '#/components/schemas/RespuestaVersionPerfil'
+            - type: 'null'
+        versionPublicada:
+          oneOf:
+            - $ref: '#/components/schemas/RespuestaVersionPerfil'
+            - type: 'null'
+
+    MetadatosPaginacion:
+      type: object
+      required: [limite, desplazamiento, total]
+      properties:
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+        total:
+          type: integer
+
+    RespuestaListadoCultivos:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCultivo'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoVariedades:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaVariedad'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoHabilitaciones:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/RespuestaHabilitacionCultivo'
+              - $ref: '#/components/schemas/RespuestaHabilitacionVariedad'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoPerfiles:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaPerfilCultivo'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoVersionesPerfil:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaVersionPerfil'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoEstadosFenologicos:
+      type: object
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEstadoFenologico'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    DetalleErrorValidacion:
+      type: object
+      required: [campo, code, mensaje]
+      properties:
+        campo:
+          type: string
+        code:
+          type: string
+        mensaje:
+          type: string
+
+    ProblemaDetalle:
+      type: object
+      required: [type, title, status, code, detail, instance, solicitudId]
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string
+        solicitudId:
+          type: string
+          format: uuid
+        errores:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleErrorValidacion'
+
+  responses:
+    ErrorSolicitudInvalida:
+      description: Solicitud, parámetro, `If-Match` o `Idempotency-Key` inválido (`CMN_IDEMPOTENCIA_INVALIDA` cuando corresponda)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorAutenticacion:
+      description: Autenticación ausente, inválida o expirada
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorAccesoDenegado:
+      description: Actor sin permiso o recurso de otra Empresa (`CUL_ACCESO_DENEGADO`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorRecursoNoEncontrado:
+      description: Recurso inexistente dentro del alcance autorizado (`CUL_RECURSO_NO_ENCONTRADO`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorConflicto:
+      description: Versión optimista, unicidad o idempotencia en conflicto (`CUL_VERSION_CONFLICTO` o `CMN_IDEMPOTENCIA_CONFLICTO`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorPrecondicionRequerida:
+      description: Falta la cabecera `If-Match` requerida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorDependenciaNoDisponible:
+      description: EMP, TER o INV no puede validar la referencia (`CUL_DEPENDENCIA_NO_DISPONIBLE`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'

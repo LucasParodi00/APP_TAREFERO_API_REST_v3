@@ -25,7 +25,7 @@ describe('T08 — Persistencia TypeORM y Migración de Asignaciones Territoriale
 
         // 1. Creación de tabla
         expect(queryRunner.createTable).toHaveBeenCalledTimes(1);
-        const tabla = queryRunner.createTable.mock.calls[0][0] as Table;
+        const tabla = queryRunner.createTable.mock.calls[0][0];
         expect(tabla.name).toBe('asignaciones_territoriales_capataz');
 
         const nombresColumnas = tabla.columns.map((c) => c.name);
@@ -42,13 +42,13 @@ describe('T08 — Persistencia TypeORM y Migración de Asignaciones Territoriale
 
         // 2. Unicidad del par cuenta-chacra por empresa (ACC-BR-025)
         expect(queryRunner.createUniqueConstraint).toHaveBeenCalledTimes(1);
-        const uniqueConstraint = queryRunner.createUniqueConstraint.mock.calls[0][1] as TableUnique;
+        const uniqueConstraint = queryRunner.createUniqueConstraint.mock.calls[0][1];
         expect(uniqueConstraint.name).toBe('uq_asignaciones_empresa_cuenta_chacra');
         expect(uniqueConstraint.columnNames).toEqual(['empresa_id', 'cuenta_empresa_id', 'chacra_id']);
 
         // 3. FK interna a cuentas_empresa(id) ON DELETE RESTRICT (sin FK a TER)
         expect(queryRunner.createForeignKey).toHaveBeenCalledTimes(1);
-        const fk = queryRunner.createForeignKey.mock.calls[0][1] as TableForeignKey;
+        const fk = queryRunner.createForeignKey.mock.calls[0][1];
         expect(fk.name).toBe('fk_asignaciones_cuenta_empresa');
         expect(fk.referencedTableName).toBe('cuentas_empresa');
         expect(fk.columnNames).toEqual(['cuenta_empresa_id']);
@@ -63,7 +63,7 @@ describe('T08 — Persistencia TypeORM y Migración de Asignaciones Territoriale
 
         // 5. Índices de alcance y listado determinista
         expect(queryRunner.createIndex).toHaveBeenCalledTimes(2);
-        const indices = queryRunner.createIndex.mock.calls.map((c) => (c[1] as TableIndex).name);
+        const indices = queryRunner.createIndex.mock.calls.map((c) => c[1].name);
         expect(indices).toContain('ix_asignaciones_capataz_alcance');
         expect(indices).toContain('ix_asignaciones_admin_listado');
     });

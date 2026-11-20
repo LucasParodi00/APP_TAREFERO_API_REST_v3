@@ -650,3 +650,115 @@ No borrar preguntas respondidas: cambian de estado. -->
 - **Recomendación del agente:** opción a), conforme al límite solicitado por el Ingeniero.
 - **Respuesta:** Opción a). El domicilio y la especialidad admiten hasta 100 caracteres cada uno.
 - **Respondida por / fecha:** Parodi Lucas / 2026-11-13
+
+## PER-Q-044 — Separación entre configuración y cálculo de remuneración
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-CAMBIO-001`; decisión expresa del Ingeniero
+- **Afecta:** `PER-UC-011`, `PER-UC-012`, `PER-UC-014`, `PER-TASK-005`, `PER-TASK-007`, `PER-TASK-009`
+- **Pregunta:** ¿Cómo se separa la remuneración para que POR_HORA pueda resolverse antes de confirmar Asistencia sin crear un ciclo entre tareas?
+- **Interpretaciones posibles:**
+  - a) `PER-UC-011` conserva modalidad y valores base generales o por Empleado; un caso nuevo configura tarifas variables y `PER-UC-012` calcula Devengos después de los hechos confirmados.
+  - b) Mantener configuración y cálculo en una única tarea dependiente de Asistencia.
+- **Recomendación del agente:** opción a), porque elimina el ciclo sin cambiar la responsabilidad funcional de PER.
+- **Respuesta:** Opción a). `PER-UC-011` conserva la configuración base necesaria para resolver POR_HORA antes de confirmar Asistencia; `PER-UC-014` configura tarifas variables y `PER-UC-012` calcula Devengos. Se reordena el grafo de tareas según esta separación.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-045 — Hechos individuales de LAB y COS
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-CAMBIO-002`, `PER-Q-040`; decisión expresa del Ingeniero
+- **Afecta:** cálculo POR_LABOR y POR_PRODUCCION; `PER-DEP-005`, `PER-DEP-006`, `LAB-DEP-004`
+- **Pregunta:** ¿PER recibe montos colectivos distribuibles o hechos individuales confirmados de LAB y COS?
+- **Interpretaciones posibles:**
+  - a) Recibe por Empleado cantidad o tiempo, participación cuando corresponda, unidad, versión, confirmación, corrección y anulación; no recibe importes monetarios ni reparte montos colectivos.
+  - b) Recibe un monto total y porcentajes para distribuirlo monetariamente.
+- **Recomendación del agente:** opción a), consistente con `PER-Q-040` y con un cálculo individual verificable.
+- **Respuesta:** Opción a). Prevalece `PER-Q-040`. LAB y COS entregan hechos individuales confirmados y trazables. No entregan ni conservan para PER monto total distribuible, reparto monetario igualitario, importe sugerido ni importe ajustado. Los porcentajes operativos no producen por sí mismos una distribución monetaria.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-046 — Dirección de la integración con Economía
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-CAMBIO-003`; decisión expresa del Ingeniero
+- **Afecta:** `PER-DEP-007`, `PER-UC-012`, bloqueos de tareas
+- **Pregunta:** ¿La ausencia actual de ECO impide configurar remuneraciones o calcular Devengos en PER?
+- **Interpretaciones posibles:**
+  - a) No. PER ofrece composición e importe bruto como salida estable y ECO será consumidor posteriormente.
+  - b) Sí. PER no puede calcular hasta que ECO disponga de una integración ejecutable.
+- **Recomendación del agente:** opción a), porque la obligación y el pago son efectos posteriores al cálculo bruto.
+- **Respuesta:** Opción a). La ausencia actual de ECO no bloquea la configuración ni el cálculo de PER. PER conserva y ofrece la composición y el importe bruto del Devengo; ECO será consumidor en una etapa posterior.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-047 — Unidad y moneda históricas del cálculo
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-CAMBIO-003`; decisión expresa del Ingeniero
+- **Afecta:** tarifas, componentes y Devengos; `PER-DEP-001`, `PER-DEP-005`, `PER-DEP-006`
+- **Pregunta:** ¿Cómo se validan y conservan la unidad y la moneda usadas en remuneración?
+- **Interpretaciones posibles:**
+  - a) LAB y COS validan la unidad canónica y su compatibilidad; PER conserva una instantánea mínima de esa unidad. La moneda proviene de `Empresa.monedaPrincipal` y queda fijada en tarifas y Devengos.
+  - b) PER acepta unidades de texto libre y consulta siempre los valores actuales de moneda y unidad.
+- **Recomendación del agente:** opción a), porque permite interpretar historia sin crear una dependencia de ejecución directa con INV.
+- **Respuesta:** Opción a). LAB y COS responden por identidad y compatibilidad de unidad. PER no acepta texto libre ni incorpora una dependencia directa nueva con INV; conserva código canónico y datos mínimos de unidad. La moneda proviene de `Empresa.monedaPrincipal` y los cambios posteriores no alteran historia.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-048 — Reglas deterministas de remuneración
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** decisión expresa del Ingeniero
+- **Afecta:** configuración, tarifas y cálculo de Devengos
+- **Pregunta:** ¿Qué reglas completan la vigencia, el cálculo mensual, el redondeo y la modalidad MIXTA?
+- **Interpretaciones posibles:**
+  - a) No hay vigencias superpuestas con igual alcance y especificidad; MENSUAL cubre un mes calendario completo de la zona horaria de la Empresa sin prorrateo; cada componente usa decimal exacto y HALF_UP según ISO-4217 antes de sumarse; MIXTA declara sus componentes habilitados.
+  - b) Resolver empates arbitrariamente, prorratear MENSUAL y redondear solo el total final.
+- **Recomendación del agente:** opción a), porque produce resultados reproducibles y auditables.
+- **Respuesta:** Opción a), íntegramente. Una nueva vigencia superpuesta debe cerrar la anterior o rechazarse; no hay desempate implícito. MIXTA calcula exclusivamente los componentes declarados.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-049 — Inmutabilidad y recálculo de Devengos
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** decisión expresa del Ingeniero
+- **Afecta:** `PER-UC-012`, composición y versiones de Devengo
+- **Pregunta:** ¿Cómo impacta en un Devengo confirmado la corrección o anulación de un hecho de Asistencia, LAB o COS?
+- **Interpretaciones posibles:**
+  - a) No lo sobrescribe; un recálculo explícito crea una nueva versión o ajuste, referencia el Devengo anterior y conserva las versiones de hechos usadas.
+  - b) La corrección recalcula y reemplaza automáticamente el Devengo existente.
+- **Recomendación del agente:** opción a), para conservar la decisión histórica y sus fuentes.
+- **Respuesta:** Opción a). Todo Devengo confirmado es inmutable. Las correcciones o anulaciones de fuentes requieren un recálculo explícito que crea una nueva versión o ajuste y conserva la cadena completa.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-050 — Alcance de la información laboral propia
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** decisión expresa del Ingeniero
+- **Afecta:** `PER-REQ-010`, `PER-UC-010`, consultas del modelo
+- **Pregunta:** ¿Qué puede consultar el Empleado y cómo se determina su identidad?
+- **Interpretaciones posibles:**
+  - a) Consultas separables de ficha laboral, Asistencias e Indisponibilidades; identidad desde ACC y exclusión de notas internas, auditoría, evidencias privadas y remuneraciones.
+  - b) Una consulta general que admite un `empleadoId` aportado por el solicitante.
+- **Recomendación del agente:** opción a), por minimización y prevención de consultas ajenas.
+- **Respuesta:** Opción a). Puede ver datos personales y laborales, especialidad, períodos, licencias, Asistencias e Indisponibilidades propias. ACC determina la identidad; nunca se acepta un identificador de Empleado aportado por el solicitante. Se excluyen notas administrativas internas, identificadores internos de auditoría, archivos o evidencias privadas y remuneraciones.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## PER-Q-051 — Contextos mínimos para consumidores autorizados
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** decisión expresa del Ingeniero
+- **Afecta:** `PER-REQ-014`, `PER-UC-013`, dependencias públicas de PER
+- **Pregunta:** ¿PER ofrece un contexto universal o proyecciones funcionales mínimas por consumidor autorizado?
+- **Interpretaciones posibles:**
+  - a) Proyecciones separadas de empleado operativo, composición de Cuadrilla, Asistencia confirmada, configuración remunerativa o Devengos, según necesidad autorizada.
+  - b) Un contexto universal con todos los datos y un propósito libre aportado por el consumidor.
+- **Recomendación del agente:** opción a), porque mantiene Empresa, autorización y minimización verificables.
+- **Respuesta:** Opción a). No existe un contexto universal ni un propósito libre. Cada consumidor autorizado recibe solamente los datos mínimos de una proyección funcional conocida; los puertos técnicos quedan para Fase 2.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19

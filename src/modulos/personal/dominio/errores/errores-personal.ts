@@ -86,6 +86,13 @@ export class ErrorNovedadNoEncontrada extends ErrorDominioPersonal {
     }
 }
 
+export class ErrorAccesoDenegado extends ErrorDominioPersonal {
+    readonly codigo = 'PER_ACCESO_DENEGADO';
+    constructor(mensaje = 'No posee permisos para realizar esta operación en el módulo de Personal.') {
+        super(mensaje, CategoriaError.ACCESO_DENEGADO);
+    }
+}
+
 export class ErrorLimiteEmpleadosAlcanzado extends ErrorDominioPersonal {
     readonly codigo = 'PER_LIMITE_EMPLEADOS_ALCANZADO';
     constructor(mensaje = 'Se alcanzó el cupo máximo de Empleados activos permitido por la suscripción.') {
@@ -97,5 +104,71 @@ export class ErrorSuspensionAccesoFallida extends ErrorDominioPersonal {
     readonly codigo = 'PER_SUSPENSION_ACCESO_FALLIDA';
     constructor(mensaje = 'No se pudo suspender la cuenta y revocar las sesiones en el módulo de acceso.') {
         super(mensaje, CategoriaError.PRECONDICION_FALLIDA);
+    }
+}
+
+export class ErrorCodigoCuadrillaInvalido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_CODIGO_CUADRILLA_INVALIDO';
+    constructor(codigo: string) {
+        super(`El código de Cuadrilla "${codigo}" no es válido. Debe tener formato A01 a Z99.`, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorCodigosCuadrillaAgotados extends ErrorDominioPersonal {
+    readonly codigo = 'PER_CODIGOS_CUADRILLA_AGOTADOS';
+    constructor(mensaje = 'Se han agotado los códigos disponibles (A01 a Z99) para la Empresa.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorTransicionCuadrillaInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_TRANSICION_CUADRILLA_INVALIDA';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorCapatazNoResponsable extends ErrorDominioPersonal {
+    readonly codigo = 'PER_CAPATAZ_NO_RESPONSABLE';
+    constructor(mensaje = 'El Capataz no es el responsable vigente de la Cuadrilla.') {
+        super(mensaje, CategoriaError.ACCESO_DENEGADO);
+    }
+}
+
+export class ErrorTerritorioCuadrillaNoPermitido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_TERRITORIO_CUADRILLA_NO_PERMITIDO';
+    constructor(mensaje = 'Una Cuadrilla no puede tener territorio propio permanente.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorMembresiaCuadrillaInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_MEMBRESIA_CUADRILLA_INVALIDA';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorMembresiaSuperpuesta extends ErrorDominioPersonal {
+    readonly codigo = 'PER_MEMBRESIA_SUPERPUESTA';
+    constructor(empleadoId: string) {
+        super(
+            `El Empleado "${empleadoId}" ya tiene una membresía vigente o superpuesta en esta Cuadrilla.`,
+            CategoriaError.CONFLICTO,
+        );
+    }
+}
+
+export class ErrorLiderInvalido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_LIDER_INVALIDO';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorCuadrillaNoEncontrada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_CUADRILLA_NO_ENCONTRADA';
+    constructor(id: string) {
+        super(`No se encontró la Cuadrilla con id "${id}".`, CategoriaError.NO_ENCONTRADO);
     }
 }

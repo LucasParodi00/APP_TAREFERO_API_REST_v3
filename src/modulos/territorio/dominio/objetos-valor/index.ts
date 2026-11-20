@@ -3,3 +3,7 @@ export * from './nombre-corto-chacra.vo';
 export * from './direccion-chacra.vo';
 export * from './punto-geografico-referencia.vo';
 export * from './responsable-chacra.vo';
+export * from './codigo-lote.vo';
+export * from './nombre-lote.vo';
+export * from './superficie-hectareas.vo';
+export * from './poligono-geojson.vo';

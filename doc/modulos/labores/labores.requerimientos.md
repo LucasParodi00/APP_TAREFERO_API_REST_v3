@@ -54,7 +54,7 @@ owner: "Analista"
 ### LAB-BR-004 — Campaña obligatoria e inmutable
 
 - **Estado:** Aprobado
-- **Origen:** `B-04`, `LAB-Q-003`, `LAB-Q-016`; `CUL-BR-016`, `CUL-BR-018`
+- **Origen:** `B-04`, `LAB-Q-003`, `LAB-Q-016`, `LAB-Q-025`; `CUL-BR-016`, `CUL-BR-018`
 - **Tipo:** Invariante
 - **Regla:** Toda Orden y ejecución referencia una Campaña válida de su Empresa; esa referencia no cambia después de crear el registro y una Campaña CERRADA no admite nuevos hechos.
 - **Si se incumple:** se rechaza con `LAB_CAMPANIA_INVALIDA`.
@@ -82,7 +82,7 @@ owner: "Analista"
 ### LAB-BR-006 — Contexto exigido por Tipo de Labor
 
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-04`, `LAB-Q-018`; `TER-DEP-004`, `CUL-DEP-004`
+- **Origen:** `B-01`, `B-04`, `LAB-Q-018`, `LAB-Q-025`; `TER-DEP-004`, `CUL-DEP-004`
 - **Tipo:** Validación
 - **Regla:** Cada Tipo de Labor declara el contexto territorial y productivo que exige; toda Labor requiere Campaña y puede requerir Chacra, Lote, Implantación, Ciclo o instalación según su naturaleza, sin inventar referencias no aplicables.
 - **Si se incumple:** se rechaza con `LAB_CONTEXTO_INVALIDO`.
@@ -110,7 +110,7 @@ owner: "Analista"
 ### LAB-BR-008 — Ejecución directa
 
 - **Estado:** Aprobado
-- **Origen:** `LAB-Q-004`
+- **Origen:** `LAB-Q-004`, `LAB-Q-025`
 - **Tipo:** Invariante
 - **Regla:** Una ejecución imprevista puede registrarse sin Orden previa, pero debe cumplir las mismas reglas de Empresa, Campaña, contexto, participantes y trazabilidad.
 - **Si se incumple:** se rechaza con el código de la regla incumplida.
@@ -119,14 +119,14 @@ owner: "Analista"
 |---|---|
 | Reparación urgente sin planificación | Se acepta como ejecución directa |
 | Ejecución directa con todos los datos exigidos | Se acepta |
-| Ejecución directa sin Campaña | Se rechaza con `LAB_CAMPANIA_INVALIDA` |
+| Ejecución directa cuyo contexto no permite resolver una Campaña ACTIVA | Se rechaza con `LAB_CAMPANIA_NO_RESUELTA` |
 
 ### LAB-BR-009 — Ciclo de la Orden
 
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `LAB-Q-005`, `LAB-Q-006`, `LAB-Q-022`
 - **Tipo:** Transición
-- **Regla:** Una Orden pasa de BORRADOR a PLANIFICADA, de PLANIFICADA a EN_EJECUCION cuando comienza su primera ejecución y a COMPLETADA cuando se declara cumplida; el Administrador o el Capataz pueden gestionar esas transiciones, puede CANCELARSE con motivo y nunca elimina ejecuciones existentes.
+- **Regla:** Una Orden pasa de BORRADOR a PLANIFICADA, de PLANIFICADA a EN_EJECUCION cuando comienza su primera ejecución y a COMPLETADA cuando se declara cumplida; puede CANCELARSE con motivo y nunca elimina ejecuciones existentes.
 - **Si se incumple:** se rechaza con `LAB_TRANSICION_ORDEN_INVALIDA`.
 
 | Situación | Resultado |
@@ -140,7 +140,7 @@ owner: "Analista"
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `LAB-Q-006`, `LAB-Q-014`, `LAB-Q-022`
 - **Tipo:** Transición
-- **Regla:** Una ejecución usa BORRADOR, EN_CURSO, PAUSADA, FINALIZADA, CONFIRMADA, CANCELADA o ANULADA; el Capataz puede gestionar el ciclo cotidiano hasta FINALIZADA y esta requiere revisión del Administrador antes de CONFIRMADA.
+- **Regla:** Una ejecución usa BORRADOR, EN_CURSO, PAUSADA, FINALIZADA, CONFIRMADA, CANCELADA o ANULADA; FINALIZADA requiere revisión antes de pasar a CONFIRMADA.
 - **Si se incumple:** se rechaza con `LAB_TRANSICION_EJECUCION_INVALIDA`.
 
 | Situación | Resultado |
@@ -152,15 +152,16 @@ owner: "Analista"
 ### LAB-BR-011 — Cancelación con hechos parciales
 
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `LAB-Q-014`
+- **Origen:** `B-01`, `LAB-Q-014`, `LAB-Q-027`
 - **Tipo:** Transición
-- **Regla:** Cancelar una ejecución iniciada exige motivo y conserva participantes, tiempos, cantidades, notas y recursos efectivamente utilizados; no revierte automáticamente sus efectos reales.
+- **Regla:** Cancelar una ejecución iniciada exige motivo y conserva participantes, tiempos, cantidades, notas y recursos efectivamente utilizados; la ejecución permanece CANCELADA y, si existen hechos parciales, el Administrador los revisa por separado sin cambiar ese estado ni revertir automáticamente sus efectos reales.
 - **Si se incumple:** se rechaza con `LAB_CANCELACION_INVALIDA`.
 
 | Situación | Resultado |
 |---|---|
 | Cancelar antes de iniciar | Se conserva la cancelación y su motivo |
-| Cancelar después de consumir un Insumo | Se conserva el consumo real |
+| Cancelar después de consumir un Insumo | Se conserva el consumo real y queda pendiente su revisión administrativa |
+| Revisar los hechos parciales | Se confirman o rechazan sus efectos y la ejecución permanece CANCELADA |
 | Cancelar intentando borrar la actividad parcial | Se rechaza con `LAB_CANCELACION_INVALIDA` |
 
 ### LAB-BR-012 — Participación individual histórica
@@ -219,26 +220,26 @@ owner: "Analista"
 | Ocho horas de asistencia y siete imputadas | Se informa una hora no imputada |
 | No existe asistencia confirmada | La Labor conserva su propio registro y se informa la ausencia de contraste |
 
-### LAB-BR-016 — Participación distribuible
+### LAB-BR-016 — Participación operativa individual
 
 - **Estado:** Aprobado
-- **Origen:** `B-03`, `B-05`, `LAB-Q-010`
-- **Tipo:** Cálculo
-- **Regla:** Cuando una Labor usa monto total distribuible, todos los participantes reales reciben un porcentaje de contribución que suma 100 %; la propuesta inicial reparte en partes iguales y el Administrador puede modificarla con motivo.
-- **Si se incumple:** se rechaza con `LAB_DISTRIBUCION_INVALIDA`.
+- **Origen:** `B-03`, `B-05`, `LAB-Q-010`, `LAB-Q-023`
+- **Tipo:** Validación
+- **Regla:** Cuando el Tipo de Labor requiera participación o porcentaje, cada participante puede conservar su valor operativo individual entre 0 y 100; LAB no propone partes iguales, no lo interpreta como porcentaje de un monto y no exige una distribución monetaria colectiva.
+- **Si se incumple:** se rechaza con `LAB_PARTICIPACION_OPERATIVA_INVALIDA`.
 
 | Situación | Resultado |
 |---|---|
-| Dos participantes sin ajuste | Se propone 50 % para cada uno |
-| El Administrador justifica 20 % y 80 % | Se acepta |
-| Los porcentajes suman 90 % | Se rechaza con `LAB_DISTRIBUCION_INVALIDA` |
+| Un participante informa 80 % como contribución operativa | Se conserva como hecho individual |
+| No corresponde informar porcentaje y existe cantidad individual | Se acepta sin porcentaje |
+| Se informa 120 % o se intenta usar el porcentaje para repartir dinero | Se rechaza con `LAB_PARTICIPACION_OPERATIVA_INVALIDA` |
 
 ### LAB-BR-017 — Separación de hechos y remuneración
 
 - **Estado:** Aprobado
-- **Origen:** `B-03`, `LAB-Q-009`, `LAB-Q-010`; `PER-Q-032`
+- **Origen:** `B-03`, `LAB-Q-009`, `LAB-Q-010`, `LAB-Q-023`; `PER-Q-032`, `PER-Q-040`
 - **Tipo:** Invariante
-- **Regla:** LAB conserva participantes, tiempos, cantidades y porcentajes; PER es dueño de modalidades, tarifas, propuestas monetarias y devengos, y decide si una participación mensual genera o no un adicional.
+- **Regla:** LAB conserva por Empleado participantes, tiempos, cantidades, participación o porcentaje cuando corresponda, unidad, versión, confirmación, corrección y anulación; PER es dueño de modalidades, tarifas y Devengos. LAB no conserva ni provee monto total distribuible, reparto monetario igualitario, importe monetario sugerido ni importe monetario ajustado.
 - **Si se incumple:** se rechaza con `LAB_REMUNERACION_FUERA_DE_MODULO`.
 
 | Situación | Resultado |
@@ -249,17 +250,16 @@ owner: "Analista"
 
 ### LAB-BR-018 — Ajuste remunerativo trazable
 
-- **Estado:** Aprobado
-- **Origen:** `B-03`, `LAB-Q-011`
+- **Estado:** Retirado
+- **Origen:** `B-03`, `LAB-Q-011`; retirado por `LAB-Q-023`
 - **Tipo:** Invariante
-- **Regla:** Cuando el Administrador modifica para una Labor el monto sugerido por PER, se conservan el valor sugerido, el valor ajustado, el actor y el motivo bajo propiedad de PER y con referencia a la ejecución.
-- **Si se incumple:** se rechaza con `LAB_AJUSTE_REMUNERACION_INVALIDO`.
+- **Regla:** Regla histórica retirada: LAB ya no participa en importes monetarios sugeridos o ajustados. Las correcciones de hechos operativos se rigen por `LAB-BR-025`.
+- **Si se incumple:** no aplica; cualquier intento de registrar esos importes se rechaza por `LAB-BR-017`.
 
 | Situación | Resultado |
 |---|---|
-| Se acepta el valor sugerido sin cambio | Se conserva la aceptación |
-| Se ajusta con motivo | Se conserva la diferencia en PER |
-| Se reemplaza el valor sin motivo | Se rechaza con `LAB_AJUSTE_REMUNERACION_INVALIDO` |
+| Se corrige una cantidad confirmada | Se crea una versión conforme a `LAB-BR-025` |
+| Se intenta conservar un importe sugerido o ajustado | Se rechaza con `LAB_REMUNERACION_FUERA_DE_MODULO` |
 
 ### LAB-BR-019 — Magnitud exigida por Tipo de Labor
 
@@ -336,26 +336,27 @@ owner: "Analista"
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `B-05`, `LAB-Q-006`, `LAB-Q-007`, `LAB-Q-022`
 - **Tipo:** Transición
-- **Regla:** El Capataz FINALIZA la ejecución cuando termina el trabajo; el Administrador la CONFIRMA después de revisar contexto, participantes, magnitudes, distribución y recursos.
+- **Regla:** FINALIZADA declara que terminó el trabajo y CONFIRMADA declara que se revisaron contexto, participantes, magnitudes, unidades, participación operativa y recursos.
 - **Si se incumple:** se rechaza con `LAB_CONFIRMACION_INVALIDA`.
 
 | Situación | Resultado |
 |---|---|
-| Capataz finaliza con datos completos | Pasa a FINALIZADA |
-| Administrador revisa y confirma | Pasa a CONFIRMADA |
-| Capataz intenta confirmar administrativamente | Se rechaza con `LAB_CONFIRMACION_INVALIDA` |
+| Finalizar con datos completos | Pasa a FINALIZADA |
+| Revisar y confirmar | Pasa a CONFIRMADA |
+| Confirmar sin revisión válida | Se rechaza con `LAB_CONFIRMACION_INVALIDA` |
 
 ### LAB-BR-025 — Corrección y anulación auditadas
 
 - **Estado:** Aprobado
-- **Origen:** `B-02`, `B-05`; propuesta IA aceptada mediante `LAB-Q-006`
+- **Origen:** `B-02`, `B-05`, `LAB-Q-028`; propuesta IA aceptada mediante `LAB-Q-006`
 - **Tipo:** Transición
-- **Regla:** Una ejecución CONFIRMADA no se edita ni elimina en lugar; el Administrador corrige mediante una nueva versión o ANULA con motivo, conservando actor, fecha y versión anterior.
+- **Regla:** Una ejecución CONFIRMADA no se edita ni elimina en lugar; el Administrador corrige mediante una versión EN_PREPARACION y la anterior continúa vigente hasta que la nueva se confirma, momento en que ambas cambian atómicamente a SUSTITUIDA y CONFIRMADA, o ANULA con motivo conservando actor, fecha y versión anterior.
 - **Si se incumple:** se rechaza con `LAB_HECHO_CONFIRMADO_INMUTABLE`.
 
 | Situación | Resultado |
 |---|---|
-| Corregir participantes con motivo | Se crea una nueva versión |
+| Iniciar una corrección con motivo | Se crea una versión EN_PREPARACION y la confirmada continúa vigente |
+| Confirmar la corrección | La anterior pasa a SUSTITUIDA y la nueva a CONFIRMADA en una misma operación |
 | Anular conservando la versión confirmada | Se acepta |
 | Sobrescribir una ejecución confirmada | Se rechaza con `LAB_HECHO_CONFIRMADO_INMUTABLE` |
 
@@ -387,69 +388,154 @@ owner: "Analista"
 | Consultar una Campaña anterior | Conserva Labores y costos relacionados |
 | Mover ejecuciones anteriores para reiniciar totales | Se rechaza con `LAB_HISTORIA_CAMPANIA_INALTERABLE` |
 
+### LAB-BR-028 — Resolución automática de la Campaña
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-025`; `CUL-BR-011`, `CUL-BR-015`
+- **Tipo:** Validación
+- **Regla:** Al crear una Orden o una ejecución directa, LAB resuelve la Campaña ACTIVA compatible con el contexto informado y la almacena conforme a `LAB-BR-004`; la persona solo elige la Campaña cuando existen varias compatibles y ni el Ciclo ni la Implantación permiten desambiguarla.
+- **Si se incumple:** si no existe una Campaña compatible se rechaza con `LAB_CAMPANIA_NO_RESUELTA`; si existen varias y no se aporta contexto o selección excepcional suficiente se rechaza con `LAB_CAMPANIA_AMBIGUA`.
+
+| Situación | Resultado |
+|---|---|
+| El Ciclo informado pertenece a una Campaña ACTIVA | LAB asigna esa Campaña automáticamente |
+| El Lote informado pertenece a una sola Campaña ACTIVA compatible | LAB asigna esa Campaña automáticamente |
+| Una labor general es compatible con varias Campañas y no tiene Ciclo o Implantación que las distinga | Se solicita elegir la Campaña como excepción |
+| El contexto no pertenece a ninguna Campaña ACTIVA | Se rechaza con `LAB_CAMPANIA_NO_RESUELTA` |
+
+### LAB-BR-029 — Unidad canónica del hecho individual
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-024`
+- **Tipo:** Validación
+- **Regla:** Toda cantidad individual de Labor se confirma con una unidad canónica cuya identidad y compatibilidad con la magnitud del Tipo de Labor valida LAB; los consumidores reciben el código, símbolo y magnitud mínimos, nunca una unidad de texto libre.
+- **Si se incumple:** se rechaza con `LAB_UNIDAD_HECHO_INVALIDA`.
+
+| Situación | Resultado |
+|---|---|
+| El Tipo exige superficie y se informa una unidad canónica de superficie | Se acepta |
+| Una corrección conserva la unidad de la versión reemplazada | Ambas versiones quedan interpretables |
+| Se informa texto libre o una unidad de masa para superficie | Se rechaza con `LAB_UNIDAD_HECHO_INVALIDA` |
+
+### LAB-BR-030 — Alcance territorial del Capataz
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-026`; `ACC-Q-022`, `ACC-Q-023`
+- **Tipo:** Autorización de dominio
+- **Regla:** El Capataz solo crea, modifica, opera y consulta Órdenes y ejecuciones cuya Chacra pertenece a su alcance territorial vigente; en la primera versión, una Labor sin Chacra solo puede ser creada y operada por el Administrador.
+- **Si se incumple:** se rechaza con `LAB_ALCANCE_TERRITORIAL_DENEGADO`.
+
+| Situación | Resultado |
+|---|---|
+| Capataz opera una Labor de una Chacra asignada | Se acepta |
+| Capataz intenta operar una Labor de otra Chacra | Se rechaza con `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
+| Labor general sin Chacra | Solo el Administrador puede crearla y operarla |
+
+### LAB-BR-031 — Lote activo para trabajo nuevo
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-029`; `TER-BR-018`
+- **Tipo:** Validación
+- **Regla:** Una Orden o ejecución nueva que referencia un Lote requiere que el Lote esté ACTIVO al momento de crearla; su inactivación posterior no elimina ni altera la historia.
+- **Si se incumple:** se rechaza con `LAB_LOTE_INACTIVO`.
+
+| Situación | Resultado |
+|---|---|
+| Crear una Orden sobre un Lote ACTIVO | Se acepta |
+| Crear una ejecución sobre un Lote INACTIVO | Se rechaza con `LAB_LOTE_INACTIVO` |
+| Consultar una ejecución histórica cuyo Lote fue inactivado | Se acepta |
+
+### LAB-BR-032 — Operaciones pendientes de un Lote
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-029`; `TER-BR-019`
+- **Tipo:** Cálculo
+- **Regla:** LAB informa que un Lote tiene operaciones pendientes cuando existe una Orden BORRADOR, PLANIFICADA o EN_EJECUCION; una ejecución BORRADOR, EN_CURSO, PAUSADA o FINALIZADA; o una ejecución CANCELADA con hechos parciales aún no revisados. Los estados terminales ya revisados no bloquean la inactivación territorial.
+- **Si se incumple:** se rechaza la resolución con `LAB_ESTADO_OPERACIONES_LOTE_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Orden PLANIFICADA sobre el Lote | LAB informa operaciones pendientes |
+| Ejecución CANCELADA con efectos parciales sin revisar | LAB informa operaciones pendientes |
+| Ejecuciones CONFIRMADAS o CANCELADAS ya revisadas | LAB informa que no bloquean por sí mismas |
+
+### LAB-BR-033 — Procedencia desde una Observación
+
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-030`; `OBS-Q-007` a `OBS-Q-009`
+- **Tipo:** Invariante
+- **Regla:** Una Orden originada en OBS conserva la referencia inmutable a la Observación y una prioridad inicial derivada de su urgencia; la prioridad puede ajustarse con motivo y una corrección o anulación posterior de la Observación no elimina ni reescribe la Orden.
+- **Si se incumple:** se rechaza con `LAB_ORIGEN_OBSERVACION_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Observación ALTA origina una Orden | La Orden conserva origen y prioridad ALTA |
+| El Administrador ajusta la prioridad con motivo | Se acepta y audita |
+| OBS corrige o anula después la Observación | La Orden conserva su instantánea y procedencia |
+
 ## 2. Requerimientos funcionales
 
 ### LAB-REQ-001 — Administrar Tipos de Labor
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `LAB-Q-001`, `LAB-Q-002`, `LAB-Q-017`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador crear, consultar, modificar, inactivar y reactivar Tipos de Labor de su Empresa conservando sus usos históricos.
+- **Requerimiento:** El sistema debe permitir crear, consultar, modificar, inactivar y reactivar Tipos de Labor de una Empresa conservando sus usos históricos.
 - **Reglas que aplica:** `LAB-BR-001` a `LAB-BR-003`.
 
 ### LAB-REQ-002 — Configurar contexto y magnitudes
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `LAB-Q-018`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador definir para cada Tipo de Labor el contexto requerido y las magnitudes o unidades exigidas para confirmar su ejecución.
+- **Requerimiento:** El sistema debe permitir definir para cada Tipo de Labor el contexto requerido y las magnitudes o unidades exigidas para confirmar su ejecución.
 - **Reglas que aplica:** `LAB-BR-006`, `LAB-BR-019`, `LAB-BR-020`.
 
 ### LAB-REQ-003 — Asociar configuración remunerativa
-- **Estado:** Aprobado
-- **Origen:** `B-01`, `B-03`, `LAB-Q-009`, `LAB-Q-011`
+- **Estado:** Retirado
+- **Origen:** `B-01`, `B-03`, `LAB-Q-009`, `LAB-Q-011`; retirado por `LAB-Q-023`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando el Administrador configure remuneración para un Tipo de Labor, el sistema debe coordinar con PER la modalidad, tarifa o monto sugerido sin copiar su propiedad monetaria en LAB.
-- **Reglas que aplica:** `LAB-BR-017`, `LAB-BR-018`.
+- **Requerimiento:** Requerimiento histórico retirado: la configuración de tarifas de un Tipo de Labor se realiza íntegramente en PER y LAB no conserva referencias o importes monetarios de esa configuración.
+- **Reglas que aplica:** `LAB-BR-017`.
 
 ### LAB-REQ-004 — Planificar una Orden
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-04`, `LAB-Q-003` a `LAB-Q-005`, `LAB-Q-021`
+- **Origen:** `B-01`, `B-04`, `LAB-Q-003` a `LAB-Q-005`, `LAB-Q-021`, `LAB-Q-025`, `LAB-Q-026`, `LAB-Q-029`, `LAB-Q-030`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador o al Capataz crear y planificar una Orden indicando Campaña, Tipo de Labor, contexto, fecha, alcance y participantes o Cuadrilla previstos.
-- **Reglas que aplica:** `LAB-BR-001`, `LAB-BR-004`, `LAB-BR-006`, `LAB-BR-007`, `LAB-BR-009`.
+- **Requerimiento:** Cuando se cree y planifique una Orden indicando Tipo de Labor, contexto, fecha, alcance y participantes o Cuadrilla previstos, el sistema debe resolver y conservar su Campaña sin exigirla como dato de carga habitual.
+- **Reglas que aplica:** `LAB-BR-001`, `LAB-BR-004`, `LAB-BR-006`, `LAB-BR-007`, `LAB-BR-009`, `LAB-BR-028`, `LAB-BR-030`, `LAB-BR-031`, `LAB-BR-033`.
 
 ### LAB-REQ-005 — Mantener el ciclo de una Orden
 - **Estado:** Aprobado
 - **Origen:** `B-01`, `LAB-Q-005`, `LAB-Q-006`, `LAB-Q-022`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador o al Capataz modificar, completar o cancelar una Orden conservando las ejecuciones originadas y el motivo de cancelación.
+- **Requerimiento:** El sistema debe permitir modificar, completar o cancelar una Orden conservando las ejecuciones originadas y el motivo de cancelación.
 - **Reglas que aplica:** `LAB-BR-007`, `LAB-BR-009`.
 
 ### LAB-REQ-006 — Registrar una ejecución
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `LAB-Q-004`, `LAB-Q-005`, `LAB-Q-007`, `LAB-Q-021`
+- **Origen:** `B-01`, `LAB-Q-004`, `LAB-Q-005`, `LAB-Q-007`, `LAB-Q-021`, `LAB-Q-025`, `LAB-Q-026`, `LAB-Q-029`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador o al Capataz crear e iniciar una ejecución desde una Orden o registrarla directamente cuando no exista planificación previa.
-- **Reglas que aplica:** `LAB-BR-004`, `LAB-BR-006` a `LAB-BR-010`.
+- **Requerimiento:** Cuando se cree e inicie una ejecución, el sistema debe heredar la Campaña de la Orden o resolverla automáticamente desde el contexto si la ejecución es directa.
+- **Reglas que aplica:** `LAB-BR-004`, `LAB-BR-006` a `LAB-BR-010`, `LAB-BR-028`, `LAB-BR-030`, `LAB-BR-031`.
 
 ### LAB-REQ-007 — Operar una ejecución
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `LAB-Q-006`, `LAB-Q-014`, `LAB-Q-022`
+- **Origen:** `B-01`, `LAB-Q-006`, `LAB-Q-014`, `LAB-Q-022`, `LAB-Q-026`, `LAB-Q-027`
 - **Prioridad:** Must
-- **Requerimiento:** Mientras una ejecución no esté confirmada, el sistema debe permitir al Capataz modificarla, pausarla, reanudarla, finalizarla o cancelarla con motivo y conservación de hechos parciales.
-- **Reglas que aplica:** `LAB-BR-010`, `LAB-BR-011`, `LAB-BR-024`.
+- **Requerimiento:** Mientras una ejecución sea operable, el sistema debe permitir modificarla, pausarla, reanudarla, finalizarla o cancelarla con motivo y conservación de hechos parciales.
+- **Reglas que aplica:** `LAB-BR-010`, `LAB-BR-011`, `LAB-BR-024`, `LAB-BR-030`.
 
 ### LAB-REQ-008 — Registrar participación individual
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-03`, `LAB-Q-008`, `LAB-Q-010`, `LAB-Q-012`
+- **Origen:** `B-01`, `B-03`, `LAB-Q-008`, `LAB-Q-010`, `LAB-Q-012`, `LAB-Q-023`, `LAB-Q-024`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Capataz registrar los Empleados reales, intervalos, cantidades y contribución individual de cada participante en una ejecución.
-- **Reglas que aplica:** `LAB-BR-012` a `LAB-BR-016`.
+- **Requerimiento:** El sistema debe permitir registrar los Empleados reales, intervalos, cantidades, unidad canónica y contribución operativa individual de cada participante en una ejecución sin proponer ni derivar una distribución monetaria.
+- **Reglas que aplica:** `LAB-BR-012` a `LAB-BR-017`, `LAB-BR-029`.
 
 ### LAB-REQ-009 — Registrar recursos utilizados
 - **Estado:** Aprobado
 - **Origen:** `B-02`, `LAB-Q-013`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Capataz declarar por ejecución los Artículos utilizados, sus cantidades, unidades, partidas requeridas y Almacenes de origen.
+- **Requerimiento:** El sistema debe permitir declarar por ejecución los Artículos utilizados, sus cantidades, unidades, partidas requeridas y Almacenes de origen.
 - **Reglas que aplica:** `LAB-BR-021`, `LAB-BR-022`.
 
 ### LAB-REQ-010 — Adjuntar notas y evidencias
@@ -461,45 +547,45 @@ owner: "Analista"
 
 ### LAB-REQ-011 — Confirmar una ejecución
 - **Estado:** Aprobado
-- **Origen:** `B-01` a `B-03`, `LAB-Q-006`, `LAB-Q-007`, `LAB-Q-013`
+- **Origen:** `B-01` a `B-03`, `LAB-Q-006`, `LAB-Q-007`, `LAB-Q-013`, `LAB-Q-023`, `LAB-Q-024`, `LAB-Q-027`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando una ejecución esté FINALIZADA, el sistema debe permitir al Administrador revisar sus datos, ajustar la contribución con motivo y confirmarla mostrando el estado individual de cada consumo.
-- **Reglas que aplica:** `LAB-BR-013` a `LAB-BR-024`.
+- **Requerimiento:** Cuando una ejecución esté FINALIZADA, el sistema debe permitir revisar participantes, cantidades, tiempos, participación operativa, unidades canónicas y recursos y confirmarla; si está CANCELADA con hechos parciales, debe permitir revisar sus efectos por separado sin cambiar el estado CANCELADA.
+- **Reglas que aplica:** `LAB-BR-011`, `LAB-BR-013` a `LAB-BR-017`, `LAB-BR-019` a `LAB-BR-024`, `LAB-BR-029`.
 
 ### LAB-REQ-012 — Corregir o anular una ejecución
 - **Estado:** Aprobado
-- **Origen:** `B-02`, `B-05`, `LAB-Q-006`
+- **Origen:** `B-02`, `B-05`, `LAB-Q-006`, `LAB-Q-028`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando una ejecución confirmada sea incorrecta, el sistema debe permitir al Administrador corregirla mediante otra versión o anularla con motivo sin perder historia.
+- **Requerimiento:** Cuando una ejecución confirmada sea incorrecta, el sistema debe permitir corregirla mediante otra versión o anularla con motivo sin perder historia.
 - **Reglas que aplica:** `LAB-BR-025`.
 
 ### LAB-REQ-013 — Revisar remuneración por Labor
-- **Estado:** Aprobado
-- **Origen:** `B-03`, `LAB-Q-009` a `LAB-Q-011`
+- **Estado:** Retirado
+- **Origen:** `B-03`, `LAB-Q-009` a `LAB-Q-011`; retirado por `LAB-Q-023`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando una ejecución confirmada tenga participantes, el sistema debe proveer a PER sus tiempos, cantidades y porcentajes para que proponga los devengos y permita al Administrador confirmarlos o ajustarlos con motivo.
-- **Reglas que aplica:** `LAB-BR-013`, `LAB-BR-016` a `LAB-BR-018`.
+- **Requerimiento:** Requerimiento histórico retirado: LAB no revisa, propone, confirma ni ajusta importes de remuneración. La provisión de hechos individuales a PER permanece en `LAB-REQ-016`.
+- **Reglas que aplica:** `LAB-BR-017`.
 
 ### LAB-REQ-014 — Comparar asistencia e imputación
 - **Estado:** Aprobado
 - **Origen:** `B-03`, `LAB-Q-012`
 - **Prioridad:** Should
-- **Requerimiento:** El sistema debe mostrar al Administrador las diferencias entre asistencia confirmada y tiempo imputado a Labores sin modificar ninguna de las fuentes.
+- **Requerimiento:** El sistema debe mostrar las diferencias entre asistencia confirmada y tiempo imputado a Labores sin modificar ninguna de las fuentes.
 - **Reglas que aplica:** `LAB-BR-014`, `LAB-BR-015`.
 
 ### LAB-REQ-015 — Consultar historia de Labores
 - **Estado:** Aprobado
-- **Origen:** `B-02`, `B-04`, `LAB-Q-020`, `LAB-Q-022`
+- **Origen:** `B-02`, `B-04`, `LAB-Q-020`, `LAB-Q-022`, `LAB-Q-026`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador y al Capataz consultar Órdenes y ejecuciones por Campaña, fechas, Tipo de Labor, contexto, estado, participantes y recursos conservando versiones y anulaciones.
-- **Reglas que aplica:** `LAB-BR-003` a `LAB-BR-005`, `LAB-BR-025`, `LAB-BR-027`.
+- **Requerimiento:** El sistema debe permitir consultar Órdenes y ejecuciones por Campaña, fechas, Tipo de Labor, contexto, estado, participantes y recursos conservando versiones y anulaciones.
+- **Reglas que aplica:** `LAB-BR-003` a `LAB-BR-005`, `LAB-BR-025`, `LAB-BR-027`, `LAB-BR-030`.
 
 ### LAB-REQ-016 — Proveer hechos de Labor
 - **Estado:** Aprobado
-- **Origen:** `B-02` a `B-04`, `LAB-Q-009`, `LAB-Q-019`, `LAB-Q-020`
+- **Origen:** `B-02` a `B-04`, `LAB-Q-009`, `LAB-Q-019`, `LAB-Q-020`, `LAB-Q-023`, `LAB-Q-024`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe proveer a módulos autorizados hechos confirmados de ejecución, participación, cantidades, recursos y Campaña sin copiar datos ajenos ni importes monetarios de PER.
-- **Reglas que aplica:** `LAB-BR-017`, `LAB-BR-021`, `LAB-BR-022`, `LAB-BR-026`, `LAB-BR-027`.
+- **Requerimiento:** El sistema debe proveer a módulos autorizados hechos confirmados y versionados; para PER, cada hecho identifica Empresa, Empleado, tiempo o cantidad individual, participación o porcentaje cuando corresponda, unidad canónica, versión, confirmación, corrección y anulación, sin montos, repartos ni importes monetarios.
+- **Reglas que aplica:** `LAB-BR-017`, `LAB-BR-021`, `LAB-BR-022`, `LAB-BR-025` a `LAB-BR-027`, `LAB-BR-029`.
 
 ## 3. Dependencias con otros módulos
 
@@ -513,34 +599,34 @@ owner: "Analista"
 
 ### LAB-DEP-002 — Contexto productivo — Campaña, Ciclo e Implantación
 - **Estado:** Aprobado
-- **Origen:** `B-04`, `LAB-Q-002`, `LAB-Q-003`, `LAB-Q-016`, `LAB-Q-018`
+- **Origen:** `B-04`, `LAB-Q-002`, `LAB-Q-003`, `LAB-Q-016`, `LAB-Q-018`, `LAB-Q-025`
 - **Módulo:** `CUL` (Contexto productivo)
 - **Dirección:** Este módulo consume y provee
-- **Qué:** Consume Campaña, Ciclo productivo e Implantación con estado y compatibilidad; provee referencias de hechos para historia por Campaña.
-- **Para qué:** `LAB-BR-003` a `LAB-BR-006`, `LAB-BR-027`, `LAB-REQ-004`, `LAB-REQ-006`, `LAB-REQ-015`.
+- **Qué:** Consume Campaña, Ciclo productivo e Implantación con estado, alcance territorial y compatibilidad para resolver la Campaña de cada hecho; provee referencias de hechos para historia por Campaña.
+- **Para qué:** `LAB-BR-003` a `LAB-BR-006`, `LAB-BR-027`, `LAB-BR-028`, `LAB-REQ-004`, `LAB-REQ-006`, `LAB-REQ-015`.
 
 ### LAB-DEP-003 — Territorio — Chacra y Lote
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `LAB-Q-018`; `TER-DEP-004`
+- **Origen:** `B-01`, `LAB-Q-018`, `LAB-Q-029`; `TER-BR-018`, `TER-BR-019`, `TER-DEP-004`
 - **Módulo:** `TER` (Territorio)
 - **Dirección:** Este módulo consume y provee
-- **Qué:** Consume identidad, pertenencia y estado de Chacras y Lotes; provee operaciones pendientes e historia de Labores referenciada.
-- **Para qué:** `LAB-BR-006`, `LAB-BR-020`, `LAB-REQ-002`, `LAB-REQ-004`, `LAB-REQ-006`.
+- **Qué:** Consume identidad, pertenencia y estado de Chacras y Lotes; rechaza trabajo nuevo sobre Lotes INACTIVOS y provee la resolución de operaciones pendientes definida por `LAB-BR-032`.
+- **Para qué:** `LAB-BR-006`, `LAB-BR-020`, `LAB-BR-031`, `LAB-BR-032`, `LAB-REQ-002`, `LAB-REQ-004`, `LAB-REQ-006`.
 
 ### LAB-DEP-004 — Personal — Empleados, Cuadrillas, asistencia y remuneración
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-03`, `LAB-Q-008` a `LAB-Q-012`
+- **Origen:** `B-01`, `B-03`, `LAB-Q-008` a `LAB-Q-012`, `LAB-Q-023`, `LAB-Q-024`
 - **Módulo:** `PER` (Personal)
 - **Dirección:** Este módulo consume y provee
-- **Qué:** Consume Empleados, Cuadrillas y asistencia; provee participación, tiempo, cantidad y porcentaje para que PER resuelva tarifas y devengos. Requiere ampliar la especificación aprobada de PER para admitir monto total distribuible y ajustes confirmados por el Administrador.
-- **Para qué:** `LAB-BR-012` a `LAB-BR-018`, `LAB-REQ-008`, `LAB-REQ-011`, `LAB-REQ-013`, `LAB-REQ-014`.
+- **Qué:** Consume de PER únicamente el contexto autorizado de Empleados, Cuadrillas y Asistencia que necesita. Provee por Empleado tiempo o cantidad individual, participación o porcentaje cuando corresponda, unidad canónica validada, versión, confirmación, corrección y anulación. No provee ni conserva para PER monto total distribuible, reparto monetario igualitario, importe sugerido ni importe ajustado.
+- **Para qué:** `LAB-BR-012` a `LAB-BR-017`, `LAB-BR-025`, `LAB-BR-029`, `LAB-REQ-008`, `LAB-REQ-011`, `LAB-REQ-014`, `LAB-REQ-016`.
 
 ### LAB-DEP-005 — Inventario — Artículos, Almacenes y movimientos
 - **Estado:** Aprobado
-- **Origen:** `B-02`, `LAB-Q-013`
+- **Origen:** `B-02`, `LAB-Q-013`, `LAB-Q-024`, `LAB-Q-033`
 - **Módulo:** `INV` (Inventario)
 - **Dirección:** Este módulo consume y provee
-- **Qué:** Consume Artículos, unidades, Almacenes, partidas y Existencia; provee declaraciones de consumo para que INV confirme una única salida por línea.
+- **Qué:** Consume Artículos, Unidades, Almacenes, partidas y Existencia; provee declaraciones de consumo para que INV confirme una única salida por línea. Hasta que INV exista, las Unidades se resuelven mediante el catálogo transitorio compartido aceptado por `ADR-0015`, sin crear un catálogo propio en LAB.
 - **Para qué:** `LAB-BR-021`, `LAB-BR-022`, `LAB-REQ-009`, `LAB-REQ-011`, `LAB-REQ-016`.
 
 ### LAB-DEP-006 — Archivos — Imágenes e informes
@@ -561,10 +647,10 @@ owner: "Analista"
 
 ### LAB-DEP-008 — Identidad y acceso — Contexto autorizado
 - **Estado:** Aprobado
-- **Origen:** `LAB-Q-007`
+- **Origen:** `LAB-Q-007`, `LAB-Q-026`; `ACC-Q-022`, `ACC-Q-023`
 - **Módulo:** `ACC` (Identidad y acceso)
 - **Dirección:** Este módulo consume
-- **Qué:** Cuenta de Empresa, roles, permisos y alcance autorizado del Administrador o Capataz.
+- **Qué:** Cuenta de Empresa, roles, permisos y alcance territorial vigente del Capataz por Chacras asignadas.
 - **Para qué:** todos los casos de uso.
 
 ### LAB-DEP-009 — Reportes — Indicadores por Campaña
@@ -576,22 +662,32 @@ owner: "Analista"
 - **Para qué:** `LAB-BR-027`, `LAB-REQ-015`, `LAB-REQ-016`.
 
 ### LAB-DEP-010 — Maquinaria — Equipos utilizados
-- **Estado:** Aprobado
-- **Origen:** `B-05`; `IA` aprobada por el Ingeniero
+- **Estado:** Retirado
+- **Origen:** `B-05`; `IA` aprobada por el Ingeniero; retirado por `LAB-Q-032`
 - **Módulo:** `MAQ` (Maquinaria)
-- **Dirección:** Este módulo consume y provee
-- **Qué:** referencias a equipos disponibles y hechos de utilización; la implementación queda condicionada a la activación del módulo futuro MAQ.
-- **Para qué:** ampliar `LAB-REQ-009` sin copiar maquinaria en LAB.
+- **Dirección:** No aplica en la versión actual
+- **Qué:** dependencia histórica retirada del alcance actual; podrá reabrirse cuando MAQ tenga especificación aprobada.
+- **Para qué:** antecedente de una ampliación futura.
+
+### LAB-DEP-011 — Observaciones — Origen de Órdenes
+- **Estado:** Aprobado
+- **Origen:** `LAB-Q-030`; `OBS-DEP-006`
+- **Módulo:** `OBS` (Observaciones)
+- **Dirección:** Este módulo consume
+- **Qué:** identidad de la Observación, urgencia y contexto disponibles al originar una Orden; LAB conserva procedencia e instantánea de prioridad sin copiar la Observación.
+- **Para qué:** `LAB-BR-033`, `LAB-REQ-004`.
 
 ## 4. Fuera de alcance
 
 - Ficha, estado, Cuadrilla y asistencia de Empleados — `PER`, origen: `B-01`, `B-03`, `LAB-Q-008`, `LAB-Q-012`.
-- Modalidades, tarifas, importes devengados y pagos — `PER` y `ECO`, origen: `B-03`, `LAB-Q-009` a `LAB-Q-011`.
+- Modalidades, tarifas, montos distribuibles, repartos e importes sugeridos, ajustados, devengados o pagados — `PER` y `ECO`, origen: `B-03`, `LAB-Q-009` a `LAB-Q-011`, `LAB-Q-023`.
 - Identidad y geometría de Chacras y Lotes — `TER`, origen: `LAB-Q-018`.
 - Campañas, Ciclos e Implantaciones — `CUL`, origen: `B-04`, `LAB-Q-003`.
 - Existencias, partidas y movimientos de stock — `INV`, origen: `B-02`, `LAB-Q-013`.
 - Binarios de imágenes e informes — `ARC`, origen: `B-02`, `LAB-Q-015`.
 - Producción, pesajes y entregas de Cosecha — `COS`, origen: `LAB-Q-019`.
 - Cálculo y almacenamiento de reportes gerenciales — `REP`, origen: `B-04`, `LAB-Q-020`.
-- Datos maestros y mantenimiento de Maquinaria — `MAQ`, origen: `LAB-DEP-010`.
+- Uso, datos maestros y mantenimiento de Maquinaria — `MAQ`, origen: `LAB-Q-032`, `LAB-DEP-010`.
+- Administración de Servicios — capacidad futura de `LAB`, origen: `LAB-Q-032`.
+- Campos dinámicos de Perfil de cultivo destinados a LAB — fuera de la primera versión; `CUL` debe retirar el destino `LABOR` en su propia Fase 1, origen: `LAB-Q-031`.
 - Catálogo maestro de instalaciones, calles, alambrados o cercos — no existe un módulo dueño activo; LAB solo conserva la ubicación operativa descripta, origen: `B-01`, `LAB-Q-018`.

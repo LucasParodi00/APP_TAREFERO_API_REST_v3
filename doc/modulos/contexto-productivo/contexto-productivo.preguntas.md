@@ -336,3 +336,79 @@ module: "CUL"
 - **Recomendación del agente:** opción a), porque completa el modelo con límites verificables, permite preparar Perfiles antes de usarlos y conserva toda la historia.
 - **Respuesta:** Aprueba la opción a) y aprueba explícitamente la especificación completa de `CUL`.
 - **Respondida por / fecha:** Parodi Lucas / 2026-11-03
+
+## CUL-Q-023 — Habilitaciones de Cultivos y Variedades por Empresa
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `CUL-Q-015`; corrección solicitada por el Ingeniero el 2026-11-18
+- **Afecta:** `CUL-BR-003`, `CUL-REQ-002`, `CUL-REQ-003`, `CUL-UC-002`, `CUL-UC-003`, modelo de datos y `CUL-TASK-002`
+- **Pregunta:** ¿Cómo se administran y qué efecto tienen las habilitaciones de Cultivos y Variedades para una Empresa cliente?
+- **Interpretaciones posibles:**
+  - a) El Administrador habilita o inhabilita por separado Cultivos y Variedades globales para su Empresa; una Variedad solo puede habilitarse si su Cultivo está habilitado. La inhabilitación impide usos nuevos —Perfiles o versiones, Implantaciones e incorporaciones a nuevos Ciclos—, pero no altera Ciclos ya ACTIVOS ni referencias históricas.
+  - b) Solo se habilita el Cultivo y todas sus Variedades globales ACTIVAS quedan disponibles automáticamente para la Empresa.
+  - c) Cultivo y Variedad se habilitan por separado, pero inhabilitarlos también impide continuar usando Ciclos ya ACTIVOS que los referencian.
+- **Recomendación del agente:** opción a), porque completa la decisión ya aprobada en `CUL-Q-015`, permite controlar las Variedades usadas por cada Empresa y preserva la historia y el trabajo productivo ya iniciado.
+- **Respuesta:** Aprueba la opción a): el Administrador habilita o inhabilita Cultivos y Variedades por separado; una Variedad requiere su Cultivo habilitado; la inhabilitación impide usos nuevos sin alterar Ciclos ACTIVOS ni referencias históricas.
+- **Respondida por / fecha:** Parodi Lucas / 2026-11-18
+
+## CUL-Q-024 — Identidad y sucesión de versiones de Perfil
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `CUL-Q-006`, `CUL-Q-007`, `CUL-Q-013`, `CUL-Q-022`; corrección solicitada por el Ingeniero el 2026-11-18
+- **Afecta:** `CUL-BR-004`, `CUL-BR-006`, `CUL-BR-007`, `CUL-REQ-002`, `CUL-UC-002`, `CUL-ENT-003`, `CUL-ENT-004`, `CUL-ENT-008` y `CUL-TASK-002`
+- **Pregunta:** ¿Aprobás separar la identidad estable de un Perfil de cultivo de sus versiones inmutables y fijar cómo sucede una versión a otra?
+- **Interpretaciones posibles:**
+  - a) Cada Perfil conserva identidad, Cultivo y alcance estables; sus versiones tienen número correlativo y contenido propio. Solo una versión queda vigente para usos nuevos, publicar otra deja la anterior inactiva para nuevas selecciones sin afectar los Ciclos que ya la fijaron. Una especialización de Empresa o Lote referencia una versión exacta de su Perfil padre y nunca migra automáticamente cuando ese padre publica otra versión.
+  - b) Mantener una única entidad que representa simultáneamente el Perfil y cada versión, con una autorreferencia opcional como línea y como padre de precedencia.
+  - c) Separar Perfil y versión como en a), pero migrar automáticamente las especializaciones y los Ciclos no cerrados cuando se publica una nueva versión base.
+- **Recomendación del agente:** opción a), porque hace inequívoca la numeración, la versión vigente, la precedencia y la referencia histórica sin reinterpretar datos ni Campañas.
+- **Respuesta:** Aprueba la opción a): se separa la identidad estable del Perfil de sus versiones inmutables; una sola versión queda vigente para usos nuevos y las especializaciones fijan una versión exacta del Perfil padre sin migración automática.
+- **Respondida por / fecha:** Parodi Lucas / 2026-11-18
+
+## CUL-Q-025 — Operaciones rechazadas y atomicidad de CUL-UC-002
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `CUL-BR-003` a `CUL-BR-006`, `CUL-BR-022`; corrección solicitada por el Ingeniero el 2026-11-18
+- **Afecta:** `CUL-UC-002` y sus escenarios de aceptación; `CUL-TASK-002`
+- **Pregunta:** ¿Cómo deben organizarse las operaciones sobre BORRADOR, publicación e inactivación y qué se conserva cuando una de ellas se rechaza?
+- **Interpretaciones posibles:**
+  - a) Crear y editar BORRADOR, publicar una versión nueva e inactivar una versión son alternativas explícitas del mismo Caso de uso. Todo rechazo es atómico: no publica ni modifica parcialmente y conserva el BORRADOR previo. La excepción referencia la regla incumplida y su código propio; intentar borrar historia referenciada se rechaza, mientras inactivar conserva esa historia. La habilitación por Empresa no se exige al SuperAdministrador cuando mantiene un Perfil BASE.
+  - b) Separar crear o editar BORRADOR, publicar e inactivar en Casos de uso diferentes, cada uno con sus excepciones y escenarios; todos los rechazos son igualmente atómicos.
+  - c) Mantener el flujo genérico actual sin distinguir alternativas ni definir qué ocurre con el BORRADOR cuando falla una publicación.
+- **Recomendación del agente:** opción a), porque mantiene el objetivo funcional ya aprobado, distingue resultados verificables y evita cambios parciales sin multiplicar Casos de uso para un mismo ciclo de vida.
+- **Respuesta:** Aprueba la opción a): las operaciones permanecen en un único Caso de uso como alternativas explícitas; todo rechazo es atómico, conserva el BORRADOR previo y usa el código propio de la regla incumplida.
+- **Respondida por / fecha:** Parodi Lucas / 2026-11-18
+
+## CUL-Q-026 — Dependencia funcional del catálogo de Unidades de Inventario
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `CUL-Q-019`, `CUL-DEP-008`, `ADR-0015`; corrección solicitada por el Ingeniero el 2026-11-18 y reconciliación expresa del 2026-11-19
+- **Afecta:** `CUL-BR-005`, `CUL-BR-025`, `CUL-REQ-002`, `CUL-UC-002`, `CUL-DEP-008`, `CUL-ENT-004`, `CUL-TASK-002` y README de `CUL`
+- **Pregunta:** Dado que Arquitectura asigna las Unidades a `INV` y ese módulo aún no tiene especificación, ¿qué decisión funcional permite completar los campos Decimales de los Perfiles?
+- **Interpretaciones posibles:**
+  - a) Mantener a `INV` como dueño y aprobar para `CUL` un contrato funcional mínimo: identidad y código estables, nombre o símbolo, magnitud compatible y estado; solo una Unidad activa y compatible puede elegirse para un campo nuevo, mientras una versión histórica conserva su referencia aunque la Unidad se inactive. La especificación dueña y el contrato proveedor deben completarse en `INV` antes de implementar la integración real.
+  - b) Crear en `CUL` un catálogo propio de Unidades para eliminar la dependencia de `INV`.
+  - c) Excluir inicialmente los campos Decimales con Unidad y agregarlos cuando exista `INV`.
+- **Recomendación del agente:** opción a), porque respeta el dueño registrado en Arquitectura y permite precisar qué necesita `CUL`; implica que el desbloqueo integral de la integración requiere especificar el lado proveedor en `INV` en una fase 1 separada.
+- **Respuesta inicial:** Aprueba la opción a): `INV` conserva la propiedad del catálogo de Unidades y `CUL` consume el contrato funcional mínimo indicado.
+- **Complemento que reemplaza la exigencia del proveedor real previo:** `INV` conserva la propiedad definitiva. Mientras `INV` no exista, `CUL` consume exclusivamente el catálogo transitorio compartido aceptado en `ADR-0015`: cerrado, inmutable y versionado, sin CRUD, tablas ni catálogo propio de `CUL`, y sin fallback permisivo o silencioso. Sus identificadores, códigos, símbolos y magnitudes deben ser adoptados posteriormente por `INV`. Se mantiene la validación de Unidad ACTIVA y magnitud compatible, y las referencias históricas siguen siendo válidas aunque la Unidad pase a INACTIVA.
+- **Respondida por / fecha:** Parodi Lucas / 2026-11-18; complemento aprobado por Parodi Lucas / 2026-11-19
+
+## CUL-Q-027 — Catálogo de Estados fenológicos e integración con Observaciones
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `OBS-Q-001`, `OBS-Q-019`, `OBS-DEP-003`; propuesta IA aprobada por el Ingeniero el 2026-11-19; decisión `D-09` confirmada por el Ingeniero el 2026-11-20
+- **Afecta:** reglas, requerimientos, `CUL-DEP-002`, `CUL-DEP-005`, `CUL-UC-011`, modelo de datos, `CUL-TASK-002`, `CUL-TASK-006` y README de `CUL`
+- **Pregunta:** ¿Aprobás incorporar en CUL el catálogo de Estados fenológicos por Empresa cliente y Cultivo, y precisar las capacidades funcionales que OBS necesita de CUL?
+- **Interpretaciones posibles:**
+  - a) Cada Estado fenológico pertenece a una Empresa cliente y un Cultivo; tiene código estable, nombre, descripción opcional, orden positivo único dentro de Empresa–Cultivo y estado ACTIVO o INACTIVO. El Administrador puede crear, consultar, modificar, reordenar e inactivar; ningún Estado fenológico se elimina, haya sido utilizado o no, y toda baja se realiza exclusivamente mediante inactivación. Solo los ACTIVOS se usan en registros nuevos y los INACTIVOS conservan validez histórica. El orden organiza el catálogo sin imponer transiciones automáticas. CUL permite además consultar una Implantación con sus referencias productivas y territoriales, validar un Estado fenológico y validar Cultivos habilitados para la Empresa.
+  - b) Mantener el catálogo en OBS junto con el historial fenológico.
+  - c) Incorporar el catálogo en CUL, pero dejar sin precisar las consultas y validaciones requeridas por OBS.
+- **Recomendación del agente:** opción a), porque respeta el dueño acordado en `OBS-Q-001`, conserva el historial definido por `OBS-Q-019` y completa `OBS-DEP-003` sin trasladar a CUL los períodos fenológicos.
+- **Respuesta:** Aprueba la propuesta de la opción a). Mediante `D-09` aclara que ningún Estado fenológico se elimina, haya sido utilizado o no; toda baja se representa exclusivamente mediante inactivación.
+- **Respondida por / fecha:** Parodi Lucas / 2026-11-19; complemento `D-09` aprobado el 2026-11-20

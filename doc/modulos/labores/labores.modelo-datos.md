@@ -22,7 +22,6 @@ erDiagram
     VERSION_EJECUCION ||--o{ CONSUMO_LABOR : declara
     ORDEN_LABOR ||--o{ EVIDENCIA_LABOR : documenta
     EJECUCION_LABOR ||--o{ EVIDENCIA_LABOR : documenta
-    VERSION_EJECUCION ||--o{ USO_MAQUINARIA : informa
 ```
 
 Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de Labor pertenecen a la Empresa; las Órdenes, ejecuciones y sus hechos también contienen `campaniaId` directamente o por su agregado inmutable conforme a `LAB-BR-004`.
@@ -86,7 +85,7 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 |---|---|:---:|---|---|
 | `id` | Identificador | Sí | Único | Convenciones |
 | `empresaId` | Referencia externa | Sí | `LAB-BR-001` | `B-01` |
-| `campaniaId` | Referencia `LAB-DEP-002` | Sí | Inmutable; misma Empresa; Campaña admite el hecho | `B-04`, `LAB-Q-003` |
+| `campaniaId` | Referencia `LAB-DEP-002` | Sí | Resuelta por `LAB-BR-028`; inmutable; misma Empresa; Campaña admite el hecho | `B-04`, `LAB-Q-003`, `LAB-Q-025` |
 | `tipoLaborId` | Referencia `LAB-ENT-001` | Sí | Tipo ACTIVO al planificar; misma Empresa | `B-01` |
 | `chacraId` | Referencia `LAB-DEP-003` | Cond. | Según el Tipo; misma Empresa | `LAB-Q-018` |
 | `loteId` | Referencia `LAB-DEP-003` | Cond. | Según el Tipo; compatible con Chacra | `B-01`, `LAB-Q-018` |
@@ -95,9 +94,12 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `ubicacionOperativa` | Texto | Cond. | Hasta 500; requerida cuando el Tipo exige describir una instalación, calle, alambrado, cerco u otro punto sin catálogo canónico | `B-01`, `LAB-Q-018` |
 | `inicioPrevisto` | FechaHora | Sí | — | `B-01` |
 | `finPrevisto` | FechaHora | No | No anterior al inicio | `B-01`; propuesta aprobada en `B-05` |
-| `alcancePrevisto` | Decimal | No | Positivo y en una magnitud admitida | `B-01`, `LAB-Q-018` |
+| `alcancePrevisto` | Decimal (18,4) | No | Positivo y en una magnitud admitida | `B-01`, `LAB-Q-018`, `LAB-Q-035` |
 | `unidadAlcanceId` | Referencia externa | Cond. | Requerida si existe alcance cuantificado | `LAB-Q-018` |
 | `notas` | Texto | No | Hasta 4000 | `B-02` |
+| `observacionOrigenId` | Referencia `LAB-DEP-011` | No | Inmutable; Observación de la misma Empresa | `LAB-Q-030` |
+| `prioridad` | Enumeración | Cond. | BAJA, MEDIA, ALTA, CRITICA; requerida cuando existe Observación de origen | `LAB-Q-030`, `OBS-Q-007` |
+| `motivoAjustePrioridad` | Texto | Cond. | Requerido si la prioridad difiere de la urgencia de origen | `LAB-Q-030` |
 | `estado` | Enumeración | Sí | BORRADOR, PLANIFICADA, EN_EJECUCION, COMPLETADA, CANCELADA | `LAB-Q-006` |
 | `motivoCancelacion` | Texto | Cond. | Hasta 1000; requerido al cancelar | `B-01`, `LAB-Q-006` |
 | `creadaEn` | FechaHora | Sí | Inmutable | `LAB-Q-021` |
@@ -145,12 +147,13 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 |---|---|:---:|---|---|
 | `id` | Identificador | Sí | Único | Convenciones |
 | `empresaId` | Referencia externa | Sí | `LAB-BR-001` | `B-01` |
-| `campaniaId` | Referencia `LAB-DEP-002` | Sí | Inmutable; misma Empresa | `B-04`, `LAB-Q-003`, `LAB-Q-016` |
+| `campaniaId` | Referencia `LAB-DEP-002` | Sí | Heredada de la Orden o resuelta por `LAB-BR-028`; inmutable; misma Empresa | `B-04`, `LAB-Q-003`, `LAB-Q-016`, `LAB-Q-025` |
 | `tipoLaborId` | Referencia `LAB-ENT-001` | Sí | Inmutable para la ejecución | `B-01`, `LAB-Q-001` |
 | `ordenLaborId` | Referencia `LAB-ENT-003` | No | Misma Empresa, Campaña y Tipo | `LAB-Q-004`, `LAB-Q-005` |
 | `ejecucionRelacionadaId` | Referencia `LAB-ENT-005` | No | Permite relacionar el trabajo dividido por cambio de Campaña | `LAB-Q-016` |
 | `versionVigenteId` | Referencia `LAB-ENT-006` | No | Solo una versión vigente | `LAB-Q-006` |
 | `estado` | Enumeración | Sí | BORRADOR, EN_CURSO, PAUSADA, FINALIZADA, CONFIRMADA, CANCELADA, ANULADA | `B-01`, `LAB-Q-006`, `LAB-Q-014` |
+| `estadoRevisionParcial` | Enumeración | Sí | NO_APLICA, PENDIENTE, REVISADA; PENDIENTE al cancelar con hechos parciales | `LAB-Q-027`, `LAB-BR-011` |
 | `creadaEn` | FechaHora | Sí | Inmutable | Trazabilidad de `B-02`; propuesta aprobada en `B-05` |
 | `creadaPorCuentaId` | Referencia `LAB-DEP-008` | Sí | Administrador o Capataz autorizado | `LAB-Q-007`, `LAB-Q-021` |
 
@@ -196,8 +199,9 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `ubicacionOperativa` | Texto | Cond. | Hasta 500; según el Tipo; no crea un activo maestro | `LAB-Q-018` |
 | `inicioReal` | FechaHora | No | Anterior o igual al fin real | `B-01`, `LAB-Q-006` |
 | `finReal` | FechaHora | No | Obligatorio para finalizar | `B-01`, `LAB-Q-006` |
-| `superficieRealHa` | Decimal | Cond. | Positiva cuando se exige; no modifica TER | `LAB-BR-020` |
-| `cantidadReal` | Decimal | Cond. | No negativa; requerida según el Tipo | `B-01`, `LAB-Q-018` |
+| `superficieReal` | Decimal (18,4) | Cond. | Positiva cuando se exige; no modifica TER | `LAB-BR-020`, `LAB-Q-035` |
+| `unidadSuperficieId` | Referencia externa | Cond. | Requerida con `superficieReal`; Unidad canónica de superficie | `LAB-Q-035`, `LAB-DEP-005` |
+| `cantidadReal` | Decimal (18,4) | Cond. | No negativa; requerida según el Tipo | `B-01`, `LAB-Q-018`, `LAB-Q-035` |
 | `unidadCantidadId` | Referencia externa | Cond. | Compatible con `LAB-ENT-002` | `LAB-Q-018`, `LAB-DEP-005` |
 | `notas` | Texto | No | Hasta 4000 | `B-02` |
 | `cosechaId` | Referencia `LAB-DEP-007` | No | Vincula trabajo y producción sin duplicarla | `LAB-Q-019` |
@@ -211,7 +215,6 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 |---|---|:---:|---|
 | `LAB-ENT-008` | Uno a muchos | Sí para confirmar | `LAB-Q-008`, `LAB-BR-012` |
 | `LAB-ENT-010` | Uno a muchos | No | `B-02`, `LAB-Q-013` |
-| `LAB-ENT-012` | Uno a muchos | No | `B-05`, `LAB-DEP-010` |
 
 **Estados de la versión**
 
@@ -219,7 +222,7 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 |---|---|---|---|
 | — | EN_PREPARACION | `LAB-UC-005` o `LAB-UC-010` | `LAB-BR-025` |
 | EN_PREPARACION | CONFIRMADA | `LAB-UC-009` | `LAB-BR-024`, `LAB-BR-025` |
-| CONFIRMADA | SUSTITUIDA | `LAB-UC-010` al confirmar su reemplazo | `LAB-BR-025` |
+| CONFIRMADA y su reemplazo EN_PREPARACION | SUSTITUIDA y CONFIRMADA | `LAB-UC-010` en una misma operación | `LAB-BR-025`, `LAB-Q-028` |
 | CONFIRMADA | ANULADA | `LAB-UC-010` | `LAB-BR-025` |
 
 ### LAB-ENT-007 — Evento de Ejecución
@@ -233,7 +236,7 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `id` | Identificador | Sí | Único | Convenciones |
 | `empresaId` | Referencia externa | Sí | `LAB-BR-001` | `B-02` |
 | `ejecucionLaborId` | Referencia `LAB-ENT-005` | Sí | Misma Empresa | `B-01`, `LAB-Q-006` |
-| `tipoEvento` | Enumeración | Sí | CREADA, INICIADA, PAUSADA, REANUDADA, FINALIZADA, CONFIRMADA, CANCELADA, CORREGIDA, ANULADA | `B-01`, `LAB-Q-006` |
+| `tipoEvento` | Enumeración | Sí | CREADA, INICIADA, PAUSADA, REANUDADA, FINALIZADA, CONFIRMADA, CANCELADA, EFECTOS_PARCIALES_REVISADOS, CORREGIDA, ANULADA | `B-01`, `LAB-Q-006`, `LAB-Q-027` |
 | `ocurridoEn` | FechaHora | Sí | Inmutable | Trazabilidad de `B-02`; propuesta aprobada en `B-05` |
 | `cuentaId` | Referencia `LAB-DEP-008` | Sí | Administrador o Capataz según la transición | `LAB-Q-007`, `LAB-Q-022` |
 | `motivo` | Texto | Cond. | Requerido para cancelación, corrección o anulación | `LAB-Q-006`, `LAB-Q-014` |
@@ -251,12 +254,20 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `versionEjecucionId` | Referencia `LAB-ENT-006` | Sí | Misma Empresa | `LAB-Q-008` |
 | `empleadoId` | Referencia `LAB-DEP-004` | Sí | Empleado de la Empresa; único por versión | `B-01`, `LAB-Q-008` |
 | `minutosAtribuidos` | Entero | No | No negativo; coherente con intervalos | `B-01`, `LAB-Q-010` |
-| `cantidadAtribuida` | Decimal | No | No negativa | `B-03`, `LAB-Q-010` |
-| `unidadCantidadId` | Referencia externa | Cond. | Requerida con cantidad y compatible con el Tipo | `B-03`, `LAB-Q-010` |
-| `porcentajeContribucion` | Decimal | Cond. | Entre 0 y 100; suma 100 % cuando aplica `LAB-BR-016` | `B-03`, `LAB-Q-010` |
-| `porcentajeSugerido` | Decimal | Cond. | Reparto inicial igual; no monetario | `LAB-Q-010` |
-| `motivoAjusteContribucion` | Texto | Cond. | Requerido si difiere del porcentaje sugerido | `B-03`, `LAB-Q-010` |
-| `ajustadoPorCuentaId` | Referencia `LAB-DEP-008` | No | Administrador autorizado | `LAB-Q-007`, `LAB-Q-010` |
+| `cantidadAtribuida` | Decimal (18,4) | No | No negativa | `B-03`, `LAB-Q-010`, `LAB-Q-035` |
+| `unidadCantidadId` | Referencia externa | Cond. | Requerida con cantidad y compatible con el Tipo | `B-03`, `LAB-Q-010`, `LAB-Q-024` |
+| `unidadCodigo` | Código canónico | Cond. | Requerido con cantidad; no admite texto libre | `LAB-Q-024` |
+| `unidadSimbolo` | Texto | Cond. | Dato mínimo provisto a consumidores | `LAB-Q-024` |
+| `unidadMagnitud` | Texto tipado | Cond. | Compatible con el Tipo de Labor | `LAB-Q-024` |
+| `porcentajeContribucion` | Decimal (5,2) | Cond. | Hecho operativo individual entre 0 y 100; no monetario | `B-03`, `LAB-Q-010`, `LAB-Q-023`, `LAB-Q-035` |
+
+**Atributos retirados por `LAB-Q-023`**
+
+| Atributo histórico | Motivo del retiro |
+|---|---|
+| `porcentajeSugerido` | LAB no propone partes iguales ni una distribución colectiva |
+| `motivoAjusteContribucion` | No existe ajuste respecto de un porcentaje sugerido; las correcciones del hecho se versionan |
+| `ajustadoPorCuentaId` | La auditoría de una corrección pertenece al evento y a la versión, no a un ajuste monetario |
 
 **Relaciones**
 
@@ -292,7 +303,7 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `articuloId` | Referencia `LAB-DEP-005` | Sí | Artículo de la Empresa | `B-02` |
 | `almacenId` | Referencia `LAB-DEP-005` | Sí | Almacén de origen de la Empresa | `B-02` |
 | `partidaId` | Referencia `LAB-DEP-005` | Cond. | Requerida cuando INV lo determine | `LAB-Q-013` |
-| `cantidad` | Decimal | Sí | Positiva | `B-02`, `LAB-Q-013` |
+| `cantidad` | Decimal (18,4) | Sí | Positiva | `B-02`, `LAB-Q-013`, `LAB-Q-035` |
 | `unidadId` | Referencia `LAB-DEP-005` | Sí | Compatible con el Artículo | `B-02` |
 | `estado` | Enumeración | Sí | DECLARADO, CONFIRMADO, RECHAZADO | `LAB-Q-013` |
 | `movimientoInventarioId` | Referencia `LAB-DEP-005` | No | Solo si INV confirma la salida | `LAB-Q-013` |
@@ -324,8 +335,8 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 
 ### LAB-ENT-012 — Uso de Maquinaria
 
-- **Estado:** Aprobado
-- **Descripción:** referencia a un equipo utilizado en una versión de ejecución, activable cuando exista MAQ.
+- **Estado:** Retirado
+- **Descripción:** entidad histórica retirada del alcance actual por `LAB-Q-032`; podrá reconsiderarse cuando MAQ tenga especificación aprobada.
 - **Identidad:** Identificador generado.
 
 | Atributo | Tipo | Requerido | Restricción | Origen |
@@ -346,14 +357,15 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | Empresa | EMP | Aislar todos los agregados y referencias | `LAB-DEP-001` |
 | Campaña, Ciclo e Implantación | CUL | Contextualizar Órdenes y ejecuciones | `LAB-DEP-002` |
 | Chacra y Lote | TER | Ubicar el trabajo sin modificar territorio | `LAB-DEP-003` |
-| Empleado, Cuadrilla, asistencia, modalidad y tarifa | PER | Asignar, registrar participación, comparar tiempo y originar devengos | `LAB-DEP-004` |
+| Empleado, Cuadrilla y Asistencia confirmada | PER | Asignar, registrar participación y comparar tiempo | `LAB-DEP-004` |
 | Artículo, Unidad, Almacén, Partida y Movimiento | INV | Declarar y resolver consumos; reutilizar unidades controladas | `LAB-DEP-005` |
 | Archivo | ARC | Referenciar imágenes e informes | `LAB-DEP-006` |
 | Cosecha | COS | Vincular el trabajo con la producción obtenida | `LAB-DEP-007` |
 | Cuenta, rol y permiso | ACC | Autorizar y auditar actores | `LAB-DEP-008` |
 | Indicador o vista agregada | REP | Consumir hechos; nunca se almacena como dato LAB | `LAB-DEP-009` |
-| Maquinaria | MAQ | Referenciar equipo utilizado cuando el módulo se active | `LAB-DEP-010` |
-| Importe sugerido, ajustado y devengado | PER | Solo se consulta o referencia; no se copia en LAB | `LAB-DEP-004`, `LAB-BR-017`, `LAB-BR-018` |
+| Maquinaria | MAQ | Dependencia retirada de la versión actual | `LAB-Q-032`, `LAB-DEP-010` |
+| Observación | OBS | Conservar procedencia y prioridad inicial de una Orden originada en OBS | `LAB-DEP-011`, `LAB-BR-033` |
+| Tarifas y Devengos | PER | Fuera del modelo LAB; PER calcula desde hechos individuales provistos | `LAB-DEP-004`, `LAB-BR-017` |
 
 `ubicacionOperativa` describe dónde se intervino cuando no existe un catálogo canónico de ese elemento. No convierte a LAB en dueño de instalaciones, calles, alambrados o cercos ni crea un activo maestro; si el proyecto incorpora ese catálogo, su módulo dueño reemplazará la descripción por una referencia en una fase posterior.
 
@@ -365,11 +377,14 @@ Todas las entidades contienen `empresaId` y respetan `LAB-BR-001`. Los Tipos de 
 | `LAB-ENT-001` | Único (`empresaId`, nombre normalizado) | Nombre único por Empresa | `LAB-BR-002` |
 | `LAB-ENT-002` | Único (`empresaId`, `tipoLaborId`, `magnitud`, `unidadId`) | No duplicar una magnitud configurada | `LAB-BR-019` |
 | `LAB-ENT-003` | Índice (`empresaId`, `campaniaId`, `estado`, `inicioPrevisto`) | Consulta y operación de Órdenes | `LAB-REQ-015` |
+| `LAB-ENT-003` | Índice (`empresaId`, `observacionOrigenId`) cuando existe origen | Consultar Órdenes originadas por una Observación | `LAB-BR-033` |
 | `LAB-ENT-005` | Índice (`empresaId`, `campaniaId`, `tipoLaborId`, `estado`) | Historia por Campaña y Tipo | `LAB-BR-027` |
 | `LAB-ENT-006` | Único (`empresaId`, `ejecucionLaborId`, `numero`) | Cadena de versiones estable | `LAB-BR-025` |
 | `LAB-ENT-006` | Una sola versión vigente por ejecución | Evitar dos fuentes simultáneas | `LAB-BR-025` |
+| `LAB-ENT-006` | La sustitución de versión confirmada es atómica | Evitar vigencia intermedia o pérdida de la versión anterior | `LAB-Q-028`, `LAB-BR-025` |
 | `LAB-ENT-008` | Único (`empresaId`, `versionEjecucionId`, `empleadoId`) | Un aporte consolidado por Empleado y versión | `LAB-BR-012` |
-| `LAB-ENT-008` | Suma de `porcentajeContribucion` igual a 100 % cuando aplica | Distribución completa | `LAB-BR-016` |
+| `LAB-ENT-008` | `porcentajeContribucion` entre 0 y 100 cuando se informa | Validar el hecho operativo sin convertirlo en reparto monetario | `LAB-BR-016` |
+| `LAB-ENT-008` | Unidad canónica compatible cuando existe `cantidadAtribuida` | Proveer un hecho interpretable a consumidores | `LAB-BR-029` |
 | `LAB-ENT-009` | Sin superposición para el mismo Empleado entre versiones vigentes confirmadas | Evitar doble imputación | `LAB-BR-014` |
 | `LAB-ENT-010` | Un único `movimientoInventarioId` por consumo confirmado | Evitar duplicar la salida | `LAB-BR-022` |
 | `LAB-ENT-011` | Exactamente uno entre `ordenLaborId` y `ejecucionLaborId` | Evidencia con un único dueño funcional | `LAB-BR-023` |

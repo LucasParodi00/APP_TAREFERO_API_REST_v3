@@ -6,10 +6,7 @@ import {
 } from '../../../../comun/aplicacion';
 import { HuellaSolicitud } from '../../../../comun/dominio';
 import { AsignacionTerritorialLectura } from '../puertos/consulta-asignaciones-territoriales.puerto';
-import {
-    AsignarCapatazAChacra,
-    ComandoAsignarCapatazAChacra,
-} from '../comandos/asignar-capataz-a-chacra.caso-de-uso';
+import { AsignarCapatazAChacra, ComandoAsignarCapatazAChacra } from '../comandos/asignar-capataz-a-chacra.caso-de-uso';
 import {
     InactivarAsignacionTerritorial,
     ComandoInactivarAsignacionTerritorial,
@@ -61,8 +58,7 @@ export class CoordinadorEscriturasTerritoriales {
                     ETag: `"${resultado.version}"`,
                 },
             }),
-            deserializadorRespuesta: (almacenado) =>
-                almacenado.cuerpo as AsignacionTerritorialLectura,
+            deserializadorRespuesta: (almacenado) => almacenado.cuerpo as AsignacionTerritorialLectura,
         });
     }
 
@@ -92,8 +88,7 @@ export class CoordinadorEscriturasTerritoriales {
                     ETag: `"${resultado.version}"`,
                 },
             }),
-            deserializadorRespuesta: (almacenado) =>
-                almacenado.cuerpo as AsignacionTerritorialLectura,
+            deserializadorRespuesta: (almacenado) => almacenado.cuerpo as AsignacionTerritorialLectura,
         });
     }
 
@@ -123,8 +118,7 @@ export class CoordinadorEscriturasTerritoriales {
                     ETag: `"${resultado.version}"`,
                 },
             }),
-            deserializadorRespuesta: (almacenado) =>
-                almacenado.cuerpo as AsignacionTerritorialLectura,
+            deserializadorRespuesta: (almacenado) => almacenado.cuerpo as AsignacionTerritorialLectura,
         });
     }
 }

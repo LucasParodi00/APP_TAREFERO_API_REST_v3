@@ -64,11 +64,7 @@ describe('T12 — Presentación: Controlador y DTOs de Asignaciones Territoriale
             json: jest.fn().mockReturnThis(),
         } as unknown as jest.Mocked<Response>;
 
-        controlador = new ControladorAsignacionesTerritoriales(
-            coordinadorMock,
-            consultarMock,
-            listarMock,
-        );
+        controlador = new ControladorAsignacionesTerritoriales(coordinadorMock, consultarMock, listarMock);
     });
 
     describe('asignarCapatazAChacra (ACC-UC-013, operationId: asignarCapatazAChacra)', () => {
@@ -83,13 +79,7 @@ describe('T12 — Presentación: Controlador y DTOs de Asignaciones Territoriale
                 fueRepetido: false,
             });
 
-            const resultado = await controlador.asignarCapatazAChacra(
-                EMPRESA_ID,
-                dto,
-                'idem-key-1',
-                contexto,
-                mockResponse,
-            );
+            const resultado = await controlador.asignarCapatazAChacra(EMPRESA_ID, dto, 'idem-key-1', contexto, mockResponse);
 
             expect(resultado).toEqual(lecturaBase);
             expect(mockResponse.setHeader).toHaveBeenCalledWith('ETag', '"1"');
@@ -129,11 +119,7 @@ describe('T12 — Presentación: Controlador y DTOs de Asignaciones Territoriale
 
             listarMock.ejecutar.mockResolvedValueOnce(respuestaEsperada);
 
-            const resultado = await controlador.listarAsignacionesTerritoriales(
-                EMPRESA_ID,
-                query,
-                contexto,
-            );
+            const resultado = await controlador.listarAsignacionesTerritoriales(EMPRESA_ID, query, contexto);
 
             expect(resultado).toEqual(respuestaEsperada);
             expect(listarMock.ejecutar).toHaveBeenCalledWith(
@@ -158,19 +144,11 @@ describe('T12 — Presentación: Controlador y DTOs de Asignaciones Territoriale
         it('debe devolver la asignación encontrada y fijar cabecera ETag', async () => {
             consultarMock.ejecutar.mockResolvedValueOnce(lecturaBase);
 
-            const resultado = await controlador.consultarAsignacionTerritorial(
-                EMPRESA_ID,
-                ASIGNACION_ID,
-                contexto,
-                mockResponse,
-            );
+            const resultado = await controlador.consultarAsignacionTerritorial(EMPRESA_ID, ASIGNACION_ID, contexto, mockResponse);
 
             expect(resultado).toEqual(lecturaBase);
             expect(mockResponse.setHeader).toHaveBeenCalledWith('ETag', '"1"');
-            expect(consultarMock.ejecutar).toHaveBeenCalledWith(
-                { asignacionId: ASIGNACION_ID, empresaId: EMPRESA_ID },
-                contexto,
-            );
+            expect(consultarMock.ejecutar).toHaveBeenCalledWith({ asignacionId: ASIGNACION_ID, empresaId: EMPRESA_ID }, contexto);
         });
     });
 

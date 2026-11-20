@@ -13,9 +13,7 @@ export class RepositorioAsignacionesTerritorialesTypeOrm implements RepositorioA
 
     private get repo(): Repository<AsignacionTerritorialCapatazTypeOrmEntity> {
         if (this.unidadTransaccional && this.unidadTransaccional.estaEnTransaccion()) {
-            return this.unidadTransaccional
-                .obtenerEntityManager()
-                .getRepository(AsignacionTerritorialCapatazTypeOrmEntity);
+            return this.unidadTransaccional.obtenerEntityManager().getRepository(AsignacionTerritorialCapatazTypeOrmEntity);
         }
         return this.repository;
     }

@@ -151,6 +151,8 @@ No borrar preguntas respondidas: cambian de estado. -->
 - **Respuesta:** Opción a), incluida en el planteo aprobado en `B-05`.
 - **Respondida por / fecha:** Parodi Lucas / 2026-11-06
 
+**Aclaración posterior:** `LAB-Q-023` reemplaza la consecuencia monetaria de esta respuesta. Los porcentajes pueden conservarse como hechos operativos individuales, pero no existe un monto colectivo distribuible ni un reparto monetario igualitario.
+
 ## LAB-Q-011 — Ajuste del monto predeterminado
 
 - **Estado:** Respondida
@@ -164,6 +166,8 @@ No borrar preguntas respondidas: cambian de estado. -->
 - **Recomendación del agente:** opción a), para atender condiciones reales sin perder trazabilidad.
 - **Respuesta:** Opción a), incluida en el planteo aprobado.
 - **Respondida por / fecha:** Parodi Lucas / 2026-11-06
+
+**Aclaración posterior:** `LAB-Q-023` retira el importe monetario sugerido y el importe ajustado. Una corrección de hechos operativos sigue siendo versionada y auditada; no constituye un ajuste monetario de LAB.
 
 ## LAB-Q-012 — Asistencia e imputación a Labores
 
@@ -320,3 +324,185 @@ No borrar preguntas respondidas: cambian de estado. -->
 - **Recomendación del agente:** opción a), porque el Capataz gestiona el día a día de campo y la confirmación administrativa mantiene el control final.
 - **Respuesta:** Opción a). El Capataz puede hacer todo lo referido al ciclo cotidiano de la Labor, crear, modificar y avanzar hasta completar el trabajo. El Administrador da el control final de conformidad.
 - **Respondida por / fecha:** Parodi Lucas / 2026-11-06
+
+## LAB-Q-023 — Reconciliación de hechos de Labor con Personal
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-Q-040`, `PER-CAMBIO-002`; decisión expresa del Ingeniero
+- **Afecta:** `LAB-Q-010`, `LAB-Q-011`, `LAB-BR-016` a `LAB-BR-018`, `LAB-REQ-003`, `LAB-REQ-008`, `LAB-REQ-011`, `LAB-REQ-013`, `LAB-REQ-016`, `LAB-DEP-004`, `LAB-UC-002`, `LAB-UC-006`, `LAB-UC-009`, `LAB-UC-011`, `LAB-UC-014`
+- **Pregunta:** ¿Qué hechos entrega LAB a PER y qué significado conservan las participaciones o porcentajes?
+- **Interpretaciones posibles:**
+  - a) LAB entrega por Empleado cantidad o tiempo, participación cuando corresponda, unidad canónica, versión, confirmación, corrección y anulación; no entrega montos ni distribuciones monetarias.
+  - b) LAB propone un monto colectivo, su reparto igualitario y ajustes monetarios.
+- **Recomendación del agente:** opción a), para reconciliar LAB con la decisión individual aprobada en `PER-Q-040`.
+- **Respuesta:** Opción a). Prevalece `PER-Q-040`. No existe reparto implícito de un monto colectivo. LAB no entrega ni conserva para PER monto total distribuible, reparto monetario igualitario, importe monetario sugerido ni importe monetario ajustado. Las participaciones o porcentajes pueden permanecer como hechos operativos individuales, pero no producen por sí mismos una distribución monetaria. Esta respuesta reemplaza las consecuencias monetarias de `LAB-Q-010` y `LAB-Q-011`.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-024 — Unidad de los hechos individuales
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `PER-CAMBIO-003`; decisión expresa del Ingeniero
+- **Afecta:** cantidades individuales, confirmación y provisión de hechos
+- **Pregunta:** ¿Quién valida la identidad y compatibilidad de la unidad incluida en un hecho de Labor?
+- **Interpretaciones posibles:**
+  - a) LAB la valida antes de confirmar y entrega su identidad canónica a los consumidores.
+  - b) Cada consumidor interpreta un texto libre de unidad.
+- **Recomendación del agente:** opción a), porque LAB es dueño del hecho y ya conoce la magnitud exigida por el Tipo de Labor.
+- **Respuesta:** Opción a). LAB valida identidad y compatibilidad de la unidad de sus hechos y entrega los datos canónicos mínimos necesarios para que PER conserve una instantánea histórica; no entrega texto libre.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-025 — Resolución automática de la Campaña
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `LAB-Q-003`, `CUL-BR-011`, `CUL-BR-015`; decisión expresa del Ingeniero
+- **Afecta:** `LAB-BR-004`, `LAB-BR-006`, `LAB-REQ-004`, `LAB-REQ-006`, `LAB-DEP-002`, `LAB-UC-003`, `LAB-UC-005`, `LAB-ENT-003`, `LAB-ENT-005`
+- **Pregunta:** ¿La persona debe indicar la Campaña cada vez que crea una Orden o una ejecución, o LAB debe resolverla automáticamente desde el contexto seleccionado?
+- **Interpretaciones posibles:**
+  - a) La persona selecciona normalmente el Lote, Ciclo, Implantación u otro contexto aplicable y LAB resuelve la Campaña activa compatible; solo solicita elegir una Campaña cuando una labor general queda asociada a más de una Campaña activa y el contexto no permite distinguirla.
+  - b) La persona selecciona siempre la Campaña además del contexto, aunque el sistema pueda inferirla.
+- **Recomendación del agente:** opción a), porque evita una carga repetitiva sin perder la imputación ni la trazabilidad por Campaña.
+- **Respuesta:** Opción a). La Campaña no es un dato de carga habitual. LAB la resuelve automáticamente desde la Orden o desde el Lote, Ciclo, Implantación y demás contexto informado. Si existe una sola Campaña activa compatible, la asigna; si no existe ninguna, rechaza la creación; y si existen varias, primero permite precisar el Ciclo o la Implantación y, para una labor general que siga siendo ambigua, solicita elegir la Campaña como excepción. La Campaña resuelta queda almacenada e inmutable. Esta respuesta reemplaza únicamente la selección explícita habitual indicada en `LAB-Q-003`; no elimina la pertenencia obligatoria de cada Orden y ejecución a una Campaña.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-026 — Alcance territorial operativo del Capataz
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `ACC-Q-022`, `ACC-Q-023`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** permisos y contexto de `LAB-UC-003` a `LAB-UC-008`, `LAB-UC-013`
+- **Pregunta:** ¿El Capataz puede operar Labores de toda la Empresa o únicamente dentro de sus Chacras asignadas?
+- **Interpretaciones posibles:**
+  - a) Solo puede crear, modificar, operar y consultar Labores dentro de sus Chacras asignadas; una Labor sin Chacra queda reservada al Administrador en la primera versión.
+  - b) Puede operar cualquier Labor de la Empresa.
+- **Recomendación del agente:** opción a), conforme al alcance territorial vigente definido por ACC.
+- **Respuesta:** Opción a). El Capataz opera únicamente dentro de sus Chacras asignadas. En la primera versión, las Labores sin Chacra solo pueden ser creadas y operadas por el Administrador.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-027 — Cancelación con hechos parciales
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `LAB-Q-014`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-BR-011`, `LAB-REQ-007`, `LAB-UC-008`, `LAB-UC-009`
+- **Pregunta:** ¿Cómo se revisan los efectos reales de una ejecución CANCELADA que ya tiene hechos parciales?
+- **Interpretaciones posibles:**
+  - a) La ejecución permanece CANCELADA y el Administrador confirma o rechaza por separado sus hechos parciales y efectos externos.
+  - b) La revisión cambia la ejecución CANCELADA a CONFIRMADA.
+- **Recomendación del agente:** opción a), para no confundir la cancelación operativa con la validez de lo efectivamente ocurrido.
+- **Respuesta:** Opción a). La ejecución conserva el estado CANCELADA; el Administrador revisa separadamente los hechos parciales y sus efectos sin convertirla en CONFIRMADA.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-028 — Sustitución atómica de una corrección
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `LAB-BR-025`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-BR-025`, `LAB-REQ-012`, `LAB-UC-010`, `LAB-ENT-005`, `LAB-ENT-006`
+- **Pregunta:** ¿Cuándo una versión correctiva reemplaza a la versión confirmada vigente?
+- **Interpretaciones posibles:**
+  - a) La corrección nace EN_PREPARACION; la versión anterior sigue vigente hasta que el Administrador confirma la nueva y ambas cambian atómicamente a SUSTITUIDA y CONFIRMADA.
+  - b) La versión anterior deja de estar vigente apenas se inicia la corrección.
+- **Recomendación del agente:** opción a), para que nunca exista una ejecución sin una versión confirmada vigente por una corrección inconclusa.
+- **Respuesta:** Opción a). No se admite edición directa ni sustitución anticipada; la confirmación de la corrección realiza el cambio de vigencia de forma atómica.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-029 — Operaciones que bloquean la inactivación de un Lote
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `TER-BR-018`, `TER-BR-019`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-DEP-003`, estados de Orden y ejecución
+- **Pregunta:** ¿Qué registros de LAB se consideran operaciones pendientes para impedir la inactivación de un Lote?
+- **Interpretaciones posibles:**
+  - a) Bloquean las Órdenes BORRADOR, PLANIFICADA o EN_EJECUCION; las ejecuciones BORRADOR, EN_CURSO, PAUSADA o FINALIZADA; y las CANCELADAS cuyos hechos parciales aún no fueron revisados. No bloquean estados terminales ya revisados.
+  - b) Cualquier registro histórico bloquea indefinidamente.
+- **Recomendación del agente:** opción a), porque distingue trabajo pendiente de historia cerrada.
+- **Respuesta:** Opción a). Además, LAB rechaza nuevas Órdenes y ejecuciones sobre un Lote INACTIVO.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-030 — Orden originada en una Observación
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** `OBS-Q-008`, `OBS-Q-009`, `OBS-DEP-006`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-REQ-004`, `LAB-UC-003`, `LAB-ENT-003`, dependencias de LAB
+- **Pregunta:** ¿Qué conserva LAB cuando una Observación origina una Orden?
+- **Interpretaciones posibles:**
+  - a) Conserva `observacionOrigenId` inmutable y una prioridad inicial derivada de la urgencia; la prioridad puede ajustarse con motivo y cambios posteriores en OBS no eliminan ni reescriben la Orden.
+  - b) Copia toda la Observación y mantiene ambos registros sincronizados.
+- **Recomendación del agente:** opción a), para conservar procedencia sin duplicar la Observación.
+- **Respuesta:** Opción a). Una Observación puede originar varias Órdenes. La Campaña se rige por `LAB-Q-025`: LAB la resuelve desde el contexto y rechaza la Orden si no existe una compatible. Esta decisión posterior reemplaza únicamente la posibilidad de crear una Orden sin Campaña aprobada previamente en `OBS-Q-008`.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-031 — Campos dinámicos de Perfil destinados a LAB
+
+- **Estado:** Respondida
+- **Bloqueante:** No
+- **Origen:** `CUL-ENT-004`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** alcance actual de LAB y cambio futuro en CUL
+- **Pregunta:** ¿LAB captura campos dinámicos de Perfil de cultivo en la primera versión?
+- **Interpretaciones posibles:**
+  - a) No; el destino `LABOR` debe retirarse del modelo de CUL en su propia sesión de Fase 1.
+  - b) Sí; LAB debe incorporar captura dinámica ahora.
+- **Recomendación del agente:** opción a), porque LAB no tiene requerimientos ni casos de uso aprobados para esa capacidad.
+- **Respuesta:** Opción a). LAB no captura campos dinámicos de Perfil de cultivo en esta versión.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-032 — Maquinaria y Servicios en la primera versión
+
+- **Estado:** Respondida
+- **Bloqueante:** No
+- **Origen:** `LAB-DEP-010`, `LAB-ENT-012`, glosario `Servicio`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-DEP-010`, `LAB-ENT-012`, alcance de LAB
+- **Pregunta:** ¿La primera versión de LAB incluye uso de Maquinaria y administración de Servicios?
+- **Interpretaciones posibles:**
+  - a) No; ambas capacidades quedan futuras y fuera del alcance actual.
+  - b) Sí; deben implementarse aunque MAQ y la especificación de Servicios todavía no existan.
+- **Recomendación del agente:** opción a), para no diseñar contratos sobre módulos aún no especificados.
+- **Respuesta:** Opción a). `LAB-DEP-010` y `LAB-ENT-012` se retiran del alcance actual sin borrar su antecedente; Servicios permanece como capacidad futura.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-033 — Catálogo canónico de Unidades antes de INV
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí para planificar las tareas que usan cantidades
+- **Origen:** `LAB-Q-024`, `ADR-0015`; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** `LAB-DEP-005`, `LAB-BR-019`, `LAB-BR-029`, tareas con cantidades y unidades
+- **Pregunta:** ¿LAB crea un catálogo propio de Unidades mientras INV no está disponible?
+- **Interpretaciones posibles:**
+  - a) No; reutiliza el catálogo transitorio compartido definido por `ADR-0015`, que luego adopta INV con identidades estables.
+  - b) Sí; crea otro catálogo local de LAB.
+- **Recomendación del agente:** opción a), para evitar duplicar una capacidad canónica.
+- **Respuesta:** Opción a). LAB no crea un catálogo propio. Por excepción expresa del Ingeniero en esta sesión, `ADR-0015` fue aceptado y extendido transversalmente a LAB el 2026-11-19.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-034 — Términos canónicos de Labores
+
+- **Estado:** Respondida
+- **Bloqueante:** No
+- **Origen:** normalización del brief; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** glosario y toda la especificación LAB
+- **Pregunta:** ¿Se aprueban Tipo de Labor, Orden de Labor y Ejecución de Labor como términos específicos, usando Labor solo como término general cuando no haga falta distinguirlos?
+- **Interpretaciones posibles:**
+  - a) Sí.
+  - b) Usar Tarea como término funcional indistinto.
+- **Recomendación del agente:** opción a), para no confundir una Labor de campo con una tarea técnica del proyecto.
+- **Respuesta:** Opción a). Se aprueban los cuatro términos y sus definiciones propuestas.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
+
+## LAB-Q-035 — Precisión de cantidades, superficies y porcentajes
+
+- **Estado:** Respondida
+- **Bloqueante:** Sí
+- **Origen:** convenciones §2; recomendación del agente aceptada por el Ingeniero
+- **Afecta:** atributos decimales de `LAB-ENT-003`, `LAB-ENT-006`, `LAB-ENT-008`, `LAB-ENT-010`
+- **Pregunta:** ¿Qué precisión y unidad conservan los valores decimales de LAB?
+- **Interpretaciones posibles:**
+  - a) Cantidades, superficies y usos usan Decimal con precisión 18 y escala 4; porcentajes usan precisión 5 y escala 2; toda superficie se expresa como valor más Unidad canónica, sin fijarla a hectáreas en el nombre del atributo.
+  - b) Cada implementación elige precisión y algunas superficies quedan fijadas implícitamente a hectáreas.
+- **Recomendación del agente:** opción a), para cumplir las convenciones y evitar unidades implícitas.
+- **Respuesta:** Opción a). `superficieRealHa` se reemplaza por `superficieReal` y `unidadSuperficieId`.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19

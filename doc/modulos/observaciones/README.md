@@ -12,9 +12,9 @@ normative: false
 
 El módulo registra el historial fenológico de cada Implantación y los hallazgos generales, operativos o sanitarios de una Empresa cliente. El catálogo de estados fenológicos pertenece a Contexto productivo; Observaciones conserva los períodos durante los que cada estado estuvo vigente.
 
-Una Observación puede conservar urgencia, ubicación y contexto territorial o productivo cuando estén disponibles, además de evidencias privadas. Los hallazgos sanitarios agregan información estructurada cuya definición definitiva permanece en revisión.
+Una Observación puede conservar urgencia, ubicación y contexto territorial o productivo cuando estén disponibles, además de cero o varias evidencias privadas opcionales con descripción individual opcional. Los hallazgos sanitarios agregan información estructurada.
 
-Cuando un hallazgo requiere trabajo, el módulo puede solicitar a Labores una o varias Órdenes sin copiar su estado ni sus datos dentro de OBS. Completar una Orden no resuelve automáticamente el hallazgo.
+Cuando un hallazgo requiere trabajo, el módulo puede entregar su origen, urgencia y contexto disponibles para solicitar a Labores una o varias Órdenes. Labores resuelve la Campaña obligatoria y conserva cada Orden sin que OBS la copie o administre. Si Labores rechaza la creación, OBS no conserva un vínculo. Completar una Orden no resuelve automáticamente el hallazgo.
 
 ## Qué se puede hacer
 
@@ -41,6 +41,7 @@ Los permisos anteriores fueron confirmados mediante `OBS-Q-016`.
 - La urgencia utiliza una escala común (`OBS-BR-011`).
 - Los hallazgos sanitarios distinguen observación, sospecha y confirmación (`OBS-BR-016`).
 - Una Observación puede originar varias Órdenes de Labor (`OBS-BR-020`).
+- La prioridad inicial deriva de la urgencia y Labores resuelve y conserva una Campaña ACTIVA compatible (`OBS-BR-021`).
 - Una Orden completada no resuelve automáticamente la Observación (`OBS-BR-022`).
 - Registrar una Observación no genera tratamientos, consumos ni cambios automáticos (`OBS-BR-023`).
 
@@ -51,7 +52,7 @@ Los permisos anteriores fueron confirmados mediante `OBS-Q-016`.
 - **Contexto productivo:** Cultivos, Implantaciones, Perfiles y catálogo fenológico (`OBS-DEP-003`).
 - **Territorio:** Chacras, Lotes y geometría (`OBS-DEP-004`).
 - **Archivos:** evidencias privadas (`OBS-DEP-005`).
-- **Labores:** Órdenes originadas por hallazgos (`OBS-DEP-006`).
+- **Labores:** Órdenes originadas por hallazgos, con procedencia y Campaña inmutables (`OBS-DEP-006`).
 - **Personal:** Empleado que realizó materialmente la observación (`OBS-DEP-007`).
 
 ## Qué no hace
@@ -64,7 +65,7 @@ Los permisos anteriores fueron confirmados mediante `OBS-Q-016`.
 
 ## Estado
 
-La especificación está en revisión para su aprobación integral. `OBS-Q-018`, sobre las reglas detalladas de evidencia, permanece abierta y no bloqueante. Las tareas de implementación permanecen bloqueadas hasta aprobar su alcance y completar las ampliaciones requeridas en Contexto productivo y Labores.
+La especificación fue aprobada integralmente por el Ingeniero el 2026-11-19 y todas sus preguntas están respondidas. `OBS-TASK-003`, `OBS-TASK-004` y `OBS-TASK-005` están listas para planificación. `OBS-TASK-002` permanece bloqueada únicamente hasta que Contexto productivo incorpore el catálogo de estados fenológicos requerido por `OBS-DEP-003`. La dependencia funcional de Labores está resuelta por `LAB-Q-025` y `LAB-Q-030`.
 
 ## Archivos
 

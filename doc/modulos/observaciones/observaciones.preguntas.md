@@ -107,22 +107,22 @@ module: "OBS"
 
 - **Estado:** Respondida
 - **Bloqueante:** Sí
-- **Origen:** `B-02`; `LAB-ENT-003`
-- **Afecta:** `OBS-DEP-006`, `OBS-BR-021`, `OBS-UC-010`
-- **Pregunta:** ¿Aprobás ampliar `LAB` para que una Orden de Labor tenga prioridad, pueda indicar una Observación de origen y pueda ser operativa sin Campaña cuando no pertenece a un contexto productivo?
+- **Origen:** `B-02`; `LAB-ENT-003`; reconciliada por `LAB-Q-025` y `LAB-Q-030`
+- **Afecta:** `OBS-BR-020`, `OBS-BR-021`, `OBS-REQ-012`, `OBS-DEP-006`, `OBS-UC-012`, `OBS-ENT-003`
+- **Pregunta:** ¿Aprobás que una Observación pueda originar Órdenes de `LAB` con prioridad derivada de su urgencia, referencia inmutable a la Observación y Campaña resuelta automáticamente por `LAB` desde el contexto disponible?
 - **Interpretaciones posibles:**
-  - a) Sí, ampliar la especificación de `LAB`.
+  - a) Sí; `OBS` entrega el origen, la urgencia y el contexto disponibles, mientras `LAB` conserva la Orden, deriva su prioridad y resuelve su Campaña obligatoria.
   - b) Mantener `LAB` sin cambios y limitar la generación de Órdenes desde `OBS`.
-- **Recomendación del agente:** Opción a para cubrir hallazgos como un caño roto fuera de una Chacra.
-- **Respuesta:** Apruebo la opción a.
-- **Respondida por / fecha:** Ingeniero / 2026-11-06
+- **Recomendación del agente:** Opción a para conservar una única dueña de la Orden y su trazabilidad de origen.
+- **Respuesta:** Opción a. Una Observación puede originar una o varias Órdenes. `OBS` entrega `observacionOrigenId`, urgencia, contexto, ubicación y descripción disponibles. `LAB` conserva el origen de forma inmutable, deriva la prioridad inicial de la urgencia y permite ajustarla posteriormente con motivo. La Campaña se rige por `LAB-Q-025`: no es un dato de carga habitual, `LAB` la resuelve desde el contexto, rechaza si no existe una ACTIVA compatible y exige precisar Ciclo o Implantación antes de admitir una selección excepcional para una labor general todavía ambigua. La Campaña resuelta queda almacenada e inmutable. Una corrección o anulación posterior de la Observación no elimina ni reescribe la Orden. Esta respuesta retira únicamente la posibilidad, aprobada originalmente el 2026-11-06, de crear una Orden operativa sin Campaña.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
 
 ## OBS-Q-009 — Cantidad de Órdenes originadas
 
 - **Estado:** Respondida
 - **Bloqueante:** Sí
 - **Origen:** `B-02`
-- **Afecta:** `OBS-BR-020`, `OBS-DEP-006`, `OBS-UC-010`
+- **Afecta:** `OBS-BR-020`, `OBS-DEP-006`, `OBS-UC-012`
 - **Pregunta:** ¿Una Observación puede originar varias Órdenes de Labor?
 - **Interpretaciones posibles:**
   - a) Sí, cero o varias Órdenes.
@@ -136,7 +136,7 @@ module: "OBS"
 - **Estado:** Respondida
 - **Bloqueante:** Sí
 - **Origen:** `B-02`
-- **Afecta:** `OBS-BR-022`, `OBS-UC-012`
+- **Afecta:** `OBS-BR-022`, `OBS-REQ-013`, `OBS-UC-013`
 - **Pregunta:** ¿Completar una Orden de Labor solo propone cerrar la Observación y requiere confirmación?
 - **Interpretaciones posibles:**
   - a) Sí, la finalización no cierra automáticamente el hallazgo.
@@ -248,17 +248,17 @@ module: "OBS"
 
 ## OBS-Q-018 — Reglas de evidencia
 
-- **Estado:** Abierta
-- **Bloqueante:** No
+- **Estado:** Respondida
+- **Bloqueante:** Sí
 - **Origen:** `B-02`; `EPIC-010`; propuesta IA
-- **Afecta:** `OBS-BR-013`, `OBS-DEP-005`, `OBS-ENT-007`
+- **Afecta:** `OBS-BR-013`, `OBS-REQ-008`, `OBS-DEP-005`, `OBS-UC-008`, `OBS-ENT-003`, `OBS-ENT-006`, `OBS-ENT-007`
 - **Pregunta:** ¿Las evidencias son siempre opcionales, admiten varias imágenes o Archivos y permiten una descripción individual?
 - **Interpretaciones posibles:**
   - a) Sí, cero o varias evidencias con descripción opcional.
   - b) Exigir evidencia para determinados Tipos o severidades.
 - **Recomendación del agente:** Opción a inicialmente; un Tipo configurable podría exigirla después.
-- **Respuesta:** Se deja pendiente para una definición posterior.
-- **Respondida por / fecha:** —
+- **Respuesta:** Apruebo la opción a: las evidencias son opcionales; una Observación o un seguimiento admite cero o varias imágenes o Archivos y cada evidencia puede tener una descripción individual opcional.
+- **Respondida por / fecha:** Ingeniero / 2026-11-19
 
 ## OBS-Q-019 — Vigencia de los catálogos
 

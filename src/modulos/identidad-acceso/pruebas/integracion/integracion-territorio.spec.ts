@@ -53,12 +53,8 @@ describe('T10 — Adaptador de Integración con Territorio (ACC-DEP-005, ACC-BR-
     });
 
     it('debe traducir cualquier error o falla de TER a ValidacionTerritorialNoDisponible', async () => {
-        resolvedorPublicoMock.resolverPorId.mockRejectedValueOnce(
-            new Error('Timeout de base de datos en Territorio'),
-        );
+        resolvedorPublicoMock.resolverPorId.mockRejectedValueOnce(new Error('Timeout de base de datos en Territorio'));
 
-        await expect(adaptador.resolverPorId(CHACRA_ID)).rejects.toThrow(
-            ValidacionTerritorialNoDisponible,
-        );
+        await expect(adaptador.resolverPorId(CHACRA_ID)).rejects.toThrow(ValidacionTerritorialNoDisponible);
     });
 });

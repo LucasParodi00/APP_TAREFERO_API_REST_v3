@@ -34,8 +34,9 @@ owner: "Analista"
 | `PER-UC-009` | Sí | No | No | No | Asistencia confirmada |
 | `PER-UC-010` | Cond. | Sí | Sí | No | Solo información propia; Administrador solo si además tiene ficha |
 | `PER-UC-011` | Sí | No | No | No | — |
-| `PER-UC-012` | Sí | No | No | Cond. | LAB/COS aportan hechos; ECO consume resultado |
-| `PER-UC-013` | Sí | Cond. | Cond. | Cond. | Datos mínimos según propósito y autorización |
+| `PER-UC-012` | Sí | No | No | Cond. | LAB/COS aportan hechos confirmados; ECO puede consumir el resultado posteriormente |
+| `PER-UC-013` | Sí | Cond. | Cond. | Cond. | Proyección funcional mínima conocida y autorizada |
+| `PER-UC-014` | Sí | No | No | No | — |
 
 ## 3. Casos de uso
 
@@ -566,57 +567,64 @@ Escenario: Denegar corrección al Capataz
 
 - **Estado:** Aprobado
 - **Actor:** Empleado o Capataz con Cuenta de Empresa; Administrador solo cuando tenga ficha propia.
-- **Objetivo:** Consultar su ficha, asistencias e indisponibilidades en modo de solo lectura.
+- **Objetivo:** Consultar separadamente su ficha laboral, sus Asistencias o sus Indisponibilidades en modo de solo lectura.
 - **Requerimientos:** `PER-REQ-010`.
-- **Reglas:** `PER-BR-001`, `PER-BR-007`, `PER-BR-017`, `PER-BR-021`, `PER-BR-022`.
+- **Reglas:** `PER-BR-001`, `PER-BR-007`, `PER-BR-017`, `PER-BR-021`, `PER-BR-022`, `PER-BR-038`.
 
 **Precondiciones**
 
-- La Cuenta de Empresa está vinculada con una ficha PER.
+- La Cuenta de Empresa está vinculada con una ficha PER mediante el contexto autorizado de ACC.
 
 **Flujo principal**
 
-1. El actor solicita su información.
-2. El sistema resuelve la ficha vinculada mediante `PER-DEP-003`.
-3. Obtiene datos propios, asistencia e indisponibilidades.
-4. Excluye datos administrativos internos y evidencia privada no autorizada.
+1. El actor elige consultar su ficha personal y laboral, sus Asistencias o sus Indisponibilidades.
+2. El sistema resuelve el Empleado exclusivamente desde el contexto autorizado de ACC, sin aceptar un identificador aportado por el actor.
+3. Obtiene solo la proyección elegida: la ficha incluye datos personales y laborales, especialidad, períodos y licencias; las otras consultas incluyen su propia historia de Asistencias o Indisponibilidades.
+4. Excluye notas administrativas internas, identificadores internos de auditoría, archivos o evidencias privadas y remuneraciones.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Cuenta sin ficha laboral | 2 | Se rechaza | `PER_ACCESO_EMPLEADO_INVALIDO` |
-| Solicita ficha ajena | 3 | Se rechaza | `PER_ACCESO_DENEGADO` |
+| Intenta aportar o sustituir un identificador de Empleado | 2 | Se rechaza | `PER_ACCESO_DENEGADO` |
 
 **Escenarios de aceptación**
 
 ```gherkin
 @PER-UC-010 @AC-01
-Escenario: Empleado consulta su asistencia
+Escenario: Consultar Asistencias propias separadamente
   Dado un Empleado con Cuenta de Empresa vinculada
   Cuando solicita sus asistencias
   Entonces obtiene únicamente sus registros
 
 @PER-UC-010 @AC-02
-Escenario: Ocultar datos administrativos
+Escenario: Consultar la ficha propia permitida
   Dado un Empleado que consulta su ficha
   Cuando se prepara la respuesta
-  Entonces no se exponen datos internos ni evidencia privada no autorizada
+  Entonces obtiene sus datos personales y laborales, especialidad, períodos y licencias
+  Y no se exponen notas internas, identificadores de auditoría, evidencias privadas ni remuneraciones
 
 @PER-UC-010 @AC-03
-Escenario: Denegar consulta ajena
+Escenario: Consultar Indisponibilidades propias separadamente
   Dado un Empleado con acceso
-  Cuando solicita la ficha de otro Empleado
+  Cuando solicita sus indisponibilidades
+  Entonces obtiene únicamente su historia de indisponibilidades
+
+@PER-UC-010 @AC-04
+Escenario: Denegar un identificador aportado por el solicitante
+  Dado un Empleado con acceso
+  Cuando intenta indicar el identificador de otro Empleado
   Entonces se rechaza con PER_ACCESO_DENEGADO
 ```
 
-### PER-UC-011 — Configurar remuneración
+### PER-UC-011 — Configurar modalidad y valores base
 
 - **Estado:** Aprobado
 - **Actor:** Administrador.
-- **Objetivo:** Definir modalidad y valores generales o específicos por Empleado con vigencia.
-- **Requerimientos:** `PER-REQ-011`, `PER-REQ-013`.
-- **Reglas:** `PER-BR-023` a `PER-BR-025`, `PER-BR-027`.
+- **Objetivo:** Definir la modalidad y los valores base generales o por Empleado necesarios antes de registrar Asistencia.
+- **Requerimientos:** `PER-REQ-011`.
+- **Reglas:** `PER-BR-023` a `PER-BR-025`, `PER-BR-029`, `PER-BR-030`, `PER-BR-032`, `PER-BR-035`.
 
 **Precondiciones**
 
@@ -625,69 +633,89 @@ Escenario: Denegar consulta ajena
 **Flujo principal**
 
 1. El Administrador selecciona alcance general o un Empleado.
-2. Informa modalidad, vigencia y valores aplicables.
-3. El sistema aplica `PER-BR-023` a `PER-BR-025`.
-4. Si la tarifa depende de Labor o producción, aplica `PER-BR-027`.
-5. Conserva la versión de configuración.
+2. Informa modalidad, vigencia y valores base; POR_HORA incluye el valor por hora necesario para validar y resolver Asistencia.
+3. Si la modalidad es MIXTA, declara expresamente sus componentes habilitados y los valores base que correspondan.
+4. El sistema toma la moneda principal y la zona horaria vigentes de la Empresa.
+5. Valida modalidad, precedencia, vigencia no superpuesta, moneda y período mensual.
+6. Conserva la configuración y sus instantáneas históricas.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `PER_ACCESO_DENEGADO` |
-| Modalidad inválida | 3 | Se rechaza | `PER_MODALIDAD_REMUNERACION_INVALIDA` |
-| Vigencia o valor inválidos | 3 | Se rechaza | `PER_CONFIGURACION_REMUNERACION_INVALIDA` |
+| Modalidad inválida | 5 | Se rechaza | `PER_MODALIDAD_REMUNERACION_INVALIDA` |
+| Vigencia superpuesta con igual alcance | 5 | Se rechaza | `PER_VIGENCIA_REMUNERACION_SUPERPUESTA` |
+| Moneda no coincide con la principal | 5 | Se rechaza | `PER_MONEDA_REMUNERACION_INVALIDA` |
+| MIXTA sin componentes explícitos | 5 | Se rechaza | `PER_COMPONENTES_MIXTOS_INVALIDOS` |
 
 **Escenarios de aceptación**
 
 ```gherkin
 @PER-UC-011 @AC-01
-Escenario: Configurar modalidad general
+Escenario: Configurar POR_HORA antes de la Asistencia
   Dado una Empresa sin configuración vigente
-  Cuando el Administrador establece JORNAL con vigencia
-  Entonces se conserva la configuración general
+  Cuando el Administrador establece POR_HORA con valor base y vigencia
+  Entonces la modalidad y el valor quedan disponibles para registrar Asistencia
 
 @PER-UC-011 @AC-02
-Escenario: Configurar excepción por Empleado
-  Dado una configuración general MENSUAL
-  Cuando el Administrador asigna POR_HORA a un Empleado
-  Entonces la excepción tiene precedencia para ese Empleado
+Escenario: Cerrar una vigencia antes de abrir otra
+  Dado una configuración general vigente hasta el 30 de noviembre
+  Cuando el Administrador crea otra desde el 1 de diciembre
+  Entonces se conservan ambas vigencias sin superposición
 
 @PER-UC-011 @AC-03
-Escenario: Configurar una tarifa por tipo de Labor
-  Dado un tipo de Labor definido por LAB
-  Cuando el Administrador configura en PER su tarifa por hora
-  Entonces PER conserva la tarifa y la referencia al tipo de Labor
+Escenario: Rechazar una vigencia superpuesta
+  Dado una configuración vigente para un Empleado
+  Cuando el Administrador crea otra de igual alcance que superpone fechas
+  Entonces se rechaza con PER_VIGENCIA_REMUNERACION_SUPERPUESTA
+
+@PER-UC-011 @AC-04
+Escenario: Configurar solo los componentes MIXTA elegidos
+  Dado una Empresa que remunera con base MENSUAL y POR_PRODUCCION
+  Cuando el Administrador habilita expresamente esos componentes
+  Entonces POR_HORA no queda habilitado aunque existan Asistencias
+
+@PER-UC-011 @AC-05
+Escenario: Rechazar MIXTA sin componentes
+  Dado una nueva configuración MIXTA
+  Cuando el Administrador no declara componentes
+  Entonces se rechaza con PER_COMPONENTES_MIXTOS_INVALIDOS
 ```
 
 ### PER-UC-012 — Calcular remuneración bruta
 
 - **Estado:** Aprobado
-- **Actor:** Administrador; LAB o COS como proveedores; ECO como consumidor.
+- **Actor:** Administrador; LAB o COS como proveedores de hechos confirmados.
 - **Objetivo:** Obtener y conservar el bruto devengado a partir de hechos y cantidades individuales confirmados.
 - **Requerimientos:** `PER-REQ-012`, `PER-REQ-013`.
-- **Reglas:** `PER-BR-024` a `PER-BR-027`.
+- **Reglas:** `PER-BR-024` a `PER-BR-027`, `PER-BR-030` a `PER-BR-036`.
 
 **Precondiciones**
 
-- Existen una modalidad aplicable, valores vigentes y hechos confirmados.
+- Existen una modalidad aplicable, valores vigentes y los hechos confirmados exigidos por sus componentes.
 
 **Flujo principal**
 
 1. El actor solicita calcular un período para un Empleado.
 2. PER resuelve la configuración mediante `PER-BR-024`.
-3. Obtiene asistencia, Labores o producción confirmadas según la modalidad.
-4. Fija valores aplicados conforme a `PER-BR-025`.
-5. Calcula la composición mediante `PER-BR-026`.
-6. Conserva el devengo y lo ofrece a ECO mediante `PER-DEP-007`.
+3. Determina los componentes habilitados; para MENSUAL valida el mes calendario completo según la zona horaria de la Empresa.
+4. Obtiene Asistencias o hechos individuales confirmados de LAB o COS con unidad, versión y estado de corrección o anulación.
+5. Resuelve y fija los valores, la moneda y las instantáneas de unidad aplicados.
+6. Calcula cada componente con decimales exactos, lo redondea con HALF_UP según la moneda y suma los componentes redondeados.
+7. Conserva el Devengo confirmado, su composición y las versiones exactas de sus fuentes.
+8. Si se trata de un recálculo explícito, crea una nueva versión o ajuste referida al Devengo anterior.
+9. Deja disponible la composición y el importe bruto como salida estable para consumidores autorizados, sin depender de la existencia actual de ECO.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin configuración | 2 | Se rechaza | `PER_CONFIGURACION_REMUNERACION_INEXISTENTE` |
-| Hecho no confirmado o cantidad ausente | 3 | Se rechaza | `PER_CALCULO_REMUNERACION_INVALIDO` |
-| Intento de cambiar historia | 4 | Se rechaza | `PER_TARIFA_HISTORICA_INMUTABLE` |
+| Período MENSUAL incompleto | 3 | Se rechaza | `PER_PERIODO_MENSUAL_INVALIDO` |
+| Hecho no confirmado, anulado o sin cantidad individual | 4 | Se rechaza | `PER_HECHO_REMUNERATIVO_INVALIDO` |
+| Unidad libre o incompatible | 5 | Se rechaza | `PER_UNIDAD_REMUNERACION_INVALIDA` |
+| Intento de cambiar un Devengo confirmado | 8 | Se rechaza | `PER_DEVENGO_CONFIRMADO_INMUTABLE` |
 
 **Escenarios de aceptación**
 
@@ -696,46 +724,93 @@ Escenario: Configurar una tarifa por tipo de Labor
 Escenario: Calcular horas confirmadas
   Dado un Empleado POR_HORA con intervalos y tarifa confirmados
   Cuando se calcula el período
-  Entonces el bruto conserva horas, tarifa y resultado
+  Entonces el bruto conserva horas, tarifa, moneda y resultado
 
 @PER-UC-012 @AC-02
-Escenario: No prorratear automáticamente un mensual
+Escenario: Calcular un mes calendario completo sin prorrateo
   Dado un Empleado MENSUAL con ausencias registradas
-  Cuando se calcula el importe base
+  Cuando se calcula el mes calendario completo según la zona horaria de la Empresa
   Entonces se usa el importe fijo sin descuento automático
 
 @PER-UC-012 @AC-03
-Escenario: Calcular remuneración por producción
+Escenario: Rechazar un período mensual parcial
+  Dado un Empleado MENSUAL
+  Cuando se solicita calcular solamente la segunda mitad del mes
+  Entonces se rechaza con PER_PERIODO_MENSUAL_INVALIDO
+
+@PER-UC-012 @AC-04
+Escenario: Calcular producción individual
   Dado una tarifa POR_PRODUCCION vigente en PER y una cantidad confirmada por COS
   Cuando se calcula el período
-  Entonces el bruto conserva la cantidad, la tarifa y el resultado
+  Entonces el bruto conserva Empleado, cantidad individual, unidad, versión, tarifa y resultado
+
+@PER-UC-012 @AC-05
+Escenario: No distribuir un monto colectivo
+  Dado dos Empleados con cantidades individuales confirmadas por LAB
+  Cuando se calculan sus Devengos
+  Entonces la tarifa se aplica a cada cantidad individual
+  Y ningún porcentaje operativo reparte un monto monetario
+
+@PER-UC-012 @AC-06
+Escenario: Redondear cada componente antes de sumar
+  Dado dos componentes ARS cuyos importes exactos son 10,004 y 20,005
+  Cuando se calcula el Devengo
+  Entonces los componentes son 10,00 y 20,01
+  Y el importe bruto es 30,01
+
+@PER-UC-012 @AC-07
+Escenario: Calcular exclusivamente los componentes MIXTA habilitados
+  Dado una configuración MIXTA que habilita MENSUAL y POR_PRODUCCION
+  Y existen también horas confirmadas
+  Cuando se calcula el período
+  Entonces el Devengo contiene MENSUAL y POR_PRODUCCION
+  Y no contiene POR_HORA
+
+@PER-UC-012 @AC-08
+Escenario: Recalcular sin sobrescribir historia
+  Dado un Devengo confirmado y una corrección posterior de LAB
+  Cuando el Administrador solicita recalcular
+  Entonces se crea una nueva versión referida al Devengo anterior
+  Y se conservan las versiones de hechos usadas en cada cálculo
+
+@PER-UC-012 @AC-09
+Escenario: Rechazar la modificación de un Devengo confirmado
+  Dado un Devengo confirmado
+  Cuando se intenta reemplazar su importe
+  Entonces se rechaza con PER_DEVENGO_CONFIRMADO_INMUTABLE
+
+@PER-UC-012 @AC-10
+Escenario: Rechazar un hecho con unidad libre
+  Dado un hecho cuya unidad no posee identidad canónica validada
+  Cuando se intenta calcular el Devengo
+  Entonces se rechaza con PER_UNIDAD_REMUNERACION_INVALIDA
 ```
 
 ### PER-UC-013 — Resolver contexto de Personal
 
 - **Estado:** Aprobado
-- **Actor:** Administrador, Capataz o Empleado; ACC, LAB, COS o ECO como sistemas autorizados.
-- **Objetivo:** Entregar únicamente los datos de Personal necesarios para una operación autorizada.
+- **Actor:** Administrador, Capataz o Empleado; ACC, LAB, COS o ECO como consumidores autorizados.
+- **Objetivo:** Entregar una proyección funcional conocida con únicamente los datos de Personal necesarios para una operación autorizada.
 - **Requerimientos:** `PER-REQ-014`.
-- **Reglas:** `PER-BR-001`, `PER-BR-007`, `PER-BR-011`, `PER-BR-015`, `PER-BR-021` a `PER-BR-027`.
+- **Reglas:** `PER-BR-001`, `PER-BR-007`, `PER-BR-011`, `PER-BR-015`, `PER-BR-021` a `PER-BR-027`, `PER-BR-037`.
 
 **Precondiciones**
 
-- El consumidor presenta contexto autorizado y propósito conocido.
+- El consumidor presenta contexto autorizado para una proyección funcional definida.
 
 **Flujo principal**
 
-1. El consumidor solicita identidad laboral, estado, disponibilidad, Cuadrilla o contexto de remuneración.
-2. El sistema verifica Empresa, permiso y propósito.
+1. El consumidor solicita una proyección conocida: Empleado operativo, composición de Cuadrilla, Asistencia confirmada, configuración remunerativa o Devengo.
+2. El sistema verifica Empresa, autorización y alcance de esa proyección.
 3. Aplica las reglas de minimización y dominio correspondientes.
-4. Devuelve referencias y datos mínimos sin credenciales, binarios ni datos ajenos.
+4. Devuelve exclusivamente las referencias y datos mínimos de la proyección, sin aceptar un propósito libre ni combinar todos los contextos.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
-| Tenant o propósito inválidos | 2 | Se rechaza | `PER_TENANT_INVALIDO` |
-| Actor sin alcance | 3 | Se rechaza | `PER_ACCESO_DENEGADO` |
+| Empresa inválida | 2 | Se rechaza | `PER_TENANT_INVALIDO` |
+| Proyección inexistente, libre o no autorizada | 2 | Se rechaza | `PER_CONTEXTO_NO_AUTORIZADO` |
 
 **Escenarios de aceptación**
 
@@ -747,15 +822,93 @@ Escenario: ACC valida una ficha activa
   Entonces PER informa identidad, Empresa y estado sin copiar credenciales
 
 @PER-UC-013 @AC-02
-Escenario: Capataz obtiene datos mínimos sin evidencia privada
-  Dado un Empleado activo con una indisponibilidad que posee evidencia privada
-  Cuando un Capataz de la Empresa consulta su contexto para registrar asistencia
-  Entonces obtiene solo los datos aprobados por PER-Q-034
-  Y no obtiene diagnósticos ni evidencia privada
+Escenario: ECO obtiene solamente un Devengo
+  Dado un consumidor ECO autorizado sobre la Empresa
+  Cuando solicita la proyección de un Devengo
+  Entonces obtiene su composición e importe bruto
+  Y no obtiene ficha laboral, Asistencias ni evidencias privadas
 
 @PER-UC-013 @AC-03
 Escenario: Rechazar consulta entre tenants
   Dado un identificador válido de otra Empresa
   Cuando un consumidor intenta resolverlo
   Entonces se rechaza con PER_TENANT_INVALIDO
+
+@PER-UC-013 @AC-04
+Escenario: Rechazar un contexto universal
+  Dado un consumidor autorizado para Empleado operativo
+  Cuando solicita todos los datos con un propósito libre
+  Entonces se rechaza con PER_CONTEXTO_NO_AUTORIZADO
+```
+
+### PER-UC-014 — Configurar tarifas variables
+
+- **Estado:** Aprobado
+- **Actor:** Administrador.
+- **Objetivo:** Definir tarifas variables POR_LABOR o POR_PRODUCCION con alcance, vigencia, moneda y unidad canónica.
+- **Requerimientos:** `PER-REQ-013`.
+- **Reglas:** `PER-BR-024`, `PER-BR-025`, `PER-BR-027`, `PER-BR-029` a `PER-BR-031`, `PER-BR-036`.
+
+**Precondiciones**
+
+- La Empresa está vigente y existe la referencia funcional de Labor o producción cuando el alcance la exige.
+
+**Flujo principal**
+
+1. El Administrador selecciona POR_LABOR o POR_PRODUCCION y su alcance general o por Empleado.
+2. Informa la referencia funcional aplicable, la vigencia y el importe unitario.
+3. El sistema obtiene la unidad canónica validada por LAB o COS y la moneda principal vigente de la Empresa.
+4. Valida precedencia, ausencia de superposición, moneda y compatibilidad de unidad.
+5. Conserva la tarifa y las instantáneas históricas de moneda y unidad.
+
+**Flujos alternativos**
+
+- **A1 — Cierre de vigencia anterior:** el Administrador cierra la tarifa previa y abre la nueva sin superposición.
+- **A2 — Excepción por Empleado:** la nueva tarifa tiene mayor especificidad que la tarifa general sin invalidarla.
+
+**Excepciones**
+
+| Condición | Paso | Resultado | Código |
+|---|---:|---|---|
+| Sin permiso | 1 | Se rechaza | `PER_ACCESO_DENEGADO` |
+| Vigencia superpuesta con igual alcance | 4 | Se rechaza | `PER_VIGENCIA_REMUNERACION_SUPERPUESTA` |
+| Moneda distinta de la principal | 4 | Se rechaza | `PER_MONEDA_REMUNERACION_INVALIDA` |
+| Unidad libre o incompatible | 4 | Se rechaza | `PER_UNIDAD_REMUNERACION_INVALIDA` |
+
+**Postcondiciones**
+
+- La tarifa variable queda disponible para cálculos posteriores sin alterar tarifas ni Devengos históricos.
+
+**Escenarios de aceptación**
+
+```gherkin
+@PER-UC-014 @AC-01
+Escenario: Configurar tarifa individual por Labor
+  Dado un Tipo de Labor con unidad canónica hectárea validada por LAB
+  Cuando el Administrador configura una tarifa POR_LABOR para un Empleado
+  Entonces PER conserva alcance, vigencia, moneda y la instantánea de hectárea
+
+@PER-UC-014 @AC-02
+Escenario: Configurar tarifa por producción
+  Dado una unidad productiva canónica validada por COS
+  Cuando el Administrador configura una tarifa POR_PRODUCCION general
+  Entonces la tarifa queda disponible para cantidades individuales confirmadas
+
+@PER-UC-014 @AC-03
+Escenario: Rechazar superposición de igual especificidad
+  Dado una tarifa vigente para el mismo alcance
+  Cuando se registra otra que superpone su período
+  Entonces se rechaza con PER_VIGENCIA_REMUNERACION_SUPERPUESTA
+
+@PER-UC-014 @AC-04
+Escenario: Rechazar unidad de texto libre
+  Dado una tarifa POR_PRODUCCION
+  Cuando se informa la unidad libre “cajones aprox.”
+  Entonces se rechaza con PER_UNIDAD_REMUNERACION_INVALIDA
+
+@PER-UC-014 @AC-05
+Escenario: Denegar configuración al Capataz
+  Dado un Capataz autenticado
+  Cuando intenta configurar una tarifa variable
+  Entonces se rechaza con PER_ACCESO_DENEGADO
 ```

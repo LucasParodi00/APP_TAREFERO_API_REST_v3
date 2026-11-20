@@ -402,6 +402,146 @@ owner: "Analista"
 | Se consulta una restricción anulada | Permanece disponible en la historia |
 | Se intenta anular sin motivo o eliminar físicamente | Se rechaza con `PER_ANULACION_NOVEDAD_INVALIDA` |
 
+### PER-BR-029 — Vigencias remunerativas no superpuestas
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-048`
+- **Tipo:** Temporal
+- **Regla:** No pueden coexistir dos configuraciones o tarifas vigentes de la misma Empresa con idéntico alcance y especificidad; antes de abrir la nueva vigencia debe cerrarse la anterior o rechazarse la operación.
+- **Si se incumple:** se rechaza con `PER_VIGENCIA_REMUNERACION_SUPERPUESTA`.
+
+| Situación | Resultado |
+|---|---|
+| Una tarifa finaliza el 30/11 y la siguiente comienza el 01/12 | Se acepta |
+| Una configuración general y una excepción por Empleado coinciden en fechas | Se acepta porque tienen distinta especificidad |
+| Dos tarifas para el mismo Empleado, Labor, unidad y período se superponen | Se rechaza con `PER_VIGENCIA_REMUNERACION_SUPERPUESTA` |
+
+### PER-BR-030 — Moneda histórica de remuneración
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-047`
+- **Tipo:** Invariante
+- **Regla:** La moneda de toda configuración con valor, tarifa y Devengo proviene de `Empresa.monedaPrincipal`; su código ISO-4217 y cantidad de decimales menores quedan fijados como instantánea y no cambian si la Empresa modifica posteriormente su moneda principal.
+- **Si se incumple:** se rechaza con `PER_MONEDA_REMUNERACION_INVALIDA`.
+
+| Situación | Resultado |
+|---|---|
+| Se configura una tarifa cuando la moneda principal es ARS | La tarifa conserva ARS y sus decimales |
+| La Empresa cambia su moneda después de confirmar un Devengo | La historia conserva la moneda original |
+| Se intenta informar una moneda distinta de la principal vigente | Se rechaza con `PER_MONEDA_REMUNERACION_INVALIDA` |
+
+### PER-BR-031 — Unidad canónica e instantánea histórica
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-047`
+- **Tipo:** Validación
+- **Regla:** Toda tarifa y componente variable usan la identidad de unidad canónica validada por LAB o COS y conservan como instantánea su código, símbolo y magnitud; PER no acepta una unidad de texto libre ni necesita consultar directamente a INV para ejecutar el cálculo.
+- **Si se incumple:** se rechaza con `PER_UNIDAD_REMUNERACION_INVALIDA`.
+
+| Situación | Resultado |
+|---|---|
+| LAB confirma 3,5 ha con unidad canónica compatible | PER conserva código, símbolo y magnitud en el componente |
+| El nombre visible de la unidad cambia después | El Devengo conserva la instantánea original |
+| Se intenta calcular con la cadena libre “bolsas aprox.” | Se rechaza con `PER_UNIDAD_REMUNERACION_INVALIDA` |
+
+### PER-BR-032 — Período mensual completo
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-048`
+- **Tipo:** Cálculo
+- **Regla:** MENSUAL se calcula exclusivamente para un mes calendario completo determinado según `Empresa.zonaHoraria` y usa el importe mensual íntegro, sin prorrateo automático por ausencias, altas, bajas ni fracciones de período.
+- **Si se incumple:** se rechaza con `PER_PERIODO_MENSUAL_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Se calcula noviembre completo en la zona horaria de la Empresa | Se usa el importe mensual íntegro |
+| Existen ausencias durante el mes | No se descuenta ni prorratea automáticamente |
+| Se solicita del 15/11 al 30/11 como MENSUAL | Se rechaza con `PER_PERIODO_MENSUAL_INVALIDO` |
+
+### PER-BR-033 — Precisión y redondeo por componente
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-048`
+- **Tipo:** Cálculo
+- **Regla:** Los cálculos usan decimales exactos; cada componente se redondea con HALF_UP a los decimales menores de la moneda ISO-4217 fijada y el importe bruto es la suma de los componentes ya redondeados.
+- **Si se incumple:** se rechaza con `PER_PRECISION_REMUNERACION_INVALIDA`.
+
+| Situación | Resultado |
+|---|---|
+| Dos componentes ARS dan 10,004 y 20,005 antes de redondear | Se conservan 10,00 y 20,01; el bruto es 30,01 |
+| Una moneda no posee decimales menores | Cada componente se redondea a entero con HALF_UP |
+| Se redondea solamente el total de componentes no redondeados | Se rechaza con `PER_PRECISION_REMUNERACION_INVALIDA` |
+
+### PER-BR-034 — Inmutabilidad y recálculo de Devengos
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-049`
+- **Tipo:** Transición
+- **Regla:** Un Devengo confirmado es inmutable; la corrección o anulación de Asistencia, LAB o COS no lo sobrescribe ni lo recalcula automáticamente. Un recálculo explícito crea una nueva versión o ajuste, referencia el Devengo previo y conserva las versiones exactas de los hechos de origen.
+- **Si se incumple:** se rechaza con `PER_DEVENGO_CONFIRMADO_INMUTABLE`.
+
+| Situación | Resultado |
+|---|---|
+| Se corrige un hecho y el Administrador solicita recalcular | Se crea una nueva versión referida a la anterior |
+| Una fuente informa una anulación y todavía no se recalcula | El Devengo previo permanece inmutable y trazable |
+| Se intenta reemplazar el importe de un Devengo confirmado | Se rechaza con `PER_DEVENGO_CONFIRMADO_INMUTABLE` |
+
+### PER-BR-035 — Componentes habilitados de modalidad MIXTA
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-048`
+- **Tipo:** Validación
+- **Regla:** Toda configuración MIXTA declara expresamente uno o más componentes habilitados y el cálculo incluye exclusivamente esos componentes; la existencia de otros hechos disponibles no los agrega automáticamente.
+- **Si se incumple:** se rechaza con `PER_COMPONENTES_MIXTOS_INVALIDOS`.
+
+| Situación | Resultado |
+|---|---|
+| MIXTA habilita MENSUAL y POR_PRODUCCION | Solo esos dos componentes se calculan |
+| También existen horas confirmadas, pero POR_HORA no está habilitado | Las horas no generan un componente |
+| MIXTA no declara componentes | Se rechaza con `PER_COMPONENTES_MIXTOS_INVALIDOS` |
+
+### PER-BR-036 — Cálculo exclusivamente individual
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-040`, `PER-Q-045`
+- **Tipo:** Invariante
+- **Regla:** POR_LABOR y POR_PRODUCCION aplican la tarifa a la cantidad o tiempo individual confirmado de cada Empleado; PER no recibe ni distribuye montos colectivos y una participación o porcentaje operativo no genera por sí mismo una distribución monetaria.
+- **Si se incumple:** se rechaza con `PER_HECHO_REMUNERATIVO_INVALIDO`.
+
+| Situación | Resultado |
+|---|---|
+| Dos Empleados tienen 2 ha y 3 ha confirmadas | Cada tarifa se aplica a 2 ha y 3 ha respectivamente |
+| LAB conserva un porcentaje operativo además de la cantidad | El porcentaje queda como contexto y no distribuye dinero |
+| Se intenta repartir por partes iguales un monto de Cuadrilla | Se rechaza con `PER_HECHO_REMUNERATIVO_INVALIDO` |
+
+### PER-BR-037 — Contexto funcional mínimo
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-051`
+- **Tipo:** Autorización de dominio
+- **Regla:** Cada consumidor autorizado recibe una única proyección funcional conocida y mínima —Empleado operativo, composición de Cuadrilla, Asistencia confirmada, configuración remunerativa o Devengo— limitada a la Empresa y al alcance autorizado; no existe un contexto universal ni un propósito libre informado por el consumidor.
+- **Si se incumple:** se rechaza con `PER_CONTEXTO_NO_AUTORIZADO`.
+
+| Situación | Resultado |
+|---|---|
+| LAB necesita validar un Empleado operativo | Recibe identidad operativa y estado mínimos |
+| ECO consume un Devengo | Recibe composición e importe bruto, no la ficha laboral completa |
+| Un consumidor solicita “todos los datos” con un propósito libre | Se rechaza con `PER_CONTEXTO_NO_AUTORIZADO` |
+
+### PER-BR-038 — Identidad de consulta propia
+
+- **Estado:** Aprobado
+- **Origen:** `PER-Q-050`
+- **Tipo:** Autorización de dominio
+- **Regla:** En toda consulta propia, el Empleado se resuelve exclusivamente desde el contexto autorizado de ACC; el solicitante no puede aportar ni sustituir un identificador de Empleado.
+- **Si se incumple:** se rechaza con `PER_ACCESO_DENEGADO`.
+
+| Situación | Resultado |
+|---|---|
+| Una Cuenta vinculada solicita su ficha | PER resuelve su Empleado desde ACC |
+| La Cuenta consulta por separado sus Asistencias | Se devuelve exclusivamente su historia |
+| El solicitante intenta indicar otro `empleadoId` | Se rechaza con `PER_ACCESO_DENEGADO` |
+
 ## 2. Requerimientos funcionales
 
 ### PER-REQ-001 — Administrar Empleados
@@ -469,48 +609,48 @@ owner: "Analista"
 
 ### PER-REQ-010 — Consultar información propia
 - **Estado:** Aprobado
-- **Origen:** `PER-Q-020`, `PER-Q-038`
+- **Origen:** `PER-Q-020`, `PER-Q-038`, `PER-Q-050`
 - **Prioridad:** Should
-- **Requerimiento:** El sistema debe permitir al Empleado con acceso consultar en solo lectura su ficha, asistencia e indisponibilidades propias sin datos administrativos internos.
-- **Reglas que aplica:** `PER-BR-007`, `PER-BR-017`, `PER-BR-021`, `PER-BR-022`.
+- **Requerimiento:** El sistema debe permitir al Empleado con acceso consultar separadamente y en solo lectura su ficha personal y laboral —incluidos especialidad, períodos y licencias—, sus Asistencias y sus Indisponibilidades, resolviendo su identidad desde ACC y excluyendo notas administrativas internas, identificadores internos de auditoría, archivos o evidencias privadas y remuneraciones.
+- **Reglas que aplica:** `PER-BR-007`, `PER-BR-017`, `PER-BR-021`, `PER-BR-022`, `PER-BR-038`.
 
 ### PER-REQ-011 — Configurar modalidades de remuneración
 - **Estado:** Aprobado
-- **Origen:** `B-04`, `B-11`, `PER-Q-016`, `PER-Q-017`, `PER-Q-018`
+- **Origen:** `B-04`, `B-11`, `PER-Q-016` a `PER-Q-018`, `PER-Q-044`, `PER-Q-047`, `PER-Q-048`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe permitir al Administrador configurar modalidades y valores generales y por Empleado con vigencia y precedencia verificables.
-- **Reglas que aplica:** `PER-BR-023` a `PER-BR-025`.
+- **Requerimiento:** El sistema debe permitir al Administrador configurar modalidades y valores base generales o por Empleado, incluida la tarifa base necesaria para resolver POR_HORA antes de confirmar Asistencia, con vigencia, precedencia, moneda y componentes MIXTA verificables.
+- **Reglas que aplica:** `PER-BR-023` a `PER-BR-025`, `PER-BR-029`, `PER-BR-030`, `PER-BR-032`, `PER-BR-035`.
 
 ### PER-REQ-012 — Calcular remuneración bruta devengada
 - **Estado:** Aprobado
-- **Origen:** `PER-Q-019`, `PER-Q-031`
+- **Origen:** `PER-Q-019`, `PER-Q-031`, `PER-Q-040`, `PER-Q-045` a `PER-Q-049`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando existan hechos y valores confirmados, el sistema debe calcular el importe bruto devengado según la modalidad aplicable y conservar su composición, usando para cada Empleado la cantidad individual que LAB o COS le haya atribuido.
-- **Reglas que aplica:** `PER-BR-024` a `PER-BR-026`.
+- **Requerimiento:** Cuando existan configuración, tarifas y hechos individuales confirmados, el sistema debe calcular con decimales exactos la composición y el importe bruto del Devengo, conservar moneda, unidades y versiones de origen, y crear una nueva versión o ajuste ante un recálculo explícito sin sobrescribir Devengos confirmados.
+- **Reglas que aplica:** `PER-BR-024` a `PER-BR-027`, `PER-BR-030` a `PER-BR-036`.
 
 ### PER-REQ-013 — Resolver tarifas específicas
 - **Estado:** Aprobado
-- **Origen:** `B-04`, `PER-Q-032`
+- **Origen:** `B-04`, `PER-Q-032`, `PER-Q-044`, `PER-Q-045`, `PER-Q-047`, `PER-Q-048`
 - **Prioridad:** Must
-- **Requerimiento:** Cuando la remuneración dependa de una Labor o de una unidad productiva, el sistema debe resolver en PER la tarifa vigente y utilizar los hechos o cantidades confirmados por LAB o COS para calcular el devengo.
-- **Reglas que aplica:** `PER-BR-024` a `PER-BR-027`.
+- **Requerimiento:** El sistema debe permitir al Administrador configurar en PER las tarifas variables POR_LABOR y POR_PRODUCCION, generales o por Empleado, con alcance, vigencia, moneda y unidad canónica verificables, para aplicarlas exclusivamente a hechos individuales confirmados de LAB o COS.
+- **Reglas que aplica:** `PER-BR-024`, `PER-BR-025`, `PER-BR-027`, `PER-BR-029` a `PER-BR-031`, `PER-BR-036`.
 
 ### PER-REQ-014 — Proveer contexto de Personal
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-03`, `B-04`, `PER-Q-001`, `PER-Q-019`
+- **Origen:** `B-01`, `B-03`, `B-04`, `PER-Q-001`, `PER-Q-019`, `PER-Q-051`
 - **Prioridad:** Must
-- **Requerimiento:** El sistema debe proveer a los módulos autorizados identidad laboral, estado, disponibilidad, composición de Cuadrilla y contexto de remuneración sin exponer datos innecesarios.
-- **Reglas que aplica:** `PER-BR-001`, `PER-BR-007`, `PER-BR-021` a `PER-BR-027`.
+- **Requerimiento:** El sistema debe proveer a cada consumidor autorizado solamente la proyección mínima que necesite de Empleado operativo, composición de Cuadrilla, Asistencia confirmada, configuración remunerativa o Devengo, con validación de Empresa y sin un contexto universal.
+- **Reglas que aplica:** `PER-BR-001`, `PER-BR-007`, `PER-BR-021` a `PER-BR-027`, `PER-BR-037`.
 
 ## 3. Dependencias con otros módulos
 
 ### PER-DEP-001 — Empresas — Identidad y vigencia
 - **Estado:** Aprobado
-- **Origen:** `B-01`, `B-05`, `PER-Q-021`
+- **Origen:** `B-01`, `B-05`, `PER-Q-021`, `PER-Q-047`, `PER-Q-048`
 - **Módulo:** `EMP` (Empresas)
 - **Dirección:** Este módulo consume
-- **Qué:** Empresa propietaria y vigencia; cada registro PER conserva `empresaId` sin copiar datos administrativos.
-- **Para qué:** `PER-BR-001`, `PER-REQ-001` a `PER-REQ-014`.
+- **Qué:** Empresa propietaria y vigencia; para remuneración consume `monedaPrincipal` y `zonaHoraria` y conserva únicamente las instantáneas históricas exigidas por sus reglas.
+- **Para qué:** `PER-BR-001`, `PER-BR-030`, `PER-BR-032`, `PER-REQ-001` a `PER-REQ-014`.
 
 ### PER-DEP-002 — Suscripciones — Cupo de Empleados
 - **Estado:** Aprobado
@@ -538,27 +678,27 @@ owner: "Analista"
 
 ### PER-DEP-005 — Labores — Trabajo, ubicación y cantidades
 - **Estado:** Aprobado
-- **Origen:** `B-04`, `PER-Q-019`, `PER-Q-023`, `PER-Q-029`, `PER-Q-032`
+- **Origen:** `B-04`, `PER-Q-019`, `PER-Q-023`, `PER-Q-029`, `PER-Q-032`, `PER-Q-045`, `PER-Q-047`
 - **Módulo:** `LAB` (Labores)
 - **Dirección:** Este módulo consume y provee
-- **Qué:** LAB define las Labores y determina Chacra/Lote, unidad, hechos y cantidades de trabajo confirmados; PER conserva las tarifas de remuneración que las referencian.
-- **Para qué:** `PER-BR-012`, `PER-BR-025` a `PER-BR-027`, `PER-REQ-012` a `PER-REQ-014`.
+- **Qué:** LAB define las Labores y provee por Empleado hechos confirmados con cantidad o tiempo, participación operativa cuando corresponda, unidad canónica validada, versión, confirmación, corrección y anulación. No provee montos distribuibles, repartos ni importes monetarios. PER provee únicamente el contexto funcional mínimo autorizado que LAB necesite.
+- **Para qué:** `PER-BR-012`, `PER-BR-025` a `PER-BR-027`, `PER-BR-031`, `PER-BR-034`, `PER-BR-036`, `PER-BR-037`, `PER-REQ-012` a `PER-REQ-014`.
 
 ### PER-DEP-006 — Cosechas — Cantidad productiva
 - **Estado:** Aprobado
-- **Origen:** `PER-Q-019`, `PER-Q-032`
+- **Origen:** `PER-Q-019`, `PER-Q-032`, `PER-Q-045`, `PER-Q-047`
 - **Módulo:** `COS` (Cosechas)
 - **Dirección:** Este módulo consume
-- **Qué:** COS aporta las cantidades de producción confirmadas para POR_PRODUCCION; PER conserva y resuelve sus tarifas de remuneración.
-- **Para qué:** `PER-BR-025` a `PER-BR-027`, `PER-REQ-012`, `PER-REQ-013`.
+- **Qué:** COS provee cantidades productivas confirmadas atribuidas individualmente a cada Empleado, con Cosecha o producción de origen, unidad canónica validada, versión, confirmación, corrección y anulación; PER conserva y resuelve las tarifas POR_PRODUCCION y no recibe importes monetarios.
+- **Para qué:** `PER-BR-025` a `PER-BR-027`, `PER-BR-031`, `PER-BR-034`, `PER-BR-036`, `PER-REQ-012`, `PER-REQ-013`.
 
 ### PER-DEP-007 — Economía — Obligación y pago
 - **Estado:** Aprobado
-- **Origen:** `PER-Q-019`, `PER-Q-031`
+- **Origen:** `PER-Q-019`, `PER-Q-031`, `PER-Q-046`
 - **Módulo:** `ECO` (Economía)
 - **Dirección:** Este módulo provee
-- **Qué:** composición e importe bruto devengado para que ECO registre la obligación y el pago.
-- **Para qué:** `PER-BR-026`, `PER-REQ-012`, `PER-REQ-014`.
+- **Qué:** PER ofrece como salida estable la composición y el importe bruto del Devengo para que ECO los consuma posteriormente; la ausencia actual de ECO no bloquea la configuración ni el cálculo en PER.
+- **Para qué:** `PER-BR-026`, `PER-BR-033`, `PER-BR-034`, `PER-REQ-012`, `PER-REQ-014`.
 
 ## 4. Fuera de alcance
 

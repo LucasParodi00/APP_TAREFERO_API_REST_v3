@@ -306,15 +306,12 @@ import { ResolverAlcanceTerritorialVigente } from './aplicacion/consultas/resolv
                 repoAsignaciones: RepositorioAsignacionesTerritoriales,
                 repoCuentas: RepositorioCuentasEmpresa,
                 resolvedorChacra: ResolvedorChacra,
-            ): AsignarCapatazAChacra =>
-                new AsignarCapatazAChacra(repoAsignaciones, repoCuentas, resolvedorChacra),
+            ): AsignarCapatazAChacra => new AsignarCapatazAChacra(repoAsignaciones, repoCuentas, resolvedorChacra),
             inject: [REPOSITORIO_ASIGNACIONES_TERRITORIALES, REPOSITORIO_CUENTAS_EMPRESA, RESOLVEDOR_CHACRA],
         },
         {
             provide: InactivarAsignacionTerritorial,
-            useFactory: (
-                repoAsignaciones: RepositorioAsignacionesTerritoriales,
-            ): InactivarAsignacionTerritorial =>
+            useFactory: (repoAsignaciones: RepositorioAsignacionesTerritoriales): InactivarAsignacionTerritorial =>
                 new InactivarAsignacionTerritorial(repoAsignaciones),
             inject: [REPOSITORIO_ASIGNACIONES_TERRITORIALES],
         },
@@ -330,17 +327,13 @@ import { ResolverAlcanceTerritorialVigente } from './aplicacion/consultas/resolv
         },
         {
             provide: ConsultarAsignacionTerritorial,
-            useFactory: (
-                consulta: ConsultaAsignacionesTerritoriales,
-            ): ConsultarAsignacionTerritorial =>
+            useFactory: (consulta: ConsultaAsignacionesTerritoriales): ConsultarAsignacionTerritorial =>
                 new ConsultarAsignacionTerritorial(consulta),
             inject: [CONSULTA_ASIGNACIONES_TERRITORIALES],
         },
         {
             provide: ListarAsignacionesTerritoriales,
-            useFactory: (
-                consulta: ConsultaAsignacionesTerritoriales,
-            ): ListarAsignacionesTerritoriales =>
+            useFactory: (consulta: ConsultaAsignacionesTerritoriales): ListarAsignacionesTerritoriales =>
                 new ListarAsignacionesTerritoriales(consulta),
             inject: [CONSULTA_ASIGNACIONES_TERRITORIALES],
         },
@@ -349,8 +342,7 @@ import { ResolverAlcanceTerritorialVigente } from './aplicacion/consultas/resolv
             useFactory: (
                 repoCuentas: RepositorioCuentasEmpresa,
                 consulta: ConsultaAsignacionesTerritoriales,
-            ): ResolverAlcanceTerritorialVigente =>
-                new ResolverAlcanceTerritorialVigente(repoCuentas, consulta),
+            ): ResolverAlcanceTerritorialVigente => new ResolverAlcanceTerritorialVigente(repoCuentas, consulta),
             inject: [REPOSITORIO_CUENTAS_EMPRESA, CONSULTA_ASIGNACIONES_TERRITORIALES],
         },
         {
@@ -365,13 +357,7 @@ import { ResolverAlcanceTerritorialVigente } from './aplicacion/consultas/resolv
                 const ejecutor = ejecutorIdempotente ?? {
                     ejecutar: async (p) => ({ datos: await p.operacion(), fueRepetido: false }),
                 };
-                return new CoordinadorEscriturasTerritoriales(
-                    ejecutor,
-                    asignar,
-                    inactivar,
-                    reactivar,
-                    unidadTransaccional,
-                );
+                return new CoordinadorEscriturasTerritoriales(ejecutor, asignar, inactivar, reactivar, unidadTransaccional);
             },
             inject: [
                 AsignarCapatazAChacra,

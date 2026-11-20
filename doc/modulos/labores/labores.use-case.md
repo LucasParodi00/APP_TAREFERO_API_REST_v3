@@ -12,33 +12,39 @@ owner: "Analista"
 | Actor | Tipo | Origen |
 |---|---|---|
 | Administrador | Rol | `B-01` a `B-05`, `LAB-Q-007`, `LAB-Q-021` |
-| Capataz | Rol | `B-01`, `B-02`, `LAB-Q-007`, `LAB-Q-021` |
-| ACC | Sistema | `LAB-Q-007`, `LAB-DEP-008` |
-| CUL | Sistema | `B-04`, `LAB-Q-003`, `LAB-Q-018` |
-| TER | Sistema | `B-01`, `LAB-Q-018` |
-| PER | Sistema | `B-01`, `B-03`, `LAB-Q-008` a `LAB-Q-012` |
-| INV | Sistema | `B-02`, `LAB-Q-013` |
-| ARC | Sistema | `B-02`, `LAB-Q-015` |
-| COS | Sistema | `B-01`, `LAB-Q-019` |
-| REP | Sistema | `B-04`, `LAB-Q-020` |
+| Capataz | Rol | `B-01`, `B-02`, `LAB-Q-007`, `LAB-Q-021`, `LAB-Q-026` |
+
+### Sistemas participantes
+
+| Sistema | Origen |
+|---|---|
+| ACC | `LAB-Q-007`, `LAB-Q-026`, `LAB-DEP-008` |
+| CUL | `B-04`, `LAB-Q-003`, `LAB-Q-018`, `LAB-Q-025` |
+| TER | `B-01`, `LAB-Q-018`, `LAB-Q-029` |
+| PER | `B-01`, `B-03`, `LAB-Q-008` a `LAB-Q-012` |
+| INV | `B-02`, `LAB-Q-013` |
+| ARC | `B-02`, `LAB-Q-015` |
+| COS | `B-01`, `LAB-Q-019` |
+| REP | `B-04`, `LAB-Q-020` |
+| OBS | `LAB-Q-030`, `LAB-DEP-011` |
 
 ## 2. Permisos
 
 | Caso de uso | Administrador | Capataz | Sistema | Condición |
 |---|:---:|:---:|:---:|---|
 | `LAB-UC-001` | Sí | No | No | Empresa del contexto |
-| `LAB-UC-002` | Sí | No | Cond. | PER conserva la configuración monetaria |
-| `LAB-UC-003` | Sí | Sí | Cond. | CUL, TER y PER validan referencias |
-| `LAB-UC-004` | Sí | Sí | No | Orden de su Empresa |
-| `LAB-UC-005` | Sí | Sí | Cond. | Desde una Orden o como ejecución directa |
-| `LAB-UC-006` | No | Sí | Cond. | PER provee Empleados y Cuadrillas vigentes |
-| `LAB-UC-007` | No | Sí | Cond. | INV y ARC reciben referencias declaradas |
-| `LAB-UC-008` | No | Sí | No | Ejecución operable de su Empresa |
+| `LAB-UC-002` | No | No | No | Retirado por `LAB-Q-023` |
+| `LAB-UC-003` | Sí | Cond. | Cond. | Capataz sujeto a `LAB-BR-030`; CUL, TER, PER y OBS validan referencias |
+| `LAB-UC-004` | Sí | Cond. | No | Capataz sujeto a `LAB-BR-030` |
+| `LAB-UC-005` | Sí | Cond. | Cond. | Capataz sujeto a `LAB-BR-030`; desde una Orden o ejecución directa |
+| `LAB-UC-006` | No | Cond. | Cond. | Capataz sujeto a `LAB-BR-030`; PER provee participantes vigentes |
+| `LAB-UC-007` | No | Cond. | Cond. | Capataz sujeto a `LAB-BR-030`; INV y ARC reciben referencias |
+| `LAB-UC-008` | No | Cond. | No | Capataz sujeto a `LAB-BR-030` |
 | `LAB-UC-009` | Sí | No | Cond. | INV informa el estado de cada consumo |
 | `LAB-UC-010` | Sí | No | Cond. | Los módulos afectados reciben la nueva versión o anulación |
-| `LAB-UC-011` | Sí | No | Cond. | PER calcula y conserva los importes |
+| `LAB-UC-011` | No | No | No | Retirado por `LAB-Q-023` |
 | `LAB-UC-012` | Sí | No | Cond. | PER aporta asistencia confirmada |
-| `LAB-UC-013` | Sí | Sí | Cond. | Historia operativa visible según autorización de ACC |
+| `LAB-UC-013` | Sí | Cond. | Cond. | Capataz sujeto a `LAB-BR-030` |
 | `LAB-UC-014` | No | No | Sí | Solo módulos consumidores autorizados |
 
 ## 3. Casos de uso
@@ -46,7 +52,7 @@ owner: "Analista"
 ### LAB-UC-001 — Administrar Tipos de Labor
 
 - **Estado:** Aprobado
-- **Actor:** Administrador o Capataz.
+- **Actor:** Administrador.
 - **Objetivo:** Crear y mantener el catálogo reutilizable de trabajos de la Empresa.
 - **Requerimientos:** `LAB-REQ-001`, `LAB-REQ-002`.
 - **Reglas:** `LAB-BR-001` a `LAB-BR-003`, `LAB-BR-006`, `LAB-BR-019`, `LAB-BR-020`.
@@ -111,96 +117,54 @@ Escenario: Denegar la administración al Capataz
 
 ### LAB-UC-002 — Configurar remuneración de un Tipo de Labor
 
-- **Estado:** Aprobado
-- **Actor:** Administrador; PER como sistema participante.
-- **Objetivo:** Asociar un Tipo de Labor con una modalidad, tarifa o monto sugerido bajo propiedad de PER.
+- **Estado:** Retirado
+- **Actor:** No aplica.
+- **Objetivo:** Caso histórico retirado: la configuración de tarifas se realiza en PER y LAB no conserva una asociación monetaria.
 - **Requerimientos:** `LAB-REQ-003`.
-- **Reglas:** `LAB-BR-017`, `LAB-BR-018`.
-
-**Precondiciones**
-
-- Existe un Tipo de Labor de la Empresa.
-
-**Flujo principal**
-
-1. El Administrador selecciona el Tipo de Labor y solicita configurar su remuneración.
-2. LAB entrega a PER la identidad y las magnitudes admitidas por el Tipo.
-3. PER valida y conserva la modalidad, unidad, tarifa o monto con su vigencia.
-4. LAB conserva únicamente la referencia necesaria para usar esa configuración.
-
-**Flujos alternativos**
-
-- **A1 — Sin remuneración variable:** el Tipo puede utilizarse operativamente sin tarifa asociada.
-- **A2 — Nueva vigencia:** PER conserva el valor anterior y abre una nueva vigencia.
-
-**Excepciones**
-
-| Condición | Paso | Resultado | Código |
-|---|---:|---|---|
-| Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
-| Tipo de otra Empresa | 2 | Se rechaza | `LAB_TENANT_INVALIDO` |
-| Modalidad incompatible | 3 | PER rechaza conforme a sus reglas | Código de PER |
-
-**Postcondiciones**
-
-- La configuración monetaria permanece en PER y el catálogo operativo en LAB.
-
-**Escenarios de aceptación**
-
-```gherkin
-@LAB-UC-002 @AC-01
-Escenario: Configurar pago por hectárea
-  Dado un Tipo de Labor Cosechar que admite superficie
-  Cuando el Administrador configura en PER una tarifa por hectárea
-  Entonces PER conserva la tarifa y LAB su referencia
-
-@LAB-UC-002 @AC-02
-Escenario: Usar un Tipo sin tarifa
-  Dado un Tipo de Labor de mantenimiento
-  Cuando no tiene remuneración variable asociada
-  Entonces puede utilizarse igualmente para planificar trabajo
-
-@LAB-UC-002 @AC-03
-Escenario: Denegar configuración al Capataz
-  Dado un Capataz autenticado
-  Cuando intenta cambiar la tarifa de un Tipo de Labor
-  Entonces se rechaza con LAB_ACCESO_DENEGADO
-```
+- **Reglas:** `LAB-BR-017`.
+- **Motivo del retiro:** `LAB-Q-023` eliminó monto total, propuestas y ajustes monetarios en LAB. La provisión de identidad y unidad del hecho permanece en `LAB-UC-014`; las tarifas pertenecen al caso de uso correspondiente de PER.
 
 ### LAB-UC-003 — Crear y planificar una Orden de Labor
 
 - **Estado:** Aprobado
-- **Actor:** Administrador o Capataz; CUL, TER y PER como sistemas participantes.
-- **Objetivo:** Programar trabajo para una Campaña con contexto, fecha y personas previstas.
+- **Actor:** Administrador o Capataz; CUL, TER, PER y OBS como sistemas participantes.
+- **Objetivo:** Programar trabajo con contexto, fecha y personas previstas, resolviendo su Campaña.
 - **Requerimientos:** `LAB-REQ-004`.
-- **Reglas:** `LAB-BR-001`, `LAB-BR-004`, `LAB-BR-006`, `LAB-BR-007`, `LAB-BR-009`.
+- **Reglas:** `LAB-BR-001`, `LAB-BR-004`, `LAB-BR-006`, `LAB-BR-007`, `LAB-BR-009`, `LAB-BR-028`, `LAB-BR-030`, `LAB-BR-031`, `LAB-BR-033`.
 
 **Precondiciones**
 
 - El Tipo de Labor está ACTIVO.
-- La Campaña admite nuevos hechos.
+- El contexto territorial o productivo puede contrastarse con CUL.
 
 **Flujo principal**
 
-1. El Administrador o el Capataz selecciona Campaña y Tipo de Labor.
+1. El Administrador o el Capataz selecciona el Tipo de Labor.
 2. Informa contexto, fecha prevista, alcance, notas y asignaciones individuales o de Cuadrilla.
-3. El sistema valida Empresa, Campaña, contexto y referencias.
-4. El sistema crea la Orden en BORRADOR.
-5. El actor la planifica y queda disponible para ejecución.
+3. El sistema resuelve `LAB-BR-028`.
+4. El sistema valida Empresa, Campaña resuelta, contexto y referencias.
+5. El sistema crea la Orden en BORRADOR.
+6. El actor la planifica y queda disponible para ejecución.
 
 **Flujos alternativos**
 
 - **A1 — Sin asignación anticipada:** la Orden se planifica y los participantes reales se informan al ejecutarla.
 - **A2 — Con evidencia:** ARC conserva los archivos y LAB sus referencias.
+- **A3 — Campaña ambigua:** el actor precisa el Ciclo o la Implantación; si una labor general continúa siendo compatible con varias Campañas, elige la Campaña como excepción.
+- **A4 — Origen en Observación:** OBS aporta su identidad, urgencia y contexto; LAB conserva procedencia y prioridad conforme a `LAB-BR-033`.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
-| Campaña cerrada o ajena | 3 | Se rechaza | `LAB_CAMPANIA_INVALIDA` |
-| Contexto incompleto o incompatible | 3 | Se rechaza | `LAB_CONTEXTO_INVALIDO` |
-| Transición inválida | 5 | Se rechaza | `LAB_TRANSICION_ORDEN_INVALIDA` |
+| Fuera del alcance territorial del Capataz | 2 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
+| Lote INACTIVO | 4 | Se rechaza | `LAB_LOTE_INACTIVO` |
+| Ninguna Campaña ACTIVA compatible | 3 | Se rechaza | `LAB_CAMPANIA_NO_RESUELTA` |
+| Varias Campañas compatibles sin desambiguación | 3 | Se rechaza | `LAB_CAMPANIA_AMBIGUA` |
+| Campaña excepcional cerrada o ajena | A3 | Se rechaza | `LAB_CAMPANIA_INVALIDA` |
+| Contexto incompleto o incompatible | 4 | Se rechaza | `LAB_CONTEXTO_INVALIDO` |
+| Transición inválida | 6 | Se rechaza | `LAB_TRANSICION_ORDEN_INVALIDA` |
 
 **Postcondiciones**
 
@@ -210,10 +174,10 @@ Escenario: Denegar configuración al Capataz
 
 ```gherkin
 @LAB-UC-003 @AC-01
-Escenario: Planificar corte de pasto
-  Dado un Tipo activo y una Campaña válida
-  Cuando el Administrador programa el trabajo con su contexto y una Cuadrilla
-  Entonces se crea una Orden PLANIFICADA
+Escenario: Planificar corte de pasto con Campaña resuelta
+  Dado un Tipo activo y un Lote incluido en una sola Campaña ACTIVA
+  Cuando el Administrador programa el trabajo con su contexto y una Cuadrilla sin indicar la Campaña
+  Entonces se crea una Orden PLANIFICADA con la Campaña resuelta
 
 @LAB-UC-003 @AC-02
 Escenario: Planificar sin participantes anticipados
@@ -222,10 +186,10 @@ Escenario: Planificar sin participantes anticipados
   Entonces puede planificarla y registrarlos durante la ejecución
 
 @LAB-UC-003 @AC-03
-Escenario: Rechazar Campaña cerrada
-  Dado una Campaña CERRADA
-  Cuando se intenta planificar una Orden en ella
-  Entonces se rechaza con LAB_CAMPANIA_INVALIDA
+Escenario: Rechazar contexto sin Campaña activa
+  Dado un Lote que no pertenece a ninguna Campaña ACTIVA
+  Cuando el Administrador intenta programar el trabajo
+  Entonces se rechaza con LAB_CAMPANIA_NO_RESUELTA
 
 @LAB-UC-003 @AC-04
 Escenario: Permitir planificación al Capataz
@@ -238,15 +202,45 @@ Escenario: Denegar planificación sin rol autorizado
   Dado una Cuenta de Empresa que no es Administrador ni Capataz
   Cuando intenta crear una Orden
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-003 @AC-06
+Escenario: Desambiguar una labor general
+  Dado un Lote compatible con varias Campañas ACTIVAS y una labor general sin Ciclo
+  Cuando el Administrador elige una de las Campañas compatibles
+  Entonces se crea la Orden con esa Campaña
+
+@LAB-UC-003 @AC-07
+Escenario: Rechazar una ambigüedad sin resolver
+  Dado un Lote compatible con varias Campañas ACTIVAS y una labor general sin Ciclo
+  Cuando el Administrador intenta planificar sin precisar el contexto ni elegir la Campaña
+  Entonces se rechaza con LAB_CAMPANIA_AMBIGUA
+
+@LAB-UC-003 @AC-08
+Escenario: Crear una Orden desde una Observación
+  Dado una Observación con urgencia ALTA y contexto compatible con una Campaña ACTIVA
+  Cuando un actor autorizado genera una Orden
+  Entonces la Orden conserva la Observación de origen y prioridad ALTA
+
+@LAB-UC-003 @AC-09
+Escenario: Denegar una Chacra no asignada al Capataz
+  Dado un Capataz sin asignación vigente a la Chacra
+  Cuando intenta planificar una Orden en ella
+  Entonces se rechaza con LAB_ALCANCE_TERRITORIAL_DENEGADO
+
+@LAB-UC-003 @AC-10
+Escenario: Rechazar trabajo nuevo sobre un Lote inactivo
+  Dado un Lote INACTIVO
+  Cuando el Administrador intenta planificar una Orden
+  Entonces se rechaza con LAB_LOTE_INACTIVO
 ```
 
 ### LAB-UC-004 — Mantener una Orden de Labor
 
 - **Estado:** Aprobado
-- **Actor:** Administrador.
+- **Actor:** Administrador o Capataz.
 - **Objetivo:** Modificar, completar o cancelar la planificación sin alterar sus ejecuciones reales.
 - **Requerimientos:** `LAB-REQ-005`.
-- **Reglas:** `LAB-BR-007`, `LAB-BR-009`.
+- **Reglas:** `LAB-BR-007`, `LAB-BR-009`, `LAB-BR-030`.
 
 **Precondiciones**
 
@@ -269,6 +263,7 @@ Escenario: Denegar planificación sin rol autorizado
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
+| Fuera del alcance territorial del Capataz | 1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
 | Transición inválida | 3 | Se rechaza | `LAB_TRANSICION_ORDEN_INVALIDA` |
 | Intento de borrar una ejecución | 4 | Se rechaza | `LAB_EJECUCION_ORDEN_INVALIDA` |
 
@@ -310,7 +305,7 @@ Escenario: Denegar mantenimiento sin rol autorizado
 - **Actor:** Administrador o Capataz; CUL y TER como sistemas participantes.
 - **Objetivo:** Comenzar el registro del trabajo real desde una Orden o ante una necesidad imprevista.
 - **Requerimientos:** `LAB-REQ-006`.
-- **Reglas:** `LAB-BR-004` a `LAB-BR-010`.
+- **Reglas:** `LAB-BR-004` a `LAB-BR-010`, `LAB-BR-028`, `LAB-BR-030`, `LAB-BR-031`.
 
 **Precondiciones**
 
@@ -326,15 +321,20 @@ Escenario: Denegar mantenimiento sin rol autorizado
 
 **Flujos alternativos**
 
-- **A1 — Ejecución directa:** el Administrador o el Capataz informa Campaña, Tipo y contexto válidos sin Orden previa.
+- **A1 — Ejecución directa:** el Administrador o el Capataz informa Tipo y contexto válidos sin Orden previa; el sistema resuelve `LAB-BR-028`.
 - **A2 — Nueva jornada:** se crea otra ejecución vinculada con la misma Orden.
+- **A3 — Campaña ambigua:** el actor precisa el Ciclo o la Implantación; si una labor general continúa siendo compatible con varias Campañas, elige la Campaña como excepción.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso operativo | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
-| Campaña inválida | 2 o A1 | Se rechaza | `LAB_CAMPANIA_INVALIDA` |
+| Fuera del alcance territorial del Capataz | 1 o A1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
+| Lote INACTIVO | 3 o A1 | Se rechaza | `LAB_LOTE_INACTIVO` |
+| Ninguna Campaña ACTIVA compatible | A1 | Se rechaza | `LAB_CAMPANIA_NO_RESUELTA` |
+| Varias Campañas compatibles sin desambiguación | A1 | Se rechaza | `LAB_CAMPANIA_AMBIGUA` |
+| Campaña excepcional cerrada o ajena | A3 | Se rechaza | `LAB_CAMPANIA_INVALIDA` |
 | Contexto inválido | 3 o A1 | Se rechaza | `LAB_CONTEXTO_INVALIDO` |
 | Orden cancelada o completada | 4 | Se rechaza | `LAB_TRANSICION_ORDEN_INVALIDA` |
 
@@ -353,15 +353,15 @@ Escenario: Iniciar desde una Orden
 
 @LAB-UC-005 @AC-02
 Escenario: Registrar una reparación urgente
-  Dado una Campaña y un contexto válidos
-  Cuando el Capataz inicia una reparación sin Orden
-  Entonces se crea una ejecución directa EN_CURSO
+  Dado un Lote incluido en una sola Campaña ACTIVA
+  Cuando el Capataz inicia una reparación sin Orden y sin indicar la Campaña
+  Entonces se crea una ejecución directa EN_CURSO con la Campaña resuelta
 
 @LAB-UC-005 @AC-03
-Escenario: Rechazar una ejecución sin Campaña
+Escenario: Rechazar una ejecución sin Campaña resoluble
   Dado un Capataz autorizado
-  Cuando intenta iniciar una ejecución directa sin Campaña
-  Entonces se rechaza con LAB_CAMPANIA_INVALIDA
+  Cuando intenta iniciar una ejecución directa cuyo contexto no pertenece a una Campaña ACTIVA
+  Entonces se rechaza con LAB_CAMPANIA_NO_RESUELTA
 
 @LAB-UC-005 @AC-04
 Escenario: Permitir creación directa al Administrador
@@ -374,15 +374,27 @@ Escenario: Denegar creación sin rol autorizado
   Dado una Cuenta de Empresa que no es Administrador ni Capataz
   Cuando intenta crear una ejecución
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-005 @AC-06
+Escenario: Elegir Campaña ante una ambigüedad general
+  Dado un Lote compatible con varias Campañas ACTIVAS y una reparación sin Ciclo
+  Cuando el Capataz elige una de las Campañas compatibles
+  Entonces se crea la ejecución directa con esa Campaña
+
+@LAB-UC-005 @AC-07
+Escenario: Rechazar una ejecución directa ambigua
+  Dado un Lote compatible con varias Campañas ACTIVAS y una reparación sin Ciclo
+  Cuando el Capataz intenta iniciar sin precisar el contexto ni elegir la Campaña
+  Entonces se rechaza con LAB_CAMPANIA_AMBIGUA
 ```
 
 ### LAB-UC-006 — Registrar participación real
 
 - **Estado:** Aprobado
 - **Actor:** Capataz; PER como sistema participante.
-- **Objetivo:** Conservar quién trabajó, durante cuánto tiempo, qué cantidad realizó y cuál fue su contribución.
+- **Objetivo:** Conservar quién trabajó, durante cuánto tiempo, qué cantidad realizó, con qué unidad canónica y cuál fue su contribución operativa cuando corresponda.
 - **Requerimientos:** `LAB-REQ-008`.
-- **Reglas:** `LAB-BR-012` a `LAB-BR-016`, `LAB-BR-019`.
+- **Reglas:** `LAB-BR-012` a `LAB-BR-017`, `LAB-BR-019`, `LAB-BR-029`, `LAB-BR-030`.
 
 **Precondiciones**
 
@@ -391,23 +403,24 @@ Escenario: Denegar creación sin rol autorizado
 **Flujo principal**
 
 1. El Capataz selecciona los Empleados que participaron realmente.
-2. Registra sus intervalos y, cuando corresponde, cantidades individuales.
-3. El sistema valida Empresa, unidad, valores y superposiciones confirmadas existentes.
-4. Si la remuneración usa monto total distribuible, el sistema propone partes iguales.
-5. El sistema conserva los participantes reales aun cuando provengan de una Cuadrilla.
+2. Registra sus intervalos y, cuando corresponde, cantidades y participación operativa individuales.
+3. El sistema valida Empresa, identidad y compatibilidad de unidad, valores y superposiciones confirmadas existentes.
+4. El sistema conserva los participantes reales aun cuando provengan de una Cuadrilla, sin proponer repartos monetarios ni porcentajes iguales.
 
 **Flujos alternativos**
 
 - **A1 — Composición distinta:** se agregan o quitan participantes respecto de la Cuadrilla planificada.
-- **A2 — Sin cantidad individual:** el Tipo permite registrar solo tiempo y contribución.
+- **A2 — Sin cantidad individual:** el Tipo permite registrar solo tiempo y contribución operativa.
 
 **Excepciones**
 
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
+| Fuera del alcance territorial | 1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
 | Empleado de otra Empresa | 3 | Se rechaza | `LAB_TENANT_INVALIDO` |
 | Valor o unidad inválidos | 3 | Se rechaza | `LAB_APORTE_INDIVIDUAL_INVALIDO` |
+| Unidad libre o incompatible | 3 | Se rechaza | `LAB_UNIDAD_HECHO_INVALIDA` |
 | Superposición confirmada | 3 | Se rechaza | `LAB_INTERVALO_SUPERPUESTO` |
 
 **Postcondiciones**
@@ -424,10 +437,11 @@ Escenario: Registrar participantes reales
   Entonces se conservan los tres participantes reales
 
 @LAB-UC-006 @AC-02
-Escenario: Proponer distribución igual
-  Dado una Labor con monto total distribuible y dos participantes
+Escenario: Conservar porcentaje solo como hecho operativo
+  Dado un participante con 80 por ciento de contribución operativa
   Cuando se registra su participación
-  Entonces se propone 50 por ciento para cada uno
+  Entonces LAB conserva el porcentaje individual
+  Y no propone ni deriva un importe monetario
 
 @LAB-UC-006 @AC-03
 Escenario: Rechazar una cantidad negativa
@@ -440,6 +454,12 @@ Escenario: Denegar registro al Administrador
   Dado un Administrador que no actúa como Capataz
   Cuando intenta registrar la participación operativa
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-006 @AC-05
+Escenario: Rechazar una unidad libre
+  Dado un participante con cantidad individual
+  Cuando se informa la unidad libre “cajones aproximados”
+  Entonces se rechaza con LAB_UNIDAD_HECHO_INVALIDA
 ```
 
 ### LAB-UC-007 — Registrar recursos y evidencias
@@ -448,7 +468,7 @@ Escenario: Denegar registro al Administrador
 - **Actor:** Capataz; INV y ARC como sistemas participantes.
 - **Objetivo:** Declarar los recursos usados y documentar el trabajo realizado.
 - **Requerimientos:** `LAB-REQ-009`, `LAB-REQ-010`.
-- **Reglas:** `LAB-BR-021` a `LAB-BR-023`.
+- **Reglas:** `LAB-BR-021` a `LAB-BR-023`, `LAB-BR-030`.
 
 **Precondiciones**
 
@@ -472,6 +492,7 @@ Escenario: Denegar registro al Administrador
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
+| Fuera del alcance territorial | 1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
 | Cantidad, Almacén o partida inválidos | 2 | Se rechaza | `LAB_CONSUMO_INVALIDO` |
 | Transición de consumo inválida | 3 | Se rechaza | `LAB_ESTADO_CONSUMO_INVALIDO` |
 | Referencia de archivo inválida | 4 | Se rechaza | `LAB_EVIDENCIA_INVALIDA` |
@@ -514,7 +535,7 @@ Escenario: Denegar declaración al Administrador
 - **Actor:** Capataz.
 - **Objetivo:** Modificar y conducir el trabajo real hasta dejarlo finalizado para revisión administrativa.
 - **Requerimientos:** `LAB-REQ-007`.
-- **Reglas:** `LAB-BR-010`, `LAB-BR-011`, `LAB-BR-024`.
+- **Reglas:** `LAB-BR-010`, `LAB-BR-011`, `LAB-BR-024`, `LAB-BR-030`.
 
 **Precondiciones**
 
@@ -538,6 +559,7 @@ Escenario: Denegar declaración al Administrador
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
+| Fuera del alcance territorial | 1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
 | Transición inválida | 2 | Se rechaza | `LAB_TRANSICION_EJECUCION_INVALIDA` |
 | Cancelación sin motivo | 3 | Se rechaza | `LAB_CANCELACION_INVALIDA` |
 | Magnitud requerida ausente | 4 | No se finaliza | `LAB_MAGNITUD_REQUERIDA` |
@@ -559,7 +581,7 @@ Escenario: Pausar y reanudar
 Escenario: Cancelar después de trabajo parcial
   Dado una ejecución con participantes y consumos
   Cuando el Capataz la cancela con motivo
-  Entonces queda CANCELADA y conserva los hechos registrados
+  Entonces queda CANCELADA, conserva los hechos registrados y deja sus efectos pendientes de revisión
 
 @LAB-UC-008 @AC-03
 Escenario: Rechazar finalización incompleta
@@ -580,25 +602,26 @@ Escenario: Denegar operación al Administrador
 - **Actor:** Administrador; INV como sistema participante.
 - **Objetivo:** Validar el hecho completo y convertirlo en fuente confirmada para los demás módulos.
 - **Requerimientos:** `LAB-REQ-011`.
-- **Reglas:** `LAB-BR-012` a `LAB-BR-024`.
+- **Reglas:** `LAB-BR-011` a `LAB-BR-017`, `LAB-BR-019` a `LAB-BR-024`, `LAB-BR-029`.
 
 **Precondiciones**
 
-- La ejecución está FINALIZADA.
+- La ejecución está FINALIZADA o está CANCELADA con hechos parciales pendientes de revisión.
 
 **Flujo principal**
 
-1. El Administrador revisa contexto, participantes, tiempos, magnitudes, distribución, notas y recursos.
+1. El Administrador revisa contexto, participantes, tiempos, cantidades, participación operativa, unidades canónicas, notas y recursos.
 2. El sistema muestra el estado individual de cada consumo informado por INV.
-3. El Administrador puede ajustar los porcentajes de contribución e informa el motivo.
-4. El sistema valida que los participantes y magnitudes estén completos y que la distribución sume 100 % cuando aplique.
+3. El Administrador corrige antes de confirmar cualquier hecho operativo incompleto.
+4. El sistema valida que participantes, magnitudes y unidades canónicas estén completos, sin calcular ni validar una distribución monetaria.
 5. El Administrador confirma la ejecución.
 6. El sistema la deja CONFIRMADA e informa a los módulos consumidores.
 
 **Flujos alternativos**
 
 - **A1 — Consumo pendiente o rechazado:** se confirma mostrando expresamente su efecto parcial.
-- **A2 — Sin monto distribuible:** no se exige una distribución porcentual remunerativa.
+- **A2 — Participación opcional:** si el Tipo no requiere porcentaje operativo, la ejecución se confirma con tiempo o cantidad individual suficiente.
+- **A3 — Ejecución CANCELADA:** el Administrador confirma o rechaza separadamente sus hechos parciales y efectos; la ejecución permanece CANCELADA.
 
 **Excepciones**
 
@@ -606,13 +629,13 @@ Escenario: Denegar operación al Administrador
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
 | Faltan participantes reales | 4 | Se rechaza | `LAB_PARTICIPACION_INVALIDA` |
-| Distribución no suma 100 % | 4 | Se rechaza | `LAB_DISTRIBUCION_INVALIDA` |
+| Unidad libre o incompatible | 4 | Se rechaza | `LAB_UNIDAD_HECHO_INVALIDA` |
 | Superposición confirmada | 4 | Se rechaza | `LAB_INTERVALO_SUPERPUESTO` |
-| Estado distinto de FINALIZADA | 5 | Se rechaza | `LAB_CONFIRMACION_INVALIDA` |
+| Estado no revisable | 5 | Se rechaza | `LAB_CONFIRMACION_INVALIDA` |
 
 **Postcondiciones**
 
-- La versión confirmada queda inmutable y disponible como hecho de Labor.
+- Una ejecución FINALIZADA queda CONFIRMADA, o una CANCELADA conserva ese estado con sus hechos parciales revisados.
 
 **Escenarios de aceptación**
 
@@ -624,10 +647,11 @@ Escenario: Confirmar una ejecución completa
   Entonces queda CONFIRMADA y disponible para los módulos consumidores
 
 @LAB-UC-009 @AC-02
-Escenario: Ajustar la contribución
-  Dado una propuesta de 50 y 50 por ciento
-  Cuando el Administrador registra 20 y 80 por ciento con motivo
-  Entonces la distribución ajustada queda trazada
+Escenario: Confirmar hechos individuales sin distribución monetaria
+  Dado una ejecución con cantidades individuales y porcentajes operativos válidos
+  Cuando el Administrador la confirma
+  Entonces cada participante queda disponible como hecho individual
+  Y no se genera un monto ni reparto monetario
 
 @LAB-UC-009 @AC-03
 Escenario: Confirmar con un consumo rechazado
@@ -640,12 +664,18 @@ Escenario: Denegar confirmación al Capataz
   Dado un Capataz que finalizó el trabajo
   Cuando intenta confirmarlo administrativamente
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-009 @AC-05
+Escenario: Revisar efectos de una ejecución cancelada
+  Dado una ejecución CANCELADA con hechos parciales pendientes
+  Cuando el Administrador revisa sus efectos
+  Entonces los hechos quedan revisados y la ejecución permanece CANCELADA
 ```
 
 ### LAB-UC-010 — Corregir o anular una ejecución confirmada
 
 - **Estado:** Aprobado
-- **Actor:** Administrador o Capataz.
+- **Actor:** Administrador.
 - **Objetivo:** Rectificar un hecho confirmado sin sobrescribir ni perder la versión anterior.
 - **Requerimientos:** `LAB-REQ-012`.
 - **Reglas:** `LAB-BR-025`.
@@ -657,15 +687,15 @@ Escenario: Denegar confirmación al Capataz
 **Flujo principal**
 
 1. El Administrador selecciona corregir e informa el motivo.
-2. El sistema crea una versión editable basada en la versión confirmada.
+2. El sistema crea una versión EN_PREPARACION basada en la versión confirmada, que continúa vigente.
 3. El Administrador corrige los datos permitidos y la confirma mediante `LAB-UC-009`.
-4. El sistema conserva ambas versiones e identifica cuál está vigente.
+4. El sistema cambia atómicamente la versión anterior a SUSTITUIDA y la nueva a CONFIRMADA.
 5. Los módulos consumidores reciben la sustitución trazable.
 
 **Flujos alternativos**
 
 - **A1 — Anulación:** el Administrador anula con motivo y no crea una versión sustituta.
-- **A2 — Corrección rechazada:** la versión anterior continúa vigente.
+- **A2 — Corrección rechazada o abandonada:** la versión anterior continúa vigente y la preparada no la sustituye.
 
 **Excepciones**
 
@@ -677,7 +707,7 @@ Escenario: Denegar confirmación al Capataz
 
 **Postcondiciones**
 
-- La cadena de versiones y anulaciones permanece auditable.
+- La cadena de versiones y anulaciones permanece auditable y existe una única versión confirmada vigente.
 
 **Escenarios de aceptación**
 
@@ -686,7 +716,13 @@ Escenario: Denegar confirmación al Capataz
 Escenario: Corregir participantes
   Dado una ejecución CONFIRMADA con un participante incorrecto
   Cuando el Administrador crea y confirma una corrección con motivo
-  Entonces la nueva versión queda vigente y la anterior permanece consultable
+  Entonces la nueva versión queda CONFIRMADA y la anterior SUSTITUIDA en una misma operación
+
+@LAB-UC-010 @AC-05
+Escenario: Abandonar una corrección preparada
+  Dado una ejecución CONFIRMADA y una corrección EN_PREPARACION
+  Cuando la corrección no se confirma
+  Entonces la versión confirmada anterior continúa vigente
 
 @LAB-UC-010 @AC-02
 Escenario: Anular un hecho
@@ -709,70 +745,12 @@ Escenario: Denegar corrección al Capataz
 
 ### LAB-UC-011 — Revisar remuneración originada por una Labor
 
-- **Estado:** Aprobado
-- **Actor:** Administrador; PER como sistema participante.
-- **Objetivo:** Usar los hechos confirmados para revisar el importe que corresponda a cada participante.
+- **Estado:** Retirado
+- **Actor:** No aplica.
+- **Objetivo:** Caso histórico retirado: LAB no revisa, propone, confirma ni ajusta importes monetarios.
 - **Requerimientos:** `LAB-REQ-013`.
-- **Reglas:** `LAB-BR-013`, `LAB-BR-016` a `LAB-BR-018`.
-
-**Precondiciones**
-
-- La ejecución está CONFIRMADA y tiene participantes reales.
-
-**Flujo principal**
-
-1. LAB entrega a PER Tipo de Labor, ejecución, participantes, tiempos, cantidades y porcentajes confirmados.
-2. PER consulta la modalidad y tarifa vigente de cada Empleado.
-3. PER propone los devengos que correspondan.
-4. El Administrador revisa la propuesta.
-5. El Administrador confirma o ajusta un importe con motivo.
-6. PER conserva el valor sugerido, el valor confirmado y su trazabilidad.
-
-**Flujos alternativos**
-
-- **A1 — Empleado mensual:** PER no genera adicional automático aunque LAB conserve su participación.
-- **A2 — Distribución desigual:** PER aplica el porcentaje confirmado para quien cobre por Labor.
-- **A3 — Sin tarifa:** PER informa que no puede proponer un importe hasta resolver su configuración.
-
-**Excepciones**
-
-| Condición | Paso | Resultado | Código |
-|---|---:|---|---|
-| Sin permiso | 4 | Se rechaza | `LAB_ACCESO_DENEGADO` |
-| Ejecución no confirmada | 1 | No se genera propuesta | `LAB_CONFIRMACION_INVALIDA` |
-| Ajuste sin motivo | 5 | PER rechaza conforme a sus reglas | Código de PER |
-
-**Postcondiciones**
-
-- LAB no conserva importes; PER conserva la decisión remunerativa referenciada a la ejecución.
-
-**Escenarios de aceptación**
-
-```gherkin
-@LAB-UC-011 @AC-01
-Escenario: Resolver participantes con modalidades distintas
-  Dado Juan mensual y Pedro remunerado por Labor en una ejecución confirmada
-  Cuando PER procesa la participación de ambos
-  Entonces conserva el hecho de Juan sin adicional automático y propone el importe de Pedro
-
-@LAB-UC-011 @AC-02
-Escenario: Aplicar contribución del 80 por ciento
-  Dado Pedro con 80 por ciento confirmado en una Labor de monto total distribuible
-  Cuando PER calcula su propuesta
-  Entonces usa ese porcentaje conforme a la configuración vigente
-
-@LAB-UC-011 @AC-03
-Escenario: Ajustar un importe con trazabilidad
-  Dado una propuesta monetaria de PER
-  Cuando el Administrador la modifica con motivo
-  Entonces PER conserva el valor sugerido y el ajustado
-
-@LAB-UC-011 @AC-04
-Escenario: Denegar revisión al Capataz
-  Dado un Capataz autenticado
-  Cuando intenta confirmar un importe
-  Entonces se rechaza con LAB_ACCESO_DENEGADO
-```
+- **Reglas:** `LAB-BR-017`.
+- **Motivo del retiro:** `LAB-Q-023` y `PER-Q-040` establecen hechos individuales sin monto colectivo ni ajuste monetario. La entrega de hechos confirmados permanece en `LAB-UC-014` y el cálculo pertenece a PER.
 
 ### LAB-UC-012 — Comparar asistencia e imputación
 
@@ -835,10 +813,10 @@ Escenario: Denegar comparación al Capataz
 ### LAB-UC-013 — Consultar historia de Labores
 
 - **Estado:** Aprobado
-- **Actor:** Administrador.
+- **Actor:** Administrador o Capataz.
 - **Objetivo:** Reconstruir qué se planificó, realizó y utilizó dentro de cada Campaña.
 - **Requerimientos:** `LAB-REQ-015`.
-- **Reglas:** `LAB-BR-003` a `LAB-BR-005`, `LAB-BR-025`, `LAB-BR-027`.
+- **Reglas:** `LAB-BR-003` a `LAB-BR-005`, `LAB-BR-025`, `LAB-BR-027`, `LAB-BR-030`.
 
 **Precondiciones**
 
@@ -861,6 +839,7 @@ Escenario: Denegar comparación al Capataz
 | Condición | Paso | Resultado | Código |
 |---|---:|---|---|
 | Sin permiso | 1 | Se rechaza | `LAB_ACCESO_DENEGADO` |
+| Capataz fuera del alcance territorial | 1 | Se rechaza | `LAB_ALCANCE_TERRITORIAL_DENEGADO` |
 | Campaña de otra Empresa | 2 | Se rechaza | `LAB_TENANT_INVALIDO` |
 
 **Postcondiciones**
@@ -899,6 +878,12 @@ Escenario: Denegar consulta sin rol autorizado
   Dado una Cuenta de Empresa que no es Administrador ni Capataz
   Cuando intenta consultar la historia de Labores
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-013 @AC-06
+Escenario: Limitar la consulta territorial del Capataz
+  Dado un Capataz sin asignación vigente a la Chacra
+  Cuando intenta consultar sus Labores
+  Entonces se rechaza con LAB_ALCANCE_TERRITORIAL_DENEGADO
 ```
 
 ### LAB-UC-014 — Proveer hechos confirmados de Labor
@@ -907,7 +892,7 @@ Escenario: Denegar consulta sin rol autorizado
 - **Actor:** PER, INV, COS o REP como sistema consumidor autorizado.
 - **Objetivo:** Entregar hechos trazables para remuneración, stock, producción y reportes sin transferir su propiedad.
 - **Requerimientos:** `LAB-REQ-016`.
-- **Reglas:** `LAB-BR-017`, `LAB-BR-021`, `LAB-BR-022`, `LAB-BR-025` a `LAB-BR-027`.
+- **Reglas:** `LAB-BR-017`, `LAB-BR-021`, `LAB-BR-022`, `LAB-BR-025` a `LAB-BR-027`, `LAB-BR-029`.
 
 **Precondiciones**
 
@@ -918,7 +903,9 @@ Escenario: Denegar consulta sin rol autorizado
 1. El sistema consumidor solicita hechos por Empresa, Campaña o ejecución.
 2. LAB verifica autorización, pertenencia y alcance.
 3. LAB entrega la versión vigente de las ejecuciones confirmadas con sus referencias, participación y recursos aplicables.
-4. El consumidor procesa los hechos bajo las reglas de su módulo.
+4. Para PER, cada hecho contiene Empresa, Empleado, tiempo o cantidad individual, participación o porcentaje cuando corresponda, código, símbolo y magnitud de unidad, versión y estado de confirmación.
+5. LAB identifica de forma trazable las correcciones y anulaciones y no entrega montos, repartos ni importes monetarios.
+6. El consumidor procesa los hechos bajo las reglas de su módulo.
 
 **Flujos alternativos**
 
@@ -933,6 +920,7 @@ Escenario: Denegar consulta sin rol autorizado
 | Consumidor no autorizado | 2 | Se rechaza sin datos | `LAB_ACCESO_DENEGADO` |
 | Empresa cruzada | 2 | Se rechaza | `LAB_TENANT_INVALIDO` |
 | Solicitud de importes de PER | 3 | LAB no los provee | `LAB_REMUNERACION_FUERA_DE_MODULO` |
+| Unidad de hecho inválida o libre | 4 | No se provee como hecho confirmado | `LAB_UNIDAD_HECHO_INVALIDA` |
 
 **Postcondiciones**
 
@@ -945,7 +933,8 @@ Escenario: Denegar consulta sin rol autorizado
 Escenario: Proveer participación a Personal
   Dado una ejecución CONFIRMADA
   Cuando PER solicita sus hechos
-  Entonces LAB entrega participantes, tiempos, cantidades y porcentajes sin importes
+  Entonces LAB entrega por Empleado tiempo o cantidad, participación cuando corresponda, unidad y versión
+  Y no entrega montos, repartos ni importes monetarios
 
 @LAB-UC-014 @AC-02
 Escenario: Proveer hechos por Campaña a Reportes
@@ -964,4 +953,16 @@ Escenario: Denegar datos a un consumidor no autorizado
   Dado un sistema sin alcance sobre la Empresa
   Cuando solicita ejecuciones confirmadas
   Entonces se rechaza con LAB_ACCESO_DENEGADO
+
+@LAB-UC-014 @AC-05
+Escenario: Informar una corrección versionada a Personal
+  Dado un hecho confirmado sustituido por una corrección
+  Cuando PER solicita la historia aplicable
+  Entonces LAB identifica la versión sustituida y la versión vigente
+
+@LAB-UC-014 @AC-06
+Escenario: Rechazar una unidad libre antes de proveer el hecho
+  Dado una cantidad individual con unidad no canónica
+  Cuando se intenta confirmarla
+  Entonces se rechaza con LAB_UNIDAD_HECHO_INVALIDA
 ```

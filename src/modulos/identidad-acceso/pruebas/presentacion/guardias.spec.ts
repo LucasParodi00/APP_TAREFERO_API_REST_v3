@@ -321,9 +321,7 @@ describe('T14 — Guardias de Autenticación, Autorización y ContextoSolicitud 
         });
 
         it('rechaza con 403 cuando Administrador intenta acceder a endpoint que requiere CUL-UC-001 (reservado a SuperAdmin)', async () => {
-            reflectorMock.getAllAndOverride
-                .mockReturnValueOnce(false)
-                .mockReturnValueOnce(['CUL-UC-001']);
+            reflectorMock.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(['CUL-UC-001']);
 
             generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
                 sub: 'cuenta-admin-1',
@@ -361,9 +359,7 @@ describe('T14 — Guardias de Autenticación, Autorización y ContextoSolicitud 
         });
 
         it('rechaza con 403 cuando SuperAdministrador intenta acceder a endpoint de tenant que requiere CUL-UC-012', async () => {
-            reflectorMock.getAllAndOverride
-                .mockReturnValueOnce(false)
-                .mockReturnValueOnce(['CUL-UC-012']);
+            reflectorMock.getAllAndOverride.mockReturnValueOnce(false).mockReturnValueOnce(['CUL-UC-012']);
 
             generadorTokensMock.verificarTokenAcceso.mockResolvedValue({
                 sub: 'superadmin-1',

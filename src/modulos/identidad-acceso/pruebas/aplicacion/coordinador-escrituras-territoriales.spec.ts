@@ -1,14 +1,6 @@
 import { CoordinadorEscriturasTerritoriales } from '../../aplicacion/servicios/coordinador-escrituras-territoriales';
-import {
-    EjecutorIdempotente,
-    UnidadTransaccional,
-    ContextoSolicitud,
-} from '../../../../comun/aplicacion';
-import {
-    HuellaSolicitud,
-    ErrorConflictoIdempotencia,
-    ErrorOperacionIdempotenteEnCurso,
-} from '../../../../comun/dominio';
+import { EjecutorIdempotente, UnidadTransaccional, ContextoSolicitud } from '../../../../comun/aplicacion';
+import { HuellaSolicitud, ErrorConflictoIdempotencia, ErrorOperacionIdempotenteEnCurso } from '../../../../comun/dominio';
 import { AsignarCapatazAChacra } from '../../aplicacion/comandos/asignar-capataz-a-chacra.caso-de-uso';
 import { InactivarAsignacionTerritorial } from '../../aplicacion/comandos/inactivar-asignacion-territorial.caso-de-uso';
 import { ReactivarAsignacionTerritorial } from '../../aplicacion/comandos/reactivar-asignacion-territorial.caso-de-uso';
@@ -53,9 +45,7 @@ describe('T11 — Coordinador de Escrituras Territoriales (Idempotencia y Transa
             this.enProceso.add(claveCompuesta);
             try {
                 const datos = await params.operacion();
-                const serializado = params.serializadorRespuesta
-                    ? params.serializadorRespuesta(datos)
-                    : { cuerpo: datos };
+                const serializado = params.serializadorRespuesta ? params.serializadorRespuesta(datos) : { cuerpo: datos };
                 this.storage.set(claveCompuesta, {
                     huella: params.huella.valor,
                     resultado: serializado,
