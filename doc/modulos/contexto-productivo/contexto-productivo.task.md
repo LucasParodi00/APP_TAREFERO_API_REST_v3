@@ -11,7 +11,7 @@ module: "CUL"
 - **Tipo:** Especificación
 - **Estado:** Completada
 - **Prioridad:** Alta
-- **Alcance:** Todo el brief; `CUL-UC-001` a `CUL-UC-011`
+- **Alcance:** Todo el brief; `CUL-UC-001` a `CUL-UC-013`
 - **Depende de:** Ninguna
 - **Plan:** No aplica
 - **Bloqueo:** Ninguno. Especificación aprobada por el Ingeniero el 03/11/2026.
@@ -20,12 +20,12 @@ module: "CUL"
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En curso
 - **Prioridad:** Alta
-- **Alcance:** `CUL-UC-001`, `CUL-UC-002`
-- **Depende de:** `CUL-TASK-001`; contratos de `CUL-DEP-001`, `CUL-DEP-002`, `CUL-DEP-008`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno. Los contratos técnicos se concretarán durante la planificación.
+- **Alcance:** `CUL-UC-001`, `CUL-UC-002`, `CUL-UC-012`, `CUL-UC-013`; `CUL-ENT-001` a `CUL-ENT-004`, `CUL-ENT-009` a `CUL-ENT-012`
+- **Depende de:** `CUL-TASK-001`; contratos de `CUL-DEP-001` y `CUL-DEP-002`; `ADR-0015` como fuente transitoria compartida de `CUL-DEP-008` hasta que `INV` adopte sus identidades
+- **Plan:** `planes/PLAN-CUL-0001-administrar-catalogos-perfiles-habilitaciones.md`
+- **Bloqueo:** Ninguno. `PLAN-CUL-0001` fue aprobado por el Ingeniero el 2026-11-20 después de verificar Arquitectura §6.2/`ADR-0015`, la emisión de permisos CUL por ACC, la semántica obligatoria de `ResolvedorLotePublico` en TER y la reconciliación funcional de D-09. Lista para ejecución completa en fase 3.
 
 ## CUL-TASK-003 — Administrar Implantaciones
 
@@ -67,6 +67,6 @@ module: "CUL"
 - **Estado:** Lista
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-010`, `CUL-UC-011`
-- **Depende de:** `CUL-TASK-003`, `CUL-TASK-004`; contratos de `CUL-DEP-004` a `CUL-DEP-007`
+- **Depende de:** `CUL-TASK-002`, `CUL-TASK-003`, `CUL-TASK-004`; contratos de `CUL-DEP-002`, `CUL-DEP-004` a `CUL-DEP-007`
 - **Plan:** No aplica
-- **Bloqueo:** Ninguno. Los contratos con módulos operativos se concretarán durante la planificación.
+- **Bloqueo:** Ninguno funcional. La consulta de Implantación, la validación de Estados fenológicos y la validación de Cultivos habilitados para OBS se concretarán técnicamente durante la planificación, sin redefinir `CUL-UC-011`.
