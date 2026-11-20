@@ -253,8 +253,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T09 | dde9121 | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
 | T10 | 8779b2a | Completada | Edición de BORRADOR, publicación e inactivación de versiones (CUL-UC-002) |
 | T11 | abf3085 | Completada | Administración y consulta del catálogo de Estados fenológicos (CUL-UC-013) |
-| T12 | [commit] | Completada | Integración de transacción e idempotencia en escrituras |
-| T13–T18 | | Pendiente | |
+| T12 | 545c303 | Completada | Integración de transacción e idempotencia en escrituras |
+| T13 | [commit] | Completada | Entidades TypeORM y migración de las 8 tablas de CUL |
+| T14–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
