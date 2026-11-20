@@ -14,6 +14,8 @@ const PERMISOS_POR_ROL: Record<string, readonly string[]> = {
         'ACC-UC-014',
         'ACC-UC-015',
         'ACC-UC-016',
+        'CUL-UC-001',
+        'CUL-UC-002',
     ],
     [RolCodigo.ADMINISTRADOR]: [
         'ACC-UC-001',
@@ -30,6 +32,9 @@ const PERMISOS_POR_ROL: Record<string, readonly string[]> = {
         'ACC-UC-014',
         'ACC-UC-015',
         'ACC-UC-016',
+        'CUL-UC-002',
+        'CUL-UC-012',
+        'CUL-UC-013',
     ],
     [RolCodigo.CAPATAZ]: ['ACC-UC-002', 'ACC-UC-003', 'ACC-UC-004', 'ACC-UC-009', 'ACC-UC-016', 'ACC-UC-017'],
     [RolCodigo.EMPLEADO]: ['ACC-UC-002', 'ACC-UC-003', 'ACC-UC-004', 'ACC-UC-009'],
