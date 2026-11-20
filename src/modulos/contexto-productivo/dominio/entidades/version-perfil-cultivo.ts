@@ -98,6 +98,11 @@ export class VersionPerfilCultivo {
         this._campos.delete(codigo.trim().toUpperCase());
     }
 
+    public limpiarCampos(): void {
+        this.asegurarBorradorModificable();
+        this._campos.clear();
+    }
+
     public publicar(): void {
         this.asegurarBorradorModificable();
         this._estado = EstadoVersionPerfil.PUBLICADA;

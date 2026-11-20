@@ -10,3 +10,6 @@ export * from './habilitar-variedad-empresa.caso-de-uso';
 export * from './inhabilitar-variedad-empresa.caso-de-uso';
 export * from './crear-perfil-cultivo.caso-de-uso';
 export * from './crear-version-perfil.caso-de-uso';
+export * from './modificar-borrador-perfil.caso-de-uso';
+export * from './publicar-version-perfil.caso-de-uso';
+export * from './inactivar-version-perfil.caso-de-uso';

@@ -250,8 +250,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T06 | 6181fa8 | Completada | Repositorios, consultas paginadas, modelos de lectura y puertos consumidores para EMP, TER e INV/ADR-0015 |
 | T07 | 296488b | Completada | Comandos de administración de catálogo global de Cultivos y Variedades (CUL-UC-001) |
 | T08 | 404094c | Completada | Administración de habilitaciones por Empresa (CUL-UC-012) |
-| T09 | [commit] | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
-| T10–T18 | | Pendiente | |
+| T09 | dde9121 | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
+| T10 | [commit] | Completada | Edición de BORRADOR, publicación e inactivación de versiones (CUL-UC-002) |
+| T11–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
