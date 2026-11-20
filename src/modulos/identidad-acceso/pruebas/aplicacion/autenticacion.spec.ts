@@ -268,6 +268,89 @@ describe('T06 — Autenticación, Autorización y Credenciales Tenant (ACC)', ()
 
             await expect(casoDeUso.ejecutar(contexto)).rejects.toThrow(AccesoDenegado);
         });
+
+        it('propaga fielmente los permisos CUL en RespuestaAutorizacionVigente respetando la separación permiso-alcance (PLAN-ACC-0003, D-01, D-04)', async () => {
+            const sesion = SesionEmpresa.crear({
+                id: SESION_ID,
+                cuentaEmpresaId: CUENTA_ID,
+                empresaId: EMPRESA_ID,
+                canal: CanalAcceso.WEB,
+                creadaEn: AHORA,
+                venceEn: EN_30_DIAS,
+                hashTokenRenovacion: 'hash_refresh',
+                familiaId: 'familia-1',
+            });
+            repoSesiones.buscarPorId.mockResolvedValueOnce(sesion);
+
+            const casoDeUso = new ConsultarAutorizacionVigente(repoCuentas, repoSesiones, resolvedorEmpresa, reloj);
+
+            // Permisos derivados en el guard para Administrador según D-01
+            const permisosAdministrador = ['ACC-UC-001', 'ACC-UC-003', 'CUL-UC-002', 'CUL-UC-012', 'CUL-UC-013'];
+            const contexto: ContextoSolicitud = {
+                solicitudId: 'sol-cul-1',
+                actorId: CUENTA_ID,
+                roles: ['ADMINISTRADOR'],
+                empresaId: EMPRESA_ID,
+                sesionId: SESION_ID,
+                permisos: permisosAdministrador,
+            };
+
+            const resultado = await casoDeUso.ejecutar(contexto);
+
+            // Verificación de propagación exacta
+            expect(resultado.permisos).toEqual(expect.arrayContaining(['CUL-UC-002', 'CUL-UC-012', 'CUL-UC-013']));
+            expect(resultado.permisos).not.toContain('CUL-UC-001');
+
+            // Separación estricta entre permiso y alcance (D-04):
+            // La presencia de permisos CUL no altera el alcance (alcance undefined para Administrador) ni expande los límites de Empresa
+            expect(resultado.empresaId).toBe(EMPRESA_ID);
+            expect(resultado.alcance).toBeUndefined();
+        });
+
+        it('la derivación dinámica de permisos cambia inmediatamente al cambiar los roles (D-03)', async () => {
+            const sesion = SesionEmpresa.crear({
+                id: SESION_ID,
+                cuentaEmpresaId: CUENTA_ID,
+                empresaId: EMPRESA_ID,
+                canal: CanalAcceso.WEB,
+                creadaEn: AHORA,
+                venceEn: EN_30_DIAS,
+                hashTokenRenovacion: 'hash_refresh',
+                familiaId: 'familia-1',
+            });
+            repoSesiones.buscarPorId.mockResolvedValue(sesion);
+
+            const casoDeUso = new ConsultarAutorizacionVigente(repoCuentas, repoSesiones, resolvedorEmpresa, reloj);
+
+            // Simula cuenta con rol EMPLEADO
+            const cuentaEmpleado = CuentaEmpresa.crear({
+                id: CUENTA_ID,
+                empresaId: EMPRESA_ID,
+                empleadoId: '019313ea-1111-7000-8000-000000000099',
+                correoAcceso: CorreoAcceso.crear('emp@yerba.com'),
+                credencialHash: '$hash',
+                accesoWeb: true,
+                accesoMovil: false,
+                roles: [RolCodigo.EMPLEADO],
+            });
+            repoCuentas.buscarPorId.mockResolvedValueOnce(cuentaEmpleado);
+
+            const contextoEmpleado: ContextoSolicitud = {
+                solicitudId: 'sol-emp-1',
+                actorId: CUENTA_ID,
+                roles: ['EMPLEADO'],
+                empresaId: EMPRESA_ID,
+                sesionId: SESION_ID,
+                permisos: ['ACC-UC-003'], // sin permisos CUL
+            };
+
+            const resultado = await casoDeUso.ejecutar(contextoEmpleado);
+            expect(resultado.roles).toEqual([RolCodigo.EMPLEADO]);
+            expect(resultado.permisos).not.toContain('CUL-UC-001');
+            expect(resultado.permisos).not.toContain('CUL-UC-002');
+            expect(resultado.permisos).not.toContain('CUL-UC-012');
+            expect(resultado.permisos).not.toContain('CUL-UC-013');
+        });
     });
 
     describe('ACC-UC-009 — RenovarSesion', () => {
