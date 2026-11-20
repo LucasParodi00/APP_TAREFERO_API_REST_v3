@@ -244,8 +244,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 |---|---|---|---|
 | T01 | 1f3783e | Completada | Enumeraciones, errores RFC 9457 y objetos de valor con normalización y esquemas de validación seguros |
 | T02 | 4d926f6 | Completada | Raíces Cultivo y Variedad con normalización, pertenencia, inactivación y prohibición de borrado histórico |
-| T03 | | Completada | PerfilCultivo, VersionPerfilCultivo y CampoPerfil con precedencia, tipos, inmutabilidad y validaciones |
-| T04–T18 | | Pendiente | |
+| T03 | 9c13f0d | Completada | PerfilCultivo, VersionPerfilCultivo y CampoPerfil con precedencia, tipos, inmutabilidad y validaciones |
+| T04 | | Completada | Habilitaciones de Cultivo y Variedad por Empresa condicionadas e historia inalterable |
+| T05–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
