@@ -13,3 +13,7 @@ export * from './crear-version-perfil.caso-de-uso';
 export * from './modificar-borrador-perfil.caso-de-uso';
 export * from './publicar-version-perfil.caso-de-uso';
 export * from './inactivar-version-perfil.caso-de-uso';
+export * from './crear-estado-fenologico.caso-de-uso';
+export * from './modificar-estado-fenologico.caso-de-uso';
+export * from './reordenar-estados-fenologicos.caso-de-uso';
+export * from './inactivar-estado-fenologico.caso-de-uso';

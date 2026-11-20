@@ -6,3 +6,4 @@ export * from './consulta-estados-fenologicos.puerto';
 export * from './listar-habilitaciones-productivas.caso-de-uso';
 export * from './consultar-perfil.caso-de-uso';
 export * from './listar-perfiles.caso-de-uso';
+export * from './listar-estados-fenologicos.caso-de-uso';

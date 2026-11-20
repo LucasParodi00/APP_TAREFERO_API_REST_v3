@@ -251,8 +251,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T07 | 296488b | Completada | Comandos de administración de catálogo global de Cultivos y Variedades (CUL-UC-001) |
 | T08 | 404094c | Completada | Administración de habilitaciones por Empresa (CUL-UC-012) |
 | T09 | dde9121 | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
-| T10 | [commit] | Completada | Edición de BORRADOR, publicación e inactivación de versiones (CUL-UC-002) |
-| T11–T18 | | Pendiente | |
+| T10 | 8779b2a | Completada | Edición de BORRADOR, publicación e inactivación de versiones (CUL-UC-002) |
+| T11 | [commit] | Completada | Administración y consulta del catálogo de Estados fenológicos (CUL-UC-013) |
+| T12–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
