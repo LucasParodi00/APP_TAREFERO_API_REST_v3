@@ -252,8 +252,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T08 | 404094c | Completada | Administración de habilitaciones por Empresa (CUL-UC-012) |
 | T09 | dde9121 | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
 | T10 | 8779b2a | Completada | Edición de BORRADOR, publicación e inactivación de versiones (CUL-UC-002) |
-| T11 | [commit] | Completada | Administración y consulta del catálogo de Estados fenológicos (CUL-UC-013) |
-| T12–T18 | | Pendiente | |
+| T11 | abf3085 | Completada | Administración y consulta del catálogo de Estados fenológicos (CUL-UC-013) |
+| T12 | [commit] | Completada | Integración de transacción e idempotencia en escrituras |
+| T13–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
