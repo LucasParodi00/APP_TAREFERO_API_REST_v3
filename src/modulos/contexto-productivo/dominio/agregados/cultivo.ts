@@ -9,10 +9,12 @@ export interface PropiedadesCultivo {
     nombre: NombreCultivo;
     descripcion?: string | null;
     estado?: EstadoCultivo;
+    fechaCreacion?: Date;
+    fechaActualizacion?: Date;
 }
 
 export interface ModificarCultivoParams {
-    nombre: NombreCultivo;
+    nombre?: NombreCultivo;
     descripcion?: string | null;
 }
 
@@ -22,6 +24,8 @@ export class Cultivo {
     private _nombre: NombreCultivo;
     private _descripcion: string | null;
     private _estado: EstadoCultivo;
+    private readonly _fechaCreacion: Date;
+    private _fechaActualizacion: Date;
 
     private constructor(props: PropiedadesCultivo) {
         this._id = props.id;
@@ -29,6 +33,8 @@ export class Cultivo {
         this._nombre = props.nombre;
         this._descripcion = props.descripcion ? props.descripcion.trim() : null;
         this._estado = props.estado ?? EstadoCultivo.ACTIVO;
+        this._fechaCreacion = props.fechaCreacion ?? new Date();
+        this._fechaActualizacion = props.fechaActualizacion ?? new Date();
 
         if (this._descripcion && this._descripcion.length > 1000) {
             throw new ErrorCultivoDuplicado('La descripción del cultivo no puede superar los 1000 caracteres.');
@@ -63,6 +69,14 @@ export class Cultivo {
         return this._estado;
     }
 
+    public get fechaCreacion(): Date {
+        return this._fechaCreacion;
+    }
+
+    public get fechaActualizacion(): Date {
+        return this._fechaActualizacion;
+    }
+
     public estaActivo(): boolean {
         return this._estado === EstadoCultivo.ACTIVO;
     }
@@ -73,16 +87,21 @@ export class Cultivo {
         if (desc && desc.length > 1000) {
             throw new ErrorCultivoDuplicado('La descripción del cultivo no puede superar los 1000 caracteres.');
         }
-        this._nombre = params.nombre;
+        if (params.nombre) {
+            this._nombre = params.nombre;
+        }
         this._descripcion = desc;
+        this._fechaActualizacion = new Date();
     }
 
     public inactivar(): void {
         this._estado = EstadoCultivo.INACTIVO;
+        this._fechaActualizacion = new Date();
     }
 
     public reactivar(): void {
         this._estado = EstadoCultivo.ACTIVO;
+        this._fechaActualizacion = new Date();
     }
 
     public validarEliminacion(tieneReferenciasHistoricas: boolean): void {

@@ -10,10 +10,12 @@ export interface PropiedadesVariedad {
     nombre: NombreVariedad;
     descripcion?: string | null;
     estado?: EstadoVariedad;
+    fechaCreacion?: Date;
+    fechaActualizacion?: Date;
 }
 
 export interface ModificarVariedadParams {
-    nombre: NombreVariedad;
+    nombre?: NombreVariedad;
     descripcion?: string | null;
 }
 
@@ -24,6 +26,8 @@ export class Variedad {
     private _nombre: NombreVariedad;
     private _descripcion: string | null;
     private _estado: EstadoVariedad;
+    private readonly _fechaCreacion: Date;
+    private _fechaActualizacion: Date;
 
     private constructor(props: PropiedadesVariedad) {
         this._id = props.id;
@@ -32,6 +36,8 @@ export class Variedad {
         this._nombre = props.nombre;
         this._descripcion = props.descripcion ? props.descripcion.trim() : null;
         this._estado = props.estado ?? EstadoVariedad.ACTIVA;
+        this._fechaCreacion = props.fechaCreacion ?? new Date();
+        this._fechaActualizacion = props.fechaActualizacion ?? new Date();
 
         if (this._descripcion && this._descripcion.length > 1000) {
             throw new ErrorVariedadInvalida('La descripción de la variedad no puede superar los 1000 caracteres.');
@@ -70,6 +76,14 @@ export class Variedad {
         return this._estado;
     }
 
+    public get fechaCreacion(): Date {
+        return this._fechaCreacion;
+    }
+
+    public get fechaActualizacion(): Date {
+        return this._fechaActualizacion;
+    }
+
     public estaActiva(): boolean {
         return this._estado === EstadoVariedad.ACTIVA;
     }
@@ -84,16 +98,21 @@ export class Variedad {
         if (desc && desc.length > 1000) {
             throw new ErrorVariedadInvalida('La descripción de la variedad no puede superar los 1000 caracteres.');
         }
-        this._nombre = params.nombre;
+        if (params.nombre) {
+            this._nombre = params.nombre;
+        }
         this._descripcion = desc;
+        this._fechaActualizacion = new Date();
     }
 
     public inactivar(): void {
         this._estado = EstadoVariedad.INACTIVA;
+        this._fechaActualizacion = new Date();
     }
 
     public reactivar(): void {
         this._estado = EstadoVariedad.ACTIVA;
+        this._fechaActualizacion = new Date();
     }
 
     public validarEliminacion(tieneReferenciasHistoricas: boolean): void {
