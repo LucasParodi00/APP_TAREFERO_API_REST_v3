@@ -249,8 +249,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T05 | 4ff93b4 | Completada | EstadoFenologico con pertenencia, código inalterable, orden positivo, vigencia y prohibición de borrado |
 | T06 | 6181fa8 | Completada | Repositorios, consultas paginadas, modelos de lectura y puertos consumidores para EMP, TER e INV/ADR-0015 |
 | T07 | 296488b | Completada | Comandos de administración de catálogo global de Cultivos y Variedades (CUL-UC-001) |
-| T08 | [commit] | Completada | Administración de habilitaciones por Empresa (CUL-UC-012) |
-| T09–T18 | | Pendiente | |
+| T08 | 404094c | Completada | Administración de habilitaciones por Empresa (CUL-UC-012) |
+| T09 | [commit] | Completada | Creación y consulta de Perfiles y versiones (CUL-UC-002) |
+| T10–T18 | | Pendiente | |
 
 ## 9. Evidencia
 
