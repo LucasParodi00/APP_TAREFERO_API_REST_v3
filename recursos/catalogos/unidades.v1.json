@@ -1,0 +1,79 @@
+[
+  {
+    "id": "01a20d79-0203-7748-bc3e-c767c59929db",
+    "codigo": "KILOGRAMO",
+    "simbolo": "kg",
+    "magnitud": "MASA",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-e37ca5ecbf36",
+    "codigo": "GRAMO",
+    "simbolo": "g",
+    "magnitud": "MASA",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-e78c1f3958dd",
+    "codigo": "TONELADA",
+    "simbolo": "t",
+    "magnitud": "MASA",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-eb8ae9de4aef",
+    "codigo": "LITRO",
+    "simbolo": "L",
+    "magnitud": "VOLUMEN",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-ed821b8da487",
+    "codigo": "MILILITRO",
+    "simbolo": "mL",
+    "magnitud": "VOLUMEN",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-f2213aa3a1ff",
+    "codigo": "METRO_CUBICO",
+    "simbolo": "m³",
+    "magnitud": "VOLUMEN",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-f4164702bb85",
+    "codigo": "HECTAREA",
+    "simbolo": "ha",
+    "magnitud": "SUPERFICIE",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-f9b837ba307c",
+    "codigo": "METRO_CUADRADO",
+    "simbolo": "m²",
+    "magnitud": "SUPERFICIE",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f80-ff080d67af11",
+    "codigo": "METRO",
+    "simbolo": "m",
+    "magnitud": "LONGITUD",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f81-015b5fb5a858",
+    "codigo": "CENTIMETRO",
+    "simbolo": "cm",
+    "magnitud": "LONGITUD",
+    "estado": "ACTIVA"
+  },
+  {
+    "id": "01a20d79-0207-729e-9f81-07f37fbd54bd",
+    "codigo": "UNIDAD",
+    "simbolo": "u",
+    "magnitud": "CONTEO",
+    "estado": "ACTIVA"
+  }
+]
