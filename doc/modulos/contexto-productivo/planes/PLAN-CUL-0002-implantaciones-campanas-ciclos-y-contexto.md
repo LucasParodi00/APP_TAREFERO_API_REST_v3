@@ -163,9 +163,9 @@ approved_by: "Parodi Lucas — 2026-11-24"
 | T07 | `efc5552` | Completada | TDD aplicación pasando 3/3 tests (finalizar ciclo) |
 | T08 | `c805d50` | Completada | TDD aplicación pasando 7/7 tests (consultas y listados) |
 | T09 | `f5dffb8` | Completada | TDD aplicación pasando 4/4 tests (ResolvedorContextoProductivoPublico) |
-| T10 | En commit | Completada | TDD persistencia pasando 2/2 tests (entidades TypeORM y migración) |
-| T11 | | En curso | Fase 3 |
-| T12 | | Pendiente | Fase 3 |
+| T10 | `92489e0` | Completada | TDD persistencia pasando 2/2 tests (entidades TypeORM y migración) |
+| T11 | En commit | Completada | TDD persistencia pasando 7/7 tests (repositorios y consultas TypeORM) |
+| T12 | | En curso | Fase 3 |
 | T13 | | Pendiente | Fase 3 |
 | T14 | | Pendiente | Fase 3 |
 | T15 | | Pendiente | Fase 3 |

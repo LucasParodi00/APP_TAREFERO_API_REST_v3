@@ -4,3 +4,6 @@ export * from './repositorio-perfiles-cultivo.typeorm';
 export * from './repositorio-habilitaciones-cultivo.typeorm';
 export * from './repositorio-habilitaciones-variedad.typeorm';
 export * from './repositorio-estados-fenologicos.typeorm';
+export * from './repositorio-implantaciones.typeorm';
+export * from './repositorio-campanas.typeorm';
+export * from './repositorio-ciclos-productivos.typeorm';
