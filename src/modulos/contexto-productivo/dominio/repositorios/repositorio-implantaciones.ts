@@ -2,6 +2,7 @@ import { IdentificadorUuid } from '../../../../comun/dominio';
 import { Implantacion } from '../agregados/implantacion';
 
 export const REPOSITORIO_IMPLANTACIONES = Symbol('REPOSITORIO_IMPLANTACIONES');
+export const TOKEN_REPOSITORIO_IMPLANTACIONES = REPOSITORIO_IMPLANTACIONES;
 
 export interface RepositorioImplantaciones {
     guardar(implantacion: Implantacion): Promise<void>;

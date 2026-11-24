@@ -16,6 +16,10 @@ import {
     ControladorHabilitaciones,
     ControladorPerfiles,
     ControladorEstadosFenologicos,
+    ControladorImplantaciones,
+    ControladorCampanas,
+    ControladorCiclosProductivos,
+    ControladorContextoProductivo,
 } from './presentacion/controladores';
 
 // Comandos
@@ -39,6 +43,14 @@ import {
     ModificarEstadoFenologicoCasoDeUso,
     ReordenarEstadosFenologicosCasoDeUso,
     InactivarEstadoFenologicoCasoDeUso,
+    RegistrarImplantacionCasoDeUso,
+    FinalizarImplantacionCasoDeUso,
+    PrepararCampanaCasoDeUso,
+    ActivarCampanaCasoDeUso,
+    AmpliarAlcanceCampanaCasoDeUso,
+    CerrarCampanaCasoDeUso,
+    ReabrirCampanaCasoDeUso,
+    FinalizarCicloProductivoCasoDeUso,
 } from './aplicacion/comandos';
 
 // Consultas
@@ -47,16 +59,28 @@ import {
     ConsultarPerfilCasoDeUso,
     ListarPerfilesCasoDeUso,
     ListarEstadosFenologicosCasoDeUso,
+    ConsultarImplantacionCasoDeUso,
+    ListarImplantacionesCasoDeUso,
+    ConsultarCampanaCasoDeUso,
+    ListarCampanasCasoDeUso,
+    ConsultarCicloProductivoCasoDeUso,
+    ResolverContextoProductivoCasoDeUso,
     TOKEN_CONSULTA_CULTIVOS,
     TOKEN_CONSULTA_VARIEDADES,
     TOKEN_CONSULTA_PERFILES,
     TOKEN_CONSULTA_HABILITACIONES,
     TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+    TOKEN_CONSULTA_IMPLANTACIONES,
+    TOKEN_CONSULTA_CAMPANAS,
+    TOKEN_CONSULTA_CICLOS_PRODUCTIVOS,
     ConsultaCultivos,
     ConsultaVariedades,
     ConsultaPerfiles,
     ConsultaHabilitaciones,
     ConsultaEstadosFenologicos,
+    ConsultaImplantaciones,
+    ConsultaCampanas,
+    ConsultaCiclosProductivos,
 } from './aplicacion/consultas';
 
 // Servicios / Coordinadores
@@ -70,25 +94,39 @@ import {
     TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO,
     TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD,
     TOKEN_REPOSITORIO_ESTADOS_FENOLOGICOS,
+    TOKEN_REPOSITORIO_IMPLANTACIONES,
+    TOKEN_REPOSITORIO_CAMPANAS,
+    TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS,
     RepositorioCultivos,
     RepositorioVariedades,
     RepositorioPerfilesCultivo,
     RepositorioHabilitacionesCultivo,
     RepositorioHabilitacionesVariedad,
     RepositorioEstadosFenologicos,
+    RepositorioImplantaciones,
+    RepositorioCampanas,
+    RepositorioCiclosProductivos,
 } from './dominio/repositorios';
 
 import {
     TOKEN_VERIFICADOR_EMPRESA,
     TOKEN_VERIFICADOR_LOTE,
     TOKEN_RESOLVEDOR_UNIDAD,
+    TOKEN_SERVICIO_LOTES_TERRITORIO,
+    TOKEN_RESOLVEDOR_CONTEXTO_PRODUCTIVO_PUBLICO,
     VerificadorEmpresa,
     VerificadorLote,
     ResolvedorUnidad,
+    ServicioLotesTerritorio,
 } from './aplicacion/puertos';
 
 // Adaptadores e Infraestructura
-import { AdaptadorVerificadorEmpresa, AdaptadorVerificadorLote, AdaptadorResolvedorUnidad } from './infraestructura/adaptadores';
+import {
+    AdaptadorVerificadorEmpresa,
+    AdaptadorVerificadorLote,
+    AdaptadorResolvedorUnidad,
+    AdaptadorServicioLotesTerritorio,
+} from './infraestructura/adaptadores';
 
 import {
     CultivoTypeOrmEntity,
@@ -99,6 +137,9 @@ import {
     HabilitacionCultivoEmpresaTypeOrmEntity,
     HabilitacionVariedadEmpresaTypeOrmEntity,
     EstadoFenologicoTypeOrmEntity,
+    ImplantacionTypeOrmEntity,
+    CampanaTypeOrmEntity,
+    CicloProductivoTypeOrmEntity,
     RepositorioCultivosTypeOrm,
     ConsultaCultivosTypeOrm,
     RepositorioVariedadesTypeOrm,
@@ -110,6 +151,12 @@ import {
     RepositorioHabilitacionesVariedadTypeOrm,
     RepositorioEstadosFenologicosTypeOrm,
     ConsultaEstadosFenologicosTypeOrm,
+    RepositorioImplantacionesTypeOrm,
+    ConsultaImplantacionesTypeOrm,
+    RepositorioCampanasTypeOrm,
+    ConsultaCampanasTypeOrm,
+    RepositorioCiclosProductivosTypeOrm,
+    ConsultaCiclosProductivosTypeOrm,
 } from './infraestructura/persistencia';
 
 @Module({
@@ -120,6 +167,10 @@ import {
         ControladorHabilitaciones,
         ControladorPerfiles,
         ControladorEstadosFenologicos,
+        ControladorImplantaciones,
+        ControladorCampanas,
+        ControladorCiclosProductivos,
+        ControladorContextoProductivo,
     ],
     providers: [
         GeneradorUuidV7,
@@ -165,6 +216,24 @@ import {
                 new RepositorioEstadosFenologicosTypeOrm(dataSource.getRepository(EstadoFenologicoTypeOrmEntity)),
             inject: [DataSource],
         },
+        {
+            provide: TOKEN_REPOSITORIO_IMPLANTACIONES,
+            useFactory: (dataSource: DataSource): RepositorioImplantaciones =>
+                new RepositorioImplantacionesTypeOrm(dataSource.getRepository(ImplantacionTypeOrmEntity)),
+            inject: [DataSource],
+        },
+        {
+            provide: TOKEN_REPOSITORIO_CAMPANAS,
+            useFactory: (dataSource: DataSource): RepositorioCampanas =>
+                new RepositorioCampanasTypeOrm(dataSource.getRepository(CampanaTypeOrmEntity)),
+            inject: [DataSource],
+        },
+        {
+            provide: TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS,
+            useFactory: (dataSource: DataSource): RepositorioCiclosProductivos =>
+                new RepositorioCiclosProductivosTypeOrm(dataSource.getRepository(CicloProductivoTypeOrmEntity)),
+            inject: [DataSource],
+        },
 
         // Consultas TypeORM
         {
@@ -203,6 +272,24 @@ import {
                 new ConsultaEstadosFenologicosTypeOrm(dataSource.getRepository(EstadoFenologicoTypeOrmEntity)),
             inject: [DataSource],
         },
+        {
+            provide: TOKEN_CONSULTA_IMPLANTACIONES,
+            useFactory: (dataSource: DataSource): ConsultaImplantaciones =>
+                new ConsultaImplantacionesTypeOrm(dataSource.getRepository(ImplantacionTypeOrmEntity)),
+            inject: [DataSource],
+        },
+        {
+            provide: TOKEN_CONSULTA_CAMPANAS,
+            useFactory: (dataSource: DataSource): ConsultaCampanas =>
+                new ConsultaCampanasTypeOrm(dataSource.getRepository(CampanaTypeOrmEntity)),
+            inject: [DataSource],
+        },
+        {
+            provide: TOKEN_CONSULTA_CICLOS_PRODUCTIVOS,
+            useFactory: (dataSource: DataSource): ConsultaCiclosProductivos =>
+                new ConsultaCiclosProductivosTypeOrm(dataSource.getRepository(CicloProductivoTypeOrmEntity)),
+            inject: [DataSource],
+        },
 
         // Adaptadores
         {
@@ -219,6 +306,12 @@ import {
         {
             provide: TOKEN_RESOLVEDOR_UNIDAD,
             useClass: AdaptadorResolvedorUnidad,
+        },
+        {
+            provide: TOKEN_SERVICIO_LOTES_TERRITORIO,
+            useFactory: (resolvedorLote: ResolvedorLotePublico): ServicioLotesTerritorio =>
+                new AdaptadorServicioLotesTerritorio(resolvedorLote),
+            inject: [TOKEN_RESOLVEDOR_LOTE_PUBLICO],
         },
 
         // Casos de Uso Comandos Cultivos & Variedades
@@ -419,6 +512,146 @@ import {
             inject: [TOKEN_CONSULTA_ESTADOS_FENOLOGICOS],
         },
 
+        // Casos de Uso Comandos Implantaciones, Campañas y Ciclos (PLAN-CUL-0002)
+        {
+            provide: RegistrarImplantacionCasoDeUso,
+            useFactory: (
+                repoImp: RepositorioImplantaciones,
+                repoHabCult: RepositorioHabilitacionesCultivo,
+                repoHabVar: RepositorioHabilitacionesVariedad,
+                servLotes: ServicioLotesTerritorio,
+                gen: GeneradorUuidV7,
+            ): RegistrarImplantacionCasoDeUso =>
+                new RegistrarImplantacionCasoDeUso(repoImp, repoHabCult, repoHabVar, servLotes, gen),
+            inject: [
+                TOKEN_REPOSITORIO_IMPLANTACIONES,
+                TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO,
+                TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD,
+                TOKEN_SERVICIO_LOTES_TERRITORIO,
+                GeneradorUuidV7,
+            ],
+        },
+        {
+            provide: FinalizarImplantacionCasoDeUso,
+            useFactory: (repoImp: RepositorioImplantaciones): FinalizarImplantacionCasoDeUso =>
+                new FinalizarImplantacionCasoDeUso(repoImp),
+            inject: [TOKEN_REPOSITORIO_IMPLANTACIONES],
+        },
+        {
+            provide: PrepararCampanaCasoDeUso,
+            useFactory: (
+                repoCamp: RepositorioCampanas,
+                repoImp: RepositorioImplantaciones,
+                servLotes: ServicioLotesTerritorio,
+                gen: GeneradorUuidV7,
+            ): PrepararCampanaCasoDeUso => new PrepararCampanaCasoDeUso(repoCamp, repoImp, servLotes, gen),
+            inject: [
+                TOKEN_REPOSITORIO_CAMPANAS,
+                TOKEN_REPOSITORIO_IMPLANTACIONES,
+                TOKEN_SERVICIO_LOTES_TERRITORIO,
+                GeneradorUuidV7,
+            ],
+        },
+        {
+            provide: ActivarCampanaCasoDeUso,
+            useFactory: (repoCamp: RepositorioCampanas, repoCiclos: RepositorioCiclosProductivos): ActivarCampanaCasoDeUso =>
+                new ActivarCampanaCasoDeUso(repoCamp, repoCiclos),
+            inject: [TOKEN_REPOSITORIO_CAMPANAS, TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS],
+        },
+        {
+            provide: AmpliarAlcanceCampanaCasoDeUso,
+            useFactory: (
+                repoCamp: RepositorioCampanas,
+                repoImp: RepositorioImplantaciones,
+                repoCiclos: RepositorioCiclosProductivos,
+                servLotes: ServicioLotesTerritorio,
+                gen: GeneradorUuidV7,
+            ): AmpliarAlcanceCampanaCasoDeUso =>
+                new AmpliarAlcanceCampanaCasoDeUso(repoCamp, repoImp, repoCiclos, servLotes, gen),
+            inject: [
+                TOKEN_REPOSITORIO_CAMPANAS,
+                TOKEN_REPOSITORIO_IMPLANTACIONES,
+                TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS,
+                TOKEN_SERVICIO_LOTES_TERRITORIO,
+                GeneradorUuidV7,
+            ],
+        },
+        {
+            provide: CerrarCampanaCasoDeUso,
+            useFactory: (repoCamp: RepositorioCampanas, repoCiclos: RepositorioCiclosProductivos): CerrarCampanaCasoDeUso =>
+                new CerrarCampanaCasoDeUso(repoCamp, repoCiclos),
+            inject: [TOKEN_REPOSITORIO_CAMPANAS, TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS],
+        },
+        {
+            provide: ReabrirCampanaCasoDeUso,
+            useFactory: (repoCamp: RepositorioCampanas): ReabrirCampanaCasoDeUso => new ReabrirCampanaCasoDeUso(repoCamp),
+            inject: [TOKEN_REPOSITORIO_CAMPANAS],
+        },
+        {
+            provide: FinalizarCicloProductivoCasoDeUso,
+            useFactory: (
+                repoCamp: RepositorioCampanas,
+                repoCiclos: RepositorioCiclosProductivos,
+            ): FinalizarCicloProductivoCasoDeUso => new FinalizarCicloProductivoCasoDeUso(repoCamp, repoCiclos),
+            inject: [TOKEN_REPOSITORIO_CAMPANAS, TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS],
+        },
+
+        // Casos de Uso Consultas Implantaciones, Campañas y Ciclos
+        {
+            provide: ConsultarImplantacionCasoDeUso,
+            useFactory: (consImp: ConsultaImplantaciones): ConsultarImplantacionCasoDeUso =>
+                new ConsultarImplantacionCasoDeUso(consImp),
+            inject: [TOKEN_CONSULTA_IMPLANTACIONES],
+        },
+        {
+            provide: ListarImplantacionesCasoDeUso,
+            useFactory: (consImp: ConsultaImplantaciones): ListarImplantacionesCasoDeUso =>
+                new ListarImplantacionesCasoDeUso(consImp),
+            inject: [TOKEN_CONSULTA_IMPLANTACIONES],
+        },
+        {
+            provide: ConsultarCampanaCasoDeUso,
+            useFactory: (consCamp: ConsultaCampanas): ConsultarCampanaCasoDeUso => new ConsultarCampanaCasoDeUso(consCamp),
+            inject: [TOKEN_CONSULTA_CAMPANAS],
+        },
+        {
+            provide: ListarCampanasCasoDeUso,
+            useFactory: (consCamp: ConsultaCampanas): ListarCampanasCasoDeUso => new ListarCampanasCasoDeUso(consCamp),
+            inject: [TOKEN_CONSULTA_CAMPANAS],
+        },
+        {
+            provide: ConsultarCicloProductivoCasoDeUso,
+            useFactory: (consCiclos: ConsultaCiclosProductivos): ConsultarCicloProductivoCasoDeUso =>
+                new ConsultarCicloProductivoCasoDeUso(consCiclos),
+            inject: [TOKEN_CONSULTA_CICLOS_PRODUCTIVOS],
+        },
+
+        // Servicio / Puerto Público de Contexto Productivo (CUL-UC-011)
+        {
+            provide: ResolverContextoProductivoCasoDeUso,
+            useFactory: (
+                consImp: ConsultaImplantaciones,
+                consCamp: ConsultaCampanas,
+                consCiclos: ConsultaCiclosProductivos,
+                consCult: ConsultaCultivos,
+                consEst: ConsultaEstadosFenologicos,
+                consPerf: ConsultaPerfiles,
+            ): ResolverContextoProductivoCasoDeUso =>
+                new ResolverContextoProductivoCasoDeUso(consImp, consCamp, consCiclos, consCult, consEst, consPerf),
+            inject: [
+                TOKEN_CONSULTA_IMPLANTACIONES,
+                TOKEN_CONSULTA_CAMPANAS,
+                TOKEN_CONSULTA_CICLOS_PRODUCTIVOS,
+                TOKEN_CONSULTA_CULTIVOS,
+                TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+                TOKEN_CONSULTA_PERFILES,
+            ],
+        },
+        {
+            provide: TOKEN_RESOLVEDOR_CONTEXTO_PRODUCTIVO_PUBLICO,
+            useExisting: ResolverContextoProductivoCasoDeUso,
+        },
+
         // Coordinador de Escrituras
         {
             provide: CoordinadorEscriturasContextoProductivo,
@@ -500,14 +733,23 @@ import {
         TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO,
         TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD,
         TOKEN_REPOSITORIO_ESTADOS_FENOLOGICOS,
+        TOKEN_REPOSITORIO_IMPLANTACIONES,
+        TOKEN_REPOSITORIO_CAMPANAS,
+        TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS,
         TOKEN_CONSULTA_CULTIVOS,
         TOKEN_CONSULTA_VARIEDADES,
         TOKEN_CONSULTA_PERFILES,
         TOKEN_CONSULTA_HABILITACIONES,
         TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+        TOKEN_CONSULTA_IMPLANTACIONES,
+        TOKEN_CONSULTA_CAMPANAS,
+        TOKEN_CONSULTA_CICLOS_PRODUCTIVOS,
         TOKEN_VERIFICADOR_EMPRESA,
         TOKEN_VERIFICADOR_LOTE,
         TOKEN_RESOLVEDOR_UNIDAD,
+        TOKEN_SERVICIO_LOTES_TERRITORIO,
+        TOKEN_RESOLVEDOR_CONTEXTO_PRODUCTIVO_PUBLICO,
+        ResolverContextoProductivoCasoDeUso,
         CoordinadorEscriturasContextoProductivo,
     ],
 })

@@ -2,6 +2,7 @@ import { IdentificadorUuid } from '../../../../comun/dominio';
 import { Campana } from '../agregados/campana';
 
 export const REPOSITORIO_CAMPANAS = Symbol('REPOSITORIO_CAMPANAS');
+export const TOKEN_REPOSITORIO_CAMPANAS = REPOSITORIO_CAMPANAS;
 
 export interface RepositorioCampanas {
     guardar(campana: Campana): Promise<void>;

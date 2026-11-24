@@ -8,6 +8,10 @@ import {
     ControladorHabilitaciones,
     ControladorPerfiles,
     ControladorEstadosFenologicos,
+    ControladorImplantaciones,
+    ControladorCampanas,
+    ControladorCiclosProductivos,
+    ControladorContextoProductivo,
 } from '../../presentacion/controladores';
 import {
     TOKEN_REPOSITORIO_CULTIVOS,
@@ -16,6 +20,9 @@ import {
     TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO,
     TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD,
     TOKEN_REPOSITORIO_ESTADOS_FENOLOGICOS,
+    TOKEN_REPOSITORIO_IMPLANTACIONES,
+    TOKEN_REPOSITORIO_CAMPANAS,
+    TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS,
 } from '../../dominio/repositorios';
 import {
     TOKEN_CONSULTA_CULTIVOS,
@@ -23,8 +30,17 @@ import {
     TOKEN_CONSULTA_PERFILES,
     TOKEN_CONSULTA_HABILITACIONES,
     TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+    TOKEN_CONSULTA_IMPLANTACIONES,
+    TOKEN_CONSULTA_CAMPANAS,
+    TOKEN_CONSULTA_CICLOS_PRODUCTIVOS,
 } from '../../aplicacion/consultas';
-import { TOKEN_VERIFICADOR_EMPRESA, TOKEN_VERIFICADOR_LOTE, TOKEN_RESOLVEDOR_UNIDAD } from '../../aplicacion/puertos';
+import {
+    TOKEN_VERIFICADOR_EMPRESA,
+    TOKEN_VERIFICADOR_LOTE,
+    TOKEN_RESOLVEDOR_UNIDAD,
+    TOKEN_SERVICIO_LOTES_TERRITORIO,
+    TOKEN_RESOLVEDOR_CONTEXTO_PRODUCTIVO_PUBLICO,
+} from '../../aplicacion/puertos';
 import { RESOLVEDOR_EMPRESA_PUBLICO } from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
 import { TOKEN_RESOLVEDOR_LOTE_PUBLICO } from '../../../territorio/aplicacion/puertos';
 import { UNIDAD_TRANSACCIONAL } from '../../../../comun/aplicacion/puertos/unidad-transaccional.puerto';
@@ -97,12 +113,16 @@ describe('T17 — ContextoProductivoModule Composición', () => {
         }).compile();
     });
 
-    it('debe instanciar los 5 controladores correctamente', () => {
+    it('debe instanciar los controladores correctamente', () => {
         expect(moduleRef.get(ControladorCultivos)).toBeDefined();
         expect(moduleRef.get(ControladorVariedades)).toBeDefined();
         expect(moduleRef.get(ControladorHabilitaciones)).toBeDefined();
         expect(moduleRef.get(ControladorPerfiles)).toBeDefined();
         expect(moduleRef.get(ControladorEstadosFenologicos)).toBeDefined();
+        expect(moduleRef.get(ControladorImplantaciones)).toBeDefined();
+        expect(moduleRef.get(ControladorCampanas)).toBeDefined();
+        expect(moduleRef.get(ControladorCiclosProductivos)).toBeDefined();
+        expect(moduleRef.get(ControladorContextoProductivo)).toBeDefined();
     });
 
     it('debe registrar todos los tokens de repositorios de dominio', () => {
@@ -112,6 +132,9 @@ describe('T17 — ContextoProductivoModule Composición', () => {
         expect(moduleRef.get(TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO)).toBeDefined();
         expect(moduleRef.get(TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD)).toBeDefined();
         expect(moduleRef.get(TOKEN_REPOSITORIO_ESTADOS_FENOLOGICOS)).toBeDefined();
+        expect(moduleRef.get(TOKEN_REPOSITORIO_IMPLANTACIONES)).toBeDefined();
+        expect(moduleRef.get(TOKEN_REPOSITORIO_CAMPANAS)).toBeDefined();
+        expect(moduleRef.get(TOKEN_REPOSITORIO_CICLOS_PRODUCTIVOS)).toBeDefined();
     });
 
     it('debe registrar todos los tokens de consulta', () => {
@@ -120,11 +143,16 @@ describe('T17 — ContextoProductivoModule Composición', () => {
         expect(moduleRef.get(TOKEN_CONSULTA_PERFILES)).toBeDefined();
         expect(moduleRef.get(TOKEN_CONSULTA_HABILITACIONES)).toBeDefined();
         expect(moduleRef.get(TOKEN_CONSULTA_ESTADOS_FENOLOGICOS)).toBeDefined();
+        expect(moduleRef.get(TOKEN_CONSULTA_IMPLANTACIONES)).toBeDefined();
+        expect(moduleRef.get(TOKEN_CONSULTA_CAMPANAS)).toBeDefined();
+        expect(moduleRef.get(TOKEN_CONSULTA_CICLOS_PRODUCTIVOS)).toBeDefined();
     });
 
-    it('debe registrar los adaptadores hacia otros contextos', () => {
+    it('debe registrar los adaptadores hacia otros contextos y servicios públicos', () => {
         expect(moduleRef.get(TOKEN_VERIFICADOR_EMPRESA)).toBeDefined();
         expect(moduleRef.get(TOKEN_VERIFICADOR_LOTE)).toBeDefined();
         expect(moduleRef.get(TOKEN_RESOLVEDOR_UNIDAD)).toBeDefined();
+        expect(moduleRef.get(TOKEN_SERVICIO_LOTES_TERRITORIO)).toBeDefined();
+        expect(moduleRef.get(TOKEN_RESOLVEDOR_CONTEXTO_PRODUCTIVO_PUBLICO)).toBeDefined();
     });
 });

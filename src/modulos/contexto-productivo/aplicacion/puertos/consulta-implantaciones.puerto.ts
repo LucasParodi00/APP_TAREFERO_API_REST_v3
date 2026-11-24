@@ -1,4 +1,5 @@
 export const CONSULTA_IMPLANTACIONES = Symbol('CONSULTA_IMPLANTACIONES');
+export const TOKEN_CONSULTA_IMPLANTACIONES = CONSULTA_IMPLANTACIONES;
 
 export interface FiltrosConsultaImplantaciones {
     empresaId: string;

@@ -166,9 +166,9 @@ approved_by: "Parodi Lucas — 2026-11-24"
 | T10 | `92489e0` | Completada | TDD persistencia pasando 2/2 tests (entidades TypeORM y migración) |
 | T11 | `171ead6` | Completada | TDD persistencia pasando 7/7 tests (repositorios y consultas TypeORM) |
 | T12 | `ce64c3e` | Completada | TDD validación pasando 7/7 tests (DTOs class-validator) |
-| T13 | `PENDIENTE` | Completada | TDD presentación pasando 14/14 tests (controladores HTTP) |
-| T14 | | En curso | Fase 3 |
-| T15 | | Pendiente | Fase 3 |
+| T13 | `d64f6ef` | Completada | TDD presentación pasando 14/14 tests (controladores HTTP) |
+| T14 | `PENDIENTE` | Completada | Composición en ContextoProductivoModule y verificación de integración |
+| T15 | | En curso | Fase 3 |
 
 ## 9. Evidencia
 

@@ -1,4 +1,5 @@
 export const CONSULTA_CAMPANAS = Symbol('CONSULTA_CAMPANAS');
+export const TOKEN_CONSULTA_CAMPANAS = CONSULTA_CAMPANAS;
 
 export interface FiltrosConsultaCampanas {
     empresaId: string;
