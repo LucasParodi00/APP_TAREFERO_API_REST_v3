@@ -160,9 +160,9 @@ approved_by: "Parodi Lucas — 2026-11-24"
 | T04 | `d4d4a66` | Completada | Tokens e interfaces de repositorios y puertos validados |
 | T05 | `a9040fd` | Completada | TDD aplicación pasando 9/9 tests (registrar y finalizar) |
 | T06 | `a986941` | Completada | TDD aplicación pasando 6/6 tests (preparar, activar, ampliar, cerrar, reabrir) |
-| T07 | En commit | Completada | TDD aplicación pasando 3/3 tests (finalizar ciclo) |
-| T08 | | En curso | Fase 3 |
-| T09 | | Pendiente | Fase 3 |
+| T07 | `efc5552` | Completada | TDD aplicación pasando 3/3 tests (finalizar ciclo) |
+| T08 | En commit | Completada | TDD aplicación pasando 7/7 tests (consultas y listados) |
+| T09 | | En curso | Fase 3 |
 | T10 | | Pendiente | Fase 3 |
 | T11 | | Pendiente | Fase 3 |
 | T12 | | Pendiente | Fase 3 |
