@@ -4,7 +4,7 @@ id: PLAN-CUL-0001
 title: "Administrar catálogos, Perfiles, habilitaciones y Estados fenológicos"
 module: "CUL"
 task: CUL-TASK-002
-status: En ejecución
+status: En verificación
 mode: mayor
 created: 2026-11-18
 approved_by: "Parodi Lucas — 2026-11-20"
@@ -255,7 +255,11 @@ approved_by: "Parodi Lucas — 2026-11-20"
 | T11 | abf3085 | Completada | Administración y consulta del catálogo de Estados fenológicos (CUL-UC-013) |
 | T12 | 545c303 | Completada | Integración de transacción e idempotencia en escrituras |
 | T13 | 53049e2 | Completada | Entidades TypeORM y migración de las 8 tablas de CUL |
-| T14–T18 | | Pendiente | |
+| T14 | 741dd0b | Completada | Repositorios, consultas paginadas y mapeadores TypeORM de Cultivos, Variedades, Perfiles, Habilitaciones y Estados fenológicos |
+| T15 | 2a639ca | Completada | Crear catálogo semilla de unidades e implementar adaptadores de EMP, TER e INV |
+| T16 | f1336b2 | Completada | Implementar DTOs y controladores HTTP |
+| T17 | 0c00066 | Completada | Componer ContextoProductivoModule en app.module |
+| T18 | 7b4846e | Completada | Pruebas de aceptación integrales y cierre de fase 3 |
 
 ## 9. Evidencia
 
@@ -279,4 +283,4 @@ approved_by: "Parodi Lucas — 2026-11-20"
 - **Ítems que pasan a Implementado:** Ninguno en fase 2.
 - **Tarea que pasa a Completada:** `CUL-TASK-002`, solo después de plan ejecutado y verificado.
 - **Revisor:** sesión/agente distinto del implementador.
-- **Estado final:** Aprobado; listo para fase 3.
+- **Estado final:** En verificación; listo para fase 4.

@@ -20,7 +20,7 @@ module: "CUL"
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-001`, `CUL-UC-002`, `CUL-UC-012`, `CUL-UC-013`; `CUL-ENT-001` a `CUL-ENT-004`, `CUL-ENT-009` a `CUL-ENT-012`
 - **Depende de:** `CUL-TASK-001`; contratos de `CUL-DEP-001` y `CUL-DEP-002`; `ADR-0015` como fuente transitoria compartida de `CUL-DEP-008` hasta que `INV` adopte sus identidades
