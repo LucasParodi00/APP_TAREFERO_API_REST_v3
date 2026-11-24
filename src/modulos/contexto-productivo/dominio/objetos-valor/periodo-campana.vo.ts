@@ -3,13 +3,15 @@ import { ErrorCampanaInvalida } from '../errores';
 export class PeriodoCampana {
     private readonly _fechaInicio: string;
     private readonly _fechaFinTentativa: string;
+    private readonly _fechaFinReal: string | null;
 
-    private constructor(fechaInicio: string, fechaFinTentativa: string) {
+    private constructor(fechaInicio: string, fechaFinTentativa: string, fechaFinReal?: string | null) {
         this._fechaInicio = fechaInicio;
         this._fechaFinTentativa = fechaFinTentativa;
+        this._fechaFinReal = fechaFinReal ? fechaFinReal.trim() : null;
     }
 
-    public static crear(fechaInicioRaw: string, fechaFinTentativaRaw: string): PeriodoCampana {
+    public static crear(fechaInicioRaw: string, fechaFinTentativaRaw: string, fechaFinRealRaw?: string | null): PeriodoCampana {
         if (!fechaInicioRaw || !fechaFinTentativaRaw) {
             throw new ErrorCampanaInvalida('Las fechas de inicio y finalización tentativa son obligatorias.');
         }
@@ -26,7 +28,24 @@ export class PeriodoCampana {
             throw new ErrorCampanaInvalida('La fecha de finalización tentativa no puede ser anterior a la fecha de inicio.');
         }
 
-        return new PeriodoCampana(fInicio, fFin);
+        let fReal: string | null = null;
+        if (fechaFinRealRaw) {
+            fReal = fechaFinRealRaw.trim();
+            if (!regexIso.test(fReal)) {
+                throw new ErrorCampanaInvalida('La fecha de fin real debe tener formato YYYY-MM-DD.');
+            }
+            if (fReal < fInicio) {
+                throw new ErrorCampanaInvalida(
+                    'La fecha de cierre no puede ser anterior a la fecha de inicio de la campaña (CUL-BR-017).',
+                );
+            }
+        }
+
+        return new PeriodoCampana(fInicio, fFin, fReal);
+    }
+
+    public conFechaFinReal(fechaFinRealRaw?: string | null): PeriodoCampana {
+        return PeriodoCampana.crear(this._fechaInicio, this._fechaFinTentativa, fechaFinRealRaw);
     }
 
     public get fechaInicio(): string {
@@ -35,6 +54,10 @@ export class PeriodoCampana {
 
     public get fechaFinTentativa(): string {
         return this._fechaFinTentativa;
+    }
+
+    public get fechaFinReal(): string | null {
+        return this._fechaFinReal;
     }
 
     public validarFechaCierre(fechaCierreRaw: string): void {

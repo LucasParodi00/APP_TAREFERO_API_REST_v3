@@ -155,9 +155,9 @@ approved_by: "Parodi Lucas — 2026-11-24"
 | Tarea | Commit | Estado | Notas o desviaciones |
 |---|---|---|---|
 | T01 | `9f4a3d2` | Completada | TDD unitario pasando 19/19 tests |
-| T02 | En commit | Completada | TDD unitario pasando 6/6 tests |
-| T03 | | En curso | Fase 3 |
-| T04 | | Pendiente | Fase 3 |
+| T02 | `df3d6b6` | Completada | TDD unitario pasando 6/6 tests |
+| T03 | En commit | Completada | TDD unitario pasando 10/10 tests |
+| T04 | | En curso | Fase 3 |
 | T05 | | Pendiente | Fase 3 |
 | T06 | | Pendiente | Fase 3 |
 | T07 | | Pendiente | Fase 3 |
