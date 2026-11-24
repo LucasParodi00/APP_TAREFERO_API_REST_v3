@@ -24,3 +24,4 @@ export * from './activar-campana.caso-de-uso';
 export * from './ampliar-alcance-campana.caso-de-uso';
 export * from './cerrar-campana.caso-de-uso';
 export * from './reabrir-campana.caso-de-uso';
+export * from './finalizar-ciclo-productivo.caso-de-uso';
