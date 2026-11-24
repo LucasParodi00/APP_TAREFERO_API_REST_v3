@@ -3,3 +3,7 @@ export * from './controlador-variedades';
 export * from './controlador-habilitaciones';
 export * from './controlador-perfiles';
 export * from './controlador-estados-fenologicos';
+export * from './controlador-implantaciones';
+export * from './controlador-campanas';
+export * from './controlador-ciclos-productivos';
+export * from './controlador-contexto-productivo';
