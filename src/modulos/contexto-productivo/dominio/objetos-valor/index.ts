@@ -6,3 +6,8 @@ export * from './codigo-campo-perfil.vo';
 export * from './validacion-campo-perfil.vo';
 export * from './codigo-estado-fenologico.vo';
 export * from './orden-estado-fenologico.vo';
+export * from './superficie-hectareas.vo';
+export * from './sector-lote.vo';
+export * from './fecha-implantacion.vo';
+export * from './nombre-campana.vo';
+export * from './periodo-campana.vo';

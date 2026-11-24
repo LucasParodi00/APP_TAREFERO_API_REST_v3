@@ -6,3 +6,7 @@ export * from './destino-campo-perfil.enum';
 export * from './tipo-campo-perfil.enum';
 export * from './estado-habilitacion.enum';
 export * from './estado-fenologico.enum';
+export * from './estado-implantacion.enum';
+export * from './estado-campana.enum';
+export * from './origen-alcance-campana.enum';
+export * from './estado-ciclo-productivo.enum';

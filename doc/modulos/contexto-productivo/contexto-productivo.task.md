@@ -31,42 +31,42 @@ module: "CUL"
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En curso
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-003`, `CUL-UC-004`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`; contrato de `CUL-DEP-002`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno. El contrato con Territorio se concretará durante la planificación.
+- **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
 
 ## CUL-TASK-004 — Preparar y activar Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En curso
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-005`, `CUL-UC-006`, `CUL-UC-007`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`, `CUL-TASK-003`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno.
+- **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
 
 ## CUL-TASK-005 — Finalizar Ciclos y Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En curso
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-008`, `CUL-UC-009`
 - **Depende de:** `CUL-TASK-004`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno.
+- **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
 
 ## CUL-TASK-006 — Consultar e integrar el contexto productivo
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En curso
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-010`, `CUL-UC-011`
 - **Depende de:** `CUL-TASK-002`, `CUL-TASK-003`, `CUL-TASK-004`; contratos de `CUL-DEP-002`, `CUL-DEP-004` a `CUL-DEP-007`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno funcional. La consulta de Implantación, la validación de Estados fenológicos y la validación de Cultivos habilitados para OBS se concretarán técnicamente durante la planificación, sin redefinir `CUL-UC-011`.
+- **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.

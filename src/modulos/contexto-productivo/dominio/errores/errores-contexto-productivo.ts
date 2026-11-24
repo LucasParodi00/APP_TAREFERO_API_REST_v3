@@ -180,3 +180,66 @@ export class ErrorDependenciaNoDisponible extends ErrorDominioContextoProductivo
         super(mensaje, CategoriaError.NO_DISPONIBLE);
     }
 }
+
+export class ErrorSuperficieInvalida extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_SUPERFICIE_INVALIDA';
+    constructor(mensaje = 'La superficie en hectáreas debe ser un valor numérico positivo mayor a 0.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorSuperficieExcedida extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_SUPERFICIE_EXCEDIDA';
+    constructor(mensaje = 'La superficie de la implantación supera la superficie disponible o total del lote.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorSectorDuplicado extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_SECTOR_DUPLICADO';
+    constructor(mensaje = 'Ya existe una implantación activa en el sector especificado para este lote.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorImplantacionInvalida extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_IMPLANTACION_INVALIDA';
+    constructor(mensaje = 'Los datos o el estado de la implantación no cumplen las reglas de negocio.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorImplantacionNoEncontrada extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_IMPLANTACION_NO_ENCONTRADA';
+    constructor(mensaje = 'La implantación especificada no fue encontrada.') {
+        super(mensaje, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorCampanaInvalida extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_CAMPANA_INVALIDA';
+    constructor(mensaje = 'La operación sobre la campaña no cumple las reglas de negocio o transiciones válidas.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorCampanaNoEncontrada extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_CAMPANA_NO_ENCONTRADA';
+    constructor(mensaje = 'La campaña especificada no fue encontrada.') {
+        super(mensaje, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorCicloProductivoInvalido extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_CICLO_INVALIDO';
+    constructor(mensaje = 'La operación sobre el ciclo productivo no cumple las reglas de negocio.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorCicloNoEncontrado extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_CICLO_NO_ENCONTRADO';
+    constructor(mensaje = 'El ciclo productivo especificado no fue encontrado.') {
+        super(mensaje, CategoriaError.NO_ENCONTRADO);
+    }
+}
