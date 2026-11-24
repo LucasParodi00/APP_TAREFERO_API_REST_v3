@@ -1,12 +1,10 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { CriteriosPaginacion } from '../../../../comun/aplicacion';
+import { EstadoVersionPerfil } from '../../dominio/enumeraciones';
 import { ErrorCicloNoEncontrado, ErrorImplantacionNoEncontrada } from '../../dominio/errores';
-import {
+import type {
     ConsultaImplantaciones,
-    CONSULTA_IMPLANTACIONES,
     ConsultaCampanas,
-    CONSULTA_CAMPANAS,
     ConsultaCiclosProductivos,
-    CONSULTA_CICLOS_PRODUCTIVOS,
     ResolvedorContextoProductivoPublico,
     ParametrosResolucionContexto,
     ContextoProductivoPublico,
@@ -16,28 +14,17 @@ import {
     CampanaLectura,
     CicloProductivoLectura,
 } from '../../aplicacion/puertos';
-import { ConsultaCultivos, TOKEN_CONSULTA_CULTIVOS } from '../../aplicacion/consultas/consulta-cultivos.puerto';
-import {
-    ConsultaEstadosFenologicos,
-    TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
-} from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
-import { ConsultaPerfiles, TOKEN_CONSULTA_PERFILES } from '../../aplicacion/consultas/consulta-perfiles.puerto';
+import type { ConsultaCultivos } from '../../aplicacion/consultas/consulta-cultivos.puerto';
+import type { ConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
+import type { ConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
 
-@Injectable()
 export class ResolverContextoProductivoCasoDeUso implements ResolvedorContextoProductivoPublico {
     constructor(
-        @Inject(CONSULTA_IMPLANTACIONES)
         private readonly consultaImplantaciones: ConsultaImplantaciones,
-        @Inject(CONSULTA_CAMPANAS)
         private readonly consultaCampanas: ConsultaCampanas,
-        @Inject(CONSULTA_CICLOS_PRODUCTIVOS)
         private readonly consultaCiclos: ConsultaCiclosProductivos,
-        @Inject(TOKEN_CONSULTA_CULTIVOS)
         private readonly consultaCultivos: ConsultaCultivos,
-        @Inject(TOKEN_CONSULTA_ESTADOS_FENOLOGICOS)
         private readonly consultaEstados: ConsultaEstadosFenologicos,
-        @Optional()
-        @Inject(TOKEN_CONSULTA_PERFILES)
         private readonly consultaPerfiles?: ConsultaPerfiles,
     ) {}
 
@@ -121,23 +108,30 @@ export class ResolverContextoProductivoCasoDeUso implements ResolvedorContextoPr
         if (params.destinoPerfil && this.consultaPerfiles) {
             // Buscar perfil publicado del cultivo para la empresa
             const paginado = await this.consultaPerfiles.listar(
-                { pagina: 1, limite: 1 },
+                CriteriosPaginacion.crear({ limite: 1, desplazamiento: 0 }),
                 { cultivoId: implantacion.cultivoId, empresaId },
             );
             if (paginado.datos.length > 0) {
                 const perfilDetalle = await this.consultaPerfiles.consultarPorId(paginado.datos[0].id);
-                if (perfilDetalle && perfilDetalle.versionPublicada) {
-                    const camposCoincidentes = perfilDetalle.versionPublicada.campos.filter(
-                        (c: any) => c.destino === params.destinoPerfil,
+                if (perfilDetalle && perfilDetalle.versiones) {
+                    const versionPublicada = perfilDetalle.versiones.find(
+                        (v) => v.estado === EstadoVersionPerfil.PUBLICADA,
                     );
-                    for (const c of camposCoincidentes) {
-                        camposPerfil.push({
-                            codigo: c.codigo,
-                            nombre: c.nombre,
-                            tipo: c.tipo,
-                            requerido: c.requerido,
-                            opciones: c.opciones,
-                        });
+                    if (versionPublicada) {
+                        const camposCoincidentes = versionPublicada.campos.filter(
+                            (c) => c.destino === params.destinoPerfil,
+                        );
+                        for (const c of camposCoincidentes) {
+                            camposPerfil.push({
+                                codigo: c.codigo,
+                                nombre: c.nombre,
+                                tipo: c.tipo,
+                                requerido: c.obligatorio,
+                                opciones: Array.isArray((c.validaciones as any)?.opciones)
+                                    ? ((c.validaciones as any).opciones as string[])
+                                    : undefined,
+                            });
+                        }
                     }
                 }
             }

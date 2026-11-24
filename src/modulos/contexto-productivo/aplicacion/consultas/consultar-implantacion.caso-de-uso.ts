@@ -1,12 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoConsulta, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorImplantacionNoEncontrada } from '../../dominio/errores';
-import { ConsultaImplantaciones, CONSULTA_IMPLANTACIONES, ImplantacionLectura } from '../../aplicacion/puertos';
+import type { ConsultaImplantaciones, ImplantacionLectura } from '../../aplicacion/puertos';
 
-@Injectable()
-export class ConsultarImplantacionCasoDeUso implements CasoDeUsoConsulta<string, ImplantacionLectura> {
+export class ConsultarImplantacionCasoDeUso {
     constructor(
-        @Inject(CONSULTA_IMPLANTACIONES)
         private readonly consultaImplantaciones: ConsultaImplantaciones,
     ) {}
 

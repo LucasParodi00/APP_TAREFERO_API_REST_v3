@@ -1,16 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoConsulta, ContextoSolicitud } from '../../../../comun/aplicacion';
-import { ConsultaCampanas, CONSULTA_CAMPANAS, CampanaLectura } from '../../aplicacion/puertos';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ConsultaCampanas, CampanaLectura } from '../../aplicacion/puertos';
 
 export interface FiltrosListarCampanas {
     estado?: string;
     anio?: number;
 }
 
-@Injectable()
-export class ListarCampanasCasoDeUso implements CasoDeUsoConsulta<FiltrosListarCampanas, CampanaLectura[]> {
+export class ListarCampanasCasoDeUso {
     constructor(
-        @Inject(CONSULTA_CAMPANAS)
         private readonly consultaCampanas: ConsultaCampanas,
     ) {}
 

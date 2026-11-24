@@ -1,13 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoComando, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada } from '../../dominio/errores';
-import {
-    RepositorioCampanas,
-    REPOSITORIO_CAMPANAS,
-    RepositorioCiclosProductivos,
-    REPOSITORIO_CICLOS_PRODUCTIVOS,
-} from '../../dominio/repositorios';
+import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada, ErrorAccesoDenegado } from '../../dominio/errores';
+import type { RepositorioCampanas, RepositorioCiclosProductivos } from '../../dominio/repositorios';
 
 export interface CerrarCampanaComando {
     campanaId: string;
@@ -22,16 +16,17 @@ export interface CampanaCerradaResultado {
     version: number;
 }
 
-@Injectable()
-export class CerrarCampanaCasoDeUso implements CasoDeUsoComando<CerrarCampanaComando, CampanaCerradaResultado> {
+export class CerrarCampanaCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_CAMPANAS)
         private readonly repoCampanas: RepositorioCampanas,
-        @Inject(REPOSITORIO_CICLOS_PRODUCTIVOS)
         private readonly repoCiclos: RepositorioCiclosProductivos,
     ) {}
 
     public async ejecutar(comando: CerrarCampanaComando, contexto: ContextoSolicitud): Promise<CampanaCerradaResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-009')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-009 para cerrar campañas.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorCampanaInvalida('El contexto de la solicitud no especifica empresaId.');

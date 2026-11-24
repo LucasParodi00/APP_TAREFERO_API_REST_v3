@@ -1,13 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoComando, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorCicloNoEncontrado, ErrorCicloProductivoInvalido } from '../../dominio/errores';
-import {
-    RepositorioCampanas,
-    REPOSITORIO_CAMPANAS,
-    RepositorioCiclosProductivos,
-    REPOSITORIO_CICLOS_PRODUCTIVOS,
-} from '../../dominio/repositorios';
+import { ErrorCicloNoEncontrado, ErrorCicloProductivoInvalido, ErrorAccesoDenegado } from '../../dominio/errores';
+import type { RepositorioCampanas, RepositorioCiclosProductivos } from '../../dominio/repositorios';
 
 export interface FinalizarCicloProductivoComando {
     cicloId: string;
@@ -23,15 +17,9 @@ export interface CicloProductivoFinalizadoResultado {
     motivoFinalizacion: string | null;
 }
 
-@Injectable()
-export class FinalizarCicloProductivoCasoDeUso implements CasoDeUsoComando<
-    FinalizarCicloProductivoComando,
-    CicloProductivoFinalizadoResultado
-> {
+export class FinalizarCicloProductivoCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_CAMPANAS)
         private readonly repoCampanas: RepositorioCampanas,
-        @Inject(REPOSITORIO_CICLOS_PRODUCTIVOS)
         private readonly repoCiclos: RepositorioCiclosProductivos,
     ) {}
 
@@ -39,6 +27,10 @@ export class FinalizarCicloProductivoCasoDeUso implements CasoDeUsoComando<
         comando: FinalizarCicloProductivoComando,
         contexto: ContextoSolicitud,
     ): Promise<CicloProductivoFinalizadoResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-008')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-008 para finalizar ciclos productivos.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorCicloProductivoInvalido('El contexto de la solicitud no especifica empresaId.');

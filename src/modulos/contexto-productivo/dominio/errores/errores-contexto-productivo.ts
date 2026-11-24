@@ -230,6 +230,13 @@ export class ErrorCampanaNoEncontrada extends ErrorDominioContextoProductivo {
     }
 }
 
+export class ErrorCampanaConCiclosActivos extends ErrorDominioContextoProductivo {
+    readonly codigo = 'CUL_CAMPANIA_CON_CICLOS_ACTIVOS';
+    constructor(mensaje = 'No se puede cerrar la campaña mientras posea ciclos productivos activos.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
 export class ErrorCicloProductivoInvalido extends ErrorDominioContextoProductivo {
     readonly codigo = 'CUL_CICLO_INVALIDO';
     constructor(mensaje = 'La operación sobre el ciclo productivo no cumple las reglas de negocio.') {

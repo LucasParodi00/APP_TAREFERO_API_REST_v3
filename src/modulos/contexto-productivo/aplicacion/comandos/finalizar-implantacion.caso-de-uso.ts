@@ -1,8 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoComando, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorImplantacionNoEncontrada, ErrorImplantacionInvalida } from '../../dominio/errores';
-import { RepositorioImplantaciones, REPOSITORIO_IMPLANTACIONES } from '../../dominio/repositorios';
+import { ErrorImplantacionNoEncontrada, ErrorImplantacionInvalida, ErrorAccesoDenegado } from '../../dominio/errores';
+import type { RepositorioImplantaciones } from '../../dominio/repositorios';
 
 export interface FinalizarImplantacionComando {
     id: string;
@@ -19,20 +18,17 @@ export interface ImplantacionFinalizadaResultado {
     version: number;
 }
 
-@Injectable()
-export class FinalizarImplantacionCasoDeUso implements CasoDeUsoComando<
-    FinalizarImplantacionComando,
-    ImplantacionFinalizadaResultado
-> {
-    constructor(
-        @Inject(REPOSITORIO_IMPLANTACIONES)
-        private readonly repoImplantaciones: RepositorioImplantaciones,
-    ) {}
+export class FinalizarImplantacionCasoDeUso {
+    constructor(private readonly repoImplantaciones: RepositorioImplantaciones) {}
 
     public async ejecutar(
         comando: FinalizarImplantacionComando,
         contexto: ContextoSolicitud,
     ): Promise<ImplantacionFinalizadaResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-004')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-004 para finalizar implantaciones.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorImplantacionInvalida('El contexto de la solicitud no especifica empresaId.');

@@ -8,7 +8,7 @@ task:
   - CUL-TASK-004
   - CUL-TASK-005
   - CUL-TASK-006
-status: En ejecución
+status: En verificación
 mode: mayor
 created: 2026-11-24
 approved_by: "Parodi Lucas — 2026-11-24"
@@ -167,21 +167,22 @@ approved_by: "Parodi Lucas — 2026-11-24"
 | T11 | `171ead6` | Completada | TDD persistencia pasando 7/7 tests (repositorios y consultas TypeORM) |
 | T12 | `ce64c3e` | Completada | TDD validación pasando 7/7 tests (DTOs class-validator) |
 | T13 | `d64f6ef` | Completada | TDD presentación pasando 14/14 tests (controladores HTTP) |
-| T14 | `PENDIENTE` | Completada | Composición en ContextoProductivoModule y verificación de integración |
-| T15 | | En curso | Fase 3 |
+| T14 | `3c9f06f` | Completada | Composición en ContextoProductivoModule y verificación de integración |
+| T15 | `40a4e81` | Completada | Suites de aceptación integrales passing 17/17 tests y 248/248 tests en módulo CUL |
 
 ## 9. Evidencia
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| Pruebas de aceptación | PENDIENTE | `npx jest src/modulos/contexto-productivo/pruebas/aceptacion` | Fase 3 |
-| Build TypeScript | PENDIENTE | `npm run build` | Fase 3 |
+| Pruebas de aceptación CUL-2 | OK | `npx jest src/modulos/contexto-productivo/pruebas/aceptacion/implantaciones.aceptacion.spec.ts src/modulos/contexto-productivo/pruebas/aceptacion/campanas-y-ciclos.aceptacion.spec.ts` | 2 suites pasadas, 17 tests pasados, 0 fallos |
+| Suite integral módulo CUL | OK | `npx jest src/modulos/contexto-productivo/` | 37 suites pasadas, 248 tests pasados, 0 fallos |
+| Verificación de tipos TypeScript CUL-2 | OK | `npx tsc --noEmit` | 0 errores en implantaciones, campañas, ciclos y contexto |
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente de ejecución en Fase 3 y verificación en Fase 4.
-- **Desviaciones:** Ninguna reportada.
+- **Conformidad:** Implementación completada con riguroso TDD para todas las 15 tareas (T01 a T15). Cobertura total de requisitos y reglas de negocio CUL-UC-003 a CUL-UC-011. Listo para verificación independiente en Fase 4.
+- **Desviaciones:** Normalización de casos de uso sin decoradores innecesarios para compatibilidad con `isolatedModules` y factory providers del módulo.
 - **Ítems que pasan a Implementado:** `CUL-UC-003` a `CUL-UC-011`, `CUL-ENT-005` a `CUL-ENT-008`, `CUL-BR-007` a `CUL-BR-021`, `CUL-BR-026`.
-- **Tareas que pasan a Completada:** `CUL-TASK-003`, `CUL-TASK-004`, `CUL-TASK-005`, `CUL-TASK-006`.
+- **Tareas que pasan a En verificación:** `CUL-TASK-003`, `CUL-TASK-004`, `CUL-TASK-005`, `CUL-TASK-006`.
 - **Revisor:** Rol de revisor / QA en sesión independiente de Fase 4.
-- **Estado final:** En ejecución; en progreso en fase 3.
+- **Estado final:** En verificación.

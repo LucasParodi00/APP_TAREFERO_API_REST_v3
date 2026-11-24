@@ -1,20 +1,14 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoConsulta, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorCampanaNoEncontrada } from '../../dominio/errores';
-import {
+import type {
     ConsultaCampanas,
-    CONSULTA_CAMPANAS,
     ConsultaCiclosProductivos,
-    CONSULTA_CICLOS_PRODUCTIVOS,
 } from '../../aplicacion/puertos';
-import { CampanaDetalleLectura } from '../../aplicacion/modelos-lectura';
+import type { CampanaDetalleLectura } from '../../aplicacion/modelos-lectura';
 
-@Injectable()
-export class ConsultarCampanaCasoDeUso implements CasoDeUsoConsulta<string, CampanaDetalleLectura> {
+export class ConsultarCampanaCasoDeUso {
     constructor(
-        @Inject(CONSULTA_CAMPANAS)
         private readonly consultaCampanas: ConsultaCampanas,
-        @Inject(CONSULTA_CICLOS_PRODUCTIVOS)
         private readonly consultaCiclos: ConsultaCiclosProductivos,
     ) {}
 

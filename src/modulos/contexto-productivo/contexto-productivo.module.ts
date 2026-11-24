@@ -254,6 +254,7 @@ import {
                 new ConsultaPerfilesTypeOrm(
                     dataSource.getRepository(PerfilCultivoTypeOrmEntity),
                     dataSource.getRepository(VersionPerfilCultivoTypeOrmEntity),
+                    dataSource.getRepository(CampoPerfilTypeOrmEntity),
                 ),
             inject: [DataSource],
         },
@@ -611,8 +612,11 @@ import {
         },
         {
             provide: ConsultarCampanaCasoDeUso,
-            useFactory: (consCamp: ConsultaCampanas): ConsultarCampanaCasoDeUso => new ConsultarCampanaCasoDeUso(consCamp),
-            inject: [TOKEN_CONSULTA_CAMPANAS],
+            useFactory: (
+                consCamp: ConsultaCampanas,
+                consCiclos: ConsultaCiclosProductivos,
+            ): ConsultarCampanaCasoDeUso => new ConsultarCampanaCasoDeUso(consCamp, consCiclos),
+            inject: [TOKEN_CONSULTA_CAMPANAS, TOKEN_CONSULTA_CICLOS_PRODUCTIVOS],
         },
         {
             provide: ListarCampanasCasoDeUso,
@@ -621,9 +625,12 @@ import {
         },
         {
             provide: ConsultarCicloProductivoCasoDeUso,
-            useFactory: (consCiclos: ConsultaCiclosProductivos): ConsultarCicloProductivoCasoDeUso =>
-                new ConsultarCicloProductivoCasoDeUso(consCiclos),
-            inject: [TOKEN_CONSULTA_CICLOS_PRODUCTIVOS],
+            useFactory: (
+                consCiclos: ConsultaCiclosProductivos,
+                consCamp: ConsultaCampanas,
+            ): ConsultarCicloProductivoCasoDeUso =>
+                new ConsultarCicloProductivoCasoDeUso(consCiclos, consCamp),
+            inject: [TOKEN_CONSULTA_CICLOS_PRODUCTIVOS, TOKEN_CONSULTA_CAMPANAS],
         },
 
         // Servicio / Puerto Público de Contexto Productivo (CUL-UC-011)

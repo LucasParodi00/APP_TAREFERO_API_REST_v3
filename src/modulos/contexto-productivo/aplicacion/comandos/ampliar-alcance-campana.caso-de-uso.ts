@@ -1,25 +1,13 @@
 import { randomUUID } from 'crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-    CasoDeUsoComando,
-    ContextoSolicitud,
-    GeneradorIdentificadores,
-    TOKEN_GENERADOR_IDENTIFICADORES,
-} from '../../../../comun/aplicacion';
+import type { ContextoSolicitud, GeneradorIdentificadores } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada } from '../../dominio/errores';
-import {
+import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada, ErrorAccesoDenegado } from '../../dominio/errores';
+import type {
     RepositorioCampanas,
-    REPOSITORIO_CAMPANAS,
     RepositorioImplantaciones,
-    REPOSITORIO_IMPLANTACIONES,
     RepositorioCiclosProductivos,
-    REPOSITORIO_CICLOS_PRODUCTIVOS,
 } from '../../dominio/repositorios';
-import {
-    ServicioLotesTerritorio,
-    TOKEN_SERVICIO_LOTES_TERRITORIO,
-} from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
+import type { ServicioLotesTerritorio } from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
 
 export interface AmpliarAlcanceCampanaComando {
     campanaId: string;
@@ -36,23 +24,20 @@ export interface AlcanceAmpliadoResultado {
     version: number;
 }
 
-@Injectable()
-export class AmpliarAlcanceCampanaCasoDeUso implements CasoDeUsoComando<AmpliarAlcanceCampanaComando, AlcanceAmpliadoResultado> {
+export class AmpliarAlcanceCampanaCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_CAMPANAS)
         private readonly repoCampanas: RepositorioCampanas,
-        @Inject(REPOSITORIO_IMPLANTACIONES)
         private readonly repoImplantaciones: RepositorioImplantaciones,
-        @Inject(REPOSITORIO_CICLOS_PRODUCTIVOS)
         private readonly repoCiclos: RepositorioCiclosProductivos,
-        @Inject(TOKEN_SERVICIO_LOTES_TERRITORIO)
         private readonly servicioLotes: ServicioLotesTerritorio,
-        @Optional()
-        @Inject(TOKEN_GENERADOR_IDENTIFICADORES)
         private readonly generadorId?: GeneradorIdentificadores,
     ) {}
 
     public async ejecutar(comando: AmpliarAlcanceCampanaComando, contexto: ContextoSolicitud): Promise<AlcanceAmpliadoResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-007')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-007 para ampliar campañas.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorCampanaInvalida('El contexto de la solicitud no especifica empresaId.');

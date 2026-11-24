@@ -31,42 +31,42 @@ module: "CUL"
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-003`, `CUL-UC-004`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`; contrato de `CUL-DEP-002`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` implementado al 100% y en verificación.
 
 ## CUL-TASK-004 — Preparar y activar Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-005`, `CUL-UC-006`, `CUL-UC-007`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`, `CUL-TASK-003`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` implementado al 100% y en verificación.
 
 ## CUL-TASK-005 — Finalizar Ciclos y Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-008`, `CUL-UC-009`
 - **Depende de:** `CUL-TASK-004`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` implementado al 100% y en verificación.
 
 ## CUL-TASK-006 — Consultar e integrar el contexto productivo
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-010`, `CUL-UC-011`
 - **Depende de:** `CUL-TASK-002`, `CUL-TASK-003`, `CUL-TASK-004`; contratos de `CUL-DEP-002`, `CUL-DEP-004` a `CUL-DEP-007`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` aprobado por el Ingeniero el 2026-11-24.
+- **Bloqueo:** Ninguno. Consolidada bajo el plan integral `PLAN-CUL-0002` implementado al 100% y en verificación.

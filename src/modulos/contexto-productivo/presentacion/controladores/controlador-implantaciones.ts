@@ -22,25 +22,24 @@ export class ControladorImplantaciones {
         @Body() dto: RegistrarImplantacionDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<ImplantacionLectura> {
-        return this.registrarImplantacionCasoDeUso.ejecutar({
+        return this.registrarImplantacionCasoDeUso.ejecutar(
+            {
+                loteId: dto.loteId,
+                cultivoId: dto.cultivoId,
+                variedadId: dto.variedadId,
+                superficieHectareas: dto.superficieHectareas,
+                sector: dto.sector,
+                fechaImplantacion: dto.fechaImplantacion,
+            },
             contexto,
-            loteId: dto.loteId,
-            cultivoId: dto.cultivoId,
-            variedadId: dto.variedadId,
-            superficieHectareas: dto.superficieHectareas,
-            sector: dto.sector,
-            fechaImplantacion: dto.fechaImplantacion,
-        });
+        ) as unknown as Promise<ImplantacionLectura>;
     }
 
     @Get()
     @HttpCode(HttpStatus.OK)
     @RequierePermiso('CUL-UC-010')
     async listarImplantaciones(@Query() query: ListarImplantacionesDto, @ContextoUsuario() contexto: ContextoSolicitud) {
-        return this.listarImplantacionesCasoDeUso.ejecutar({
-            contexto,
-            filtros: query,
-        });
+        return this.listarImplantacionesCasoDeUso.ejecutar(query, contexto);
     }
 
     @Get(':id')
@@ -50,10 +49,7 @@ export class ControladorImplantaciones {
         @Param('id') id: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<ImplantacionLectura> {
-        return this.consultarImplantacionCasoDeUso.ejecutar({
-            contexto,
-            implantacionId: id,
-        });
+        return this.consultarImplantacionCasoDeUso.ejecutar(id, contexto);
     }
 
     @Post(':id/finalizar')
@@ -64,11 +60,13 @@ export class ControladorImplantaciones {
         @Body() dto: FinalizarImplantacionDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<ImplantacionLectura> {
-        return this.finalizarImplantacionCasoDeUso.ejecutar({
+        return this.finalizarImplantacionCasoDeUso.ejecutar(
+            {
+                id,
+                fechaFinalizacion: dto.fechaFinalizacion,
+                motivo: dto.motivo,
+            },
             contexto,
-            implantacionId: id,
-            fechaFinalizacion: dto.fechaFinalizacion,
-            motivo: dto.motivo,
-        });
+        ) as unknown as Promise<ImplantacionLectura>;
     }
 }

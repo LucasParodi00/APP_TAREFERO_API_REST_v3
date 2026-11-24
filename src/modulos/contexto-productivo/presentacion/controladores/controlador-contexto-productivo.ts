@@ -12,8 +12,8 @@ export class ControladorContextoProductivo {
     @HttpCode(HttpStatus.OK)
     @RequierePermiso('CUL-UC-011')
     async resolverContexto(@Body() dto: ResolverContextoProductivoDto, @ContextoUsuario() contexto: ContextoSolicitud) {
-        return this.resolverContextoProductivoCasoDeUso.ejecutar({
-            empresaId: contexto.empresaId,
+        return this.resolverContextoProductivoCasoDeUso.resolverContexto({
+            empresaId: contexto.empresaId ?? '',
             loteId: dto.loteId,
             implantacionId: dto.implantacionId,
             cicloId: dto.cicloId,

@@ -1,11 +1,5 @@
 import { randomUUID } from 'crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-    CasoDeUsoComando,
-    ContextoSolicitud,
-    GeneradorIdentificadores,
-    TOKEN_GENERADOR_IDENTIFICADORES,
-} from '../../../../comun/aplicacion';
+import type { ContextoSolicitud, GeneradorIdentificadores } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
 import {
     ErrorCultivoNoHabilitado,
@@ -13,21 +7,16 @@ import {
     ErrorSuperficieExcedida,
     ErrorSectorDuplicado,
     ErrorImplantacionInvalida,
+    ErrorAccesoDenegado,
 } from '../../dominio/errores';
 import { Implantacion } from '../../dominio/agregados/implantacion';
 import { SuperficieHectareas, SectorLote, FechaImplantacion } from '../../dominio/objetos-valor';
-import {
+import type {
     RepositorioImplantaciones,
-    REPOSITORIO_IMPLANTACIONES,
     RepositorioHabilitacionesCultivo,
-    REPOSITORIO_HABILITACIONES_CULTIVO,
     RepositorioHabilitacionesVariedad,
-    REPOSITORIO_HABILITACIONES_VARIEDAD,
 } from '../../dominio/repositorios';
-import {
-    ServicioLotesTerritorio,
-    TOKEN_SERVICIO_LOTES_TERRITORIO,
-} from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
+import type { ServicioLotesTerritorio } from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
 
 export interface RegistrarImplantacionComando {
     loteId: string;
@@ -51,22 +40,12 @@ export interface ImplantacionRegistradaResultado {
     version: number;
 }
 
-@Injectable()
-export class RegistrarImplantacionCasoDeUso implements CasoDeUsoComando<
-    RegistrarImplantacionComando,
-    ImplantacionRegistradaResultado
-> {
+export class RegistrarImplantacionCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_IMPLANTACIONES)
         private readonly repoImplantaciones: RepositorioImplantaciones,
-        @Inject(REPOSITORIO_HABILITACIONES_CULTIVO)
         private readonly repoHabCultivos: RepositorioHabilitacionesCultivo,
-        @Inject(REPOSITORIO_HABILITACIONES_VARIEDAD)
         private readonly repoHabVariedades: RepositorioHabilitacionesVariedad,
-        @Inject(TOKEN_SERVICIO_LOTES_TERRITORIO)
         private readonly servicioLotes: ServicioLotesTerritorio,
-        @Optional()
-        @Inject(TOKEN_GENERADOR_IDENTIFICADORES)
         private readonly generadorId?: GeneradorIdentificadores,
     ) {}
 
@@ -74,6 +53,10 @@ export class RegistrarImplantacionCasoDeUso implements CasoDeUsoComando<
         comando: RegistrarImplantacionComando,
         contexto: ContextoSolicitud,
     ): Promise<ImplantacionRegistradaResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-003')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-003 para registrar implantaciones.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorImplantacionInvalida('El contexto de la solicitud no especifica empresaId.');
@@ -108,9 +91,9 @@ export class RegistrarImplantacionCasoDeUso implements CasoDeUsoComando<
         }
 
         // 3. Validar habilitación del cultivo para la empresa (CUL-BR-003, CUL-BR-024)
-        const habCultivo = await this.repoHabCultivos.buscarPorCultivoYEmpresa(
-            new IdentificadorUuid(comando.cultivoId),
+        const habCultivo = await this.repoHabCultivos.buscarPorEmpresaYCultivo(
             new IdentificadorUuid(empresaId),
+            new IdentificadorUuid(comando.cultivoId),
         );
         if (!habCultivo || !habCultivo.estaHabilitada()) {
             throw new ErrorCultivoNoHabilitado('El cultivo especificado no se encuentra habilitado para la empresa.');
@@ -118,9 +101,9 @@ export class RegistrarImplantacionCasoDeUso implements CasoDeUsoComando<
 
         // 4. Validar habilitación de variedad si fue provista (CUL-BR-024)
         if (comando.variedadId) {
-            const habVariedad = await this.repoHabVariedades.buscarPorVariedadYEmpresa(
-                new IdentificadorUuid(comando.variedadId),
+            const habVariedad = await this.repoHabVariedades.buscarPorEmpresaYVariedad(
                 new IdentificadorUuid(empresaId),
+                new IdentificadorUuid(comando.variedadId),
             );
             if (!habVariedad || !habVariedad.estaHabilitada()) {
                 throw new ErrorVariedadNoHabilitada('La variedad especificada no se encuentra habilitada para la empresa.');

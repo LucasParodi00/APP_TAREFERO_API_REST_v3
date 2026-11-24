@@ -91,9 +91,9 @@ class RepositorioHabilitacionesCultivoEnMemoria implements RepositorioHabilitaci
     async buscarPorId(): Promise<HabilitacionCultivoEmpresa | null> {
         return null;
     }
-    async buscarPorCultivoYEmpresa(
-        cultivoId: IdentificadorUuid,
+    async buscarPorEmpresaYCultivo(
         empresaId: IdentificadorUuid,
+        cultivoId: IdentificadorUuid,
     ): Promise<HabilitacionCultivoEmpresa | null> {
         return (
             this.habilitaciones.find((h) => h.cultivoId.valor === cultivoId.valor && h.empresaId.valor === empresaId.valor) ??
@@ -114,9 +114,9 @@ class RepositorioHabilitacionesVariedadEnMemoria implements RepositorioHabilitac
     async buscarPorId(): Promise<HabilitacionVariedadEmpresa | null> {
         return null;
     }
-    async buscarPorVariedadYEmpresa(
-        variedadId: IdentificadorUuid,
+    async buscarPorEmpresaYVariedad(
         empresaId: IdentificadorUuid,
+        variedadId: IdentificadorUuid,
     ): Promise<HabilitacionVariedadEmpresa | null> {
         return (
             this.habilitaciones.find((h) => h.variedadId.valor === variedadId.valor && h.empresaId.valor === empresaId.valor) ??

@@ -16,7 +16,7 @@ export class RepositorioCampanasTypeOrm implements RepositorioCampanas {
     public async buscarPorId(id: IdentificadorUuid): Promise<Campana | null> {
         const entity = await this.repo.findOne({
             where: { id: id.valor },
-            relations: ['alcances', 'ciclos'],
+            relations: { alcances: true, ciclos: true },
         });
         return entity ? MapeadorCampanaTypeOrm.aDominio(entity) : null;
     }
@@ -24,7 +24,7 @@ export class RepositorioCampanasTypeOrm implements RepositorioCampanas {
     public async buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Campana | null> {
         const entity = await this.repo.findOne({
             where: { id: id.valor, empresaId: empresaId.valor },
-            relations: ['alcances', 'ciclos'],
+            relations: { alcances: true, ciclos: true },
         });
         return entity ? MapeadorCampanaTypeOrm.aDominio(entity) : null;
     }

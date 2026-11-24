@@ -31,23 +31,22 @@ export class ControladorCampanas {
         @Body() dto: PrepararCampanaDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.prepararCampanaCasoDeUso.ejecutar({
+        return this.prepararCampanaCasoDeUso.ejecutar(
+            {
+                nombre: dto.nombre,
+                fechaInicio: dto.fechaInicio,
+                fechaFinTentativa: dto.fechaFinTentativa,
+                alcances: dto.alcances,
+            },
             contexto,
-            nombre: dto.nombre,
-            fechaInicio: dto.fechaInicio,
-            fechaFinTentativa: dto.fechaFinTentativa,
-            alcances: dto.alcances,
-        });
+        ) as unknown as Promise<CampanaDetalleLectura>;
     }
 
     @Get()
     @HttpCode(HttpStatus.OK)
     @RequierePermiso('CUL-UC-010')
     async listarCampanas(@Query() query: ListarCampanasDto, @ContextoUsuario() contexto: ContextoSolicitud) {
-        return this.listarCampanasCasoDeUso.ejecutar({
-            contexto,
-            filtros: query,
-        });
+        return this.listarCampanasCasoDeUso.ejecutar(query, contexto);
     }
 
     @Get(':id')
@@ -57,10 +56,7 @@ export class ControladorCampanas {
         @Param('id') id: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.consultarCampanaCasoDeUso.ejecutar({
-            contexto,
-            campanaId: id,
-        });
+        return this.consultarCampanaCasoDeUso.ejecutar(id, contexto);
     }
 
     @Post(':id/activar')
@@ -70,10 +66,12 @@ export class ControladorCampanas {
         @Param('id') id: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.activarCampanaCasoDeUso.ejecutar({
+        return this.activarCampanaCasoDeUso.ejecutar(
+            {
+                campanaId: id,
+            },
             contexto,
-            campanaId: id,
-        });
+        ) as unknown as Promise<CampanaDetalleLectura>;
     }
 
     @Post(':id/ampliar-alcance')
@@ -84,13 +82,15 @@ export class ControladorCampanas {
         @Body() dto: AmpliarAlcanceCampanaDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.ampliarAlcanceCampanaCasoDeUso.ejecutar({
+        return this.ampliarAlcanceCampanaCasoDeUso.ejecutar(
+            {
+                campanaId: id,
+                loteId: dto.loteId,
+                implantacionId: dto.implantacionId,
+                fechaAmpliacion: dto.fechaAmpliacion,
+            },
             contexto,
-            campanaId: id,
-            loteId: dto.loteId,
-            implantacionId: dto.implantacionId,
-            fechaAmpliacion: dto.fechaAmpliacion,
-        });
+        ) as unknown as Promise<CampanaDetalleLectura>;
     }
 
     @Post(':id/cerrar')
@@ -101,11 +101,13 @@ export class ControladorCampanas {
         @Body() dto: CerrarCampanaDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.cerrarCampanaCasoDeUso.ejecutar({
+        return this.cerrarCampanaCasoDeUso.ejecutar(
+            {
+                campanaId: id,
+                fechaCierre: dto.fechaCierre,
+            },
             contexto,
-            campanaId: id,
-            fechaCierre: dto.fechaCierre,
-        });
+        ) as unknown as Promise<CampanaDetalleLectura>;
     }
 
     @Post(':id/reabrir')
@@ -116,10 +118,12 @@ export class ControladorCampanas {
         @Body() dto: ReabrirCampanaDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CampanaDetalleLectura> {
-        return this.reabrirCampanaCasoDeUso.ejecutar({
+        return this.reabrirCampanaCasoDeUso.ejecutar(
+            {
+                campanaId: id,
+                motivo: dto.motivo,
+            },
             contexto,
-            campanaId: id,
-            motivo: dto.motivo,
-        });
+        ) as unknown as Promise<CampanaDetalleLectura>;
     }
 }

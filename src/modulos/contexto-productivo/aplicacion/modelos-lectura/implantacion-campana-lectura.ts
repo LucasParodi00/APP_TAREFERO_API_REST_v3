@@ -53,3 +53,10 @@ export interface CampanaDetalleLectura {
     creadoEn: Date;
     actualizadoEn: Date;
 }
+
+export type {
+    ImplantacionLectura,
+    CampanaLectura,
+    CicloProductivoLectura,
+    AlcanceCampanaLectura,
+} from '../puertos';

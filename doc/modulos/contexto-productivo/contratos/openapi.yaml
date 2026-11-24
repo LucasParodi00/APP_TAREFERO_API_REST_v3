@@ -1226,6 +1226,537 @@ paths:
         '428':
           $ref: '#/components/responses/ErrorPrecondicionRequerida'
 
+  /implantaciones:
+    post:
+      summary: Registrar una Implantación
+      operationId: registrarImplantacion
+      x-use-case: CUL-UC-003
+      x-business-rules: [CUL-BR-003, CUL-BR-008, CUL-BR-009, CUL-BR-023, CUL-BR-024]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarImplantacion'
+      responses:
+        '201':
+          description: Implantación registrada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaImplantacion'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+
+    get:
+      summary: Listar Implantaciones de la Empresa
+      operationId: listarImplantaciones
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/LoteIdQuery'
+        - $ref: '#/components/parameters/CultivoIdQuery'
+        - $ref: '#/components/parameters/EstadoImplantacionQuery'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Listado paginado de Implantaciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoImplantaciones'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /implantaciones/{implantacionId}:
+    parameters:
+      - $ref: '#/components/parameters/ImplantacionId'
+    get:
+      summary: Consultar una Implantación por identificador
+      operationId: consultarImplantacion
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detalle de la Implantación
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaImplantacion'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /implantaciones/{implantacionId}/finalizar:
+    parameters:
+      - $ref: '#/components/parameters/ImplantacionId'
+    post:
+      summary: Finalizar una Implantación activa
+      operationId: finalizarImplantacion
+      x-use-case: CUL-UC-004
+      x-business-rules: [CUL-BR-010, CUL-BR-022]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudFinalizarImplantacion'
+      responses:
+        '200':
+          description: Implantación finalizada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaImplantacion'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /campanas:
+    post:
+      summary: Preparar una Campaña (Crear en BORRADOR)
+      operationId: prepararCampana
+      x-use-case: CUL-UC-005
+      x-business-rules: [CUL-BR-003, CUL-BR-007, CUL-BR-011, CUL-BR-013, CUL-BR-015, CUL-BR-020, CUL-BR-021, CUL-BR-024]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPrepararCampana'
+      responses:
+        '201':
+          description: Campaña preparada exitosamente en BORRADOR
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '503':
+          $ref: '#/components/responses/ErrorDependenciaNoDisponible'
+
+    get:
+      summary: Listar Campañas de la Empresa
+      operationId: listarCampanas
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/EstadoCampaniaQuery'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Listado paginado de Campañas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoCampanas'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /campanas/{campaniaId}:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    get:
+      summary: Consultar una Campaña por identificador
+      operationId: consultarCampana
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detalle de la Campaña con su alcance y ciclos
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /campanas/{campaniaId}/borrador:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    put:
+      summary: Modificar el borrador de una Campaña
+      operationId: modificarBorradorCampana
+      x-use-case: CUL-UC-005
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarBorradorCampana'
+      responses:
+        '200':
+          description: Borrador de Campaña modificado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /campanas/{campaniaId}/activar:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    post:
+      summary: Activar una Campaña
+      operationId: activarCampana
+      x-use-case: CUL-UC-006
+      x-business-rules: [CUL-BR-007, CUL-BR-012, CUL-BR-014, CUL-BR-020, CUL-BR-021]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Campaña activada exitosamente con sus ciclos productivos
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /campanas/{campaniaId}/ampliar:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    post:
+      summary: Ampliar una Campaña activa incorporando Lotes
+      operationId: ampliarCampanaActiva
+      x-use-case: CUL-UC-007
+      x-business-rules: [CUL-BR-003, CUL-BR-012, CUL-BR-013, CUL-BR-024]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAmpliarCampana'
+      responses:
+        '200':
+          description: Campaña ampliada exitosamente con nuevo alcance y ciclos
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /campanas/{campaniaId}/cerrar:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    post:
+      summary: Cerrar una Campaña activa
+      operationId: cerrarCampana
+      x-use-case: CUL-UC-009
+      x-business-rules: [CUL-BR-014, CUL-BR-017, CUL-BR-018, CUL-BR-021]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCerrarCampana'
+      responses:
+        '200':
+          description: Campaña cerrada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /campanas/{campaniaId}/reabrir:
+    parameters:
+      - $ref: '#/components/parameters/CampaniaId'
+    post:
+      summary: Reabrir una Campaña cerrada
+      operationId: reabrirCampana
+      x-use-case: CUL-UC-009
+      x-business-rules: [CUL-BR-014, CUL-BR-018]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudReabrirCampana'
+      responses:
+        '200':
+          description: Campaña reabierta exitosamente (vuelve a ACTIVA sin reactivar ciclos)
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCampana'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /ciclos-productivos:
+    get:
+      summary: Listar Ciclos productivos
+      operationId: listarCiclosProductivos
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/CampaniaIdQuery'
+        - $ref: '#/components/parameters/ImplantacionIdQuery'
+        - $ref: '#/components/parameters/EstadoCicloProductivoQuery'
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Listado paginado de Ciclos productivos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoCiclosProductivos'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /ciclos-productivos/{cicloProductivoId}:
+    parameters:
+      - $ref: '#/components/parameters/CicloProductivoId'
+    get:
+      summary: Consultar un Ciclo productivo por identificador
+      operationId: consultarCicloProductivo
+      x-use-case: CUL-UC-010
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Detalle del Ciclo productivo
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCicloProductivo'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /ciclos-productivos/{cicloProductivoId}/finalizar:
+    parameters:
+      - $ref: '#/components/parameters/CicloProductivoId'
+    post:
+      summary: Finalizar un Ciclo productivo activo
+      operationId: finalizarCicloProductivo
+      x-use-case: CUL-UC-008
+      x-business-rules: [CUL-BR-021]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ciclo productivo finalizado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCicloProductivo'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '428':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /contexto-productivo/lotes/{loteId}:
+    parameters:
+      - $ref: '#/components/parameters/LoteIdParam'
+    get:
+      summary: Consultar contexto productivo de un Lote (implantaciones, campañas y ciclos)
+      operationId: consultarContextoProductivoLote
+      x-use-case: CUL-UC-010
+      x-business-rules: [CUL-BR-015, CUL-BR-016, CUL-BR-018, CUL-BR-022]
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Contexto productivo completo del Lote
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaContextoProductivoLote'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1328,6 +1859,80 @@ components:
         type: string
         enum: [nombre:asc, nombre:desc, codigo:asc, codigo:desc]
         default: nombre:asc
+    ImplantacionId:
+      name: implantacionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CampaniaId:
+      name: campaniaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    CicloProductivoId:
+      name: cicloProductivoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LoteIdParam:
+      name: loteId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    LoteIdQuery:
+      name: loteId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    CultivoIdQuery:
+      name: cultivoId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    EstadoImplantacionQuery:
+      name: estado
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/EstadoImplantacion'
+    EstadoCampaniaQuery:
+      name: estado
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/EstadoCampania'
+    CampaniaIdQuery:
+      name: campaniaId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    ImplantacionIdQuery:
+      name: implantacionId
+      in: query
+      required: false
+      schema:
+        type: string
+        format: uuid
+    EstadoCicloProductivoQuery:
+      name: estado
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/EstadoCicloProductivo'
 
   schemas:
     EstadoCultivo:
@@ -1351,6 +1956,18 @@ components:
     EstadoEstadoFenologico:
       type: string
       enum: [ACTIVO, INACTIVO]
+    EstadoImplantacion:
+      type: string
+      enum: [ACTIVA, FINALIZADA]
+    EstadoCampania:
+      type: string
+      enum: [BORRADOR, ACTIVA, CERRADA]
+    EstadoCicloProductivo:
+      type: string
+      enum: [BORRADOR, ACTIVO, FINALIZADO]
+    OrigenAlcanceCampana:
+      type: string
+      enum: [CHACRA, LOTE_EXPLICITO, AMPLIACION]
 
     SolicitudCrearEstadoFenologico:
       type: object
@@ -1910,6 +2527,340 @@ components:
             $ref: '#/components/schemas/RespuestaEstadoFenologico'
         paginacion:
           $ref: '#/components/schemas/MetadatosPaginacion'
+
+    SolicitudRegistrarImplantacion:
+      type: object
+      additionalProperties: false
+      required: [loteId, cultivoId, fechaInicio, superficie]
+      properties:
+        loteId:
+          type: string
+          format: uuid
+        cultivoId:
+          type: string
+          format: uuid
+        variedadId:
+          type: string
+          format: uuid
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date
+        superficie:
+          type: number
+          minimum: 0.0001
+        sector:
+          type: string
+          maxLength: 150
+          nullable: true
+
+    SolicitudFinalizarImplantacion:
+      type: object
+      additionalProperties: false
+      required: [fechaFinalizacion]
+      properties:
+        fechaFinalizacion:
+          type: string
+          format: date
+
+    RespuestaImplantacion:
+      type: object
+      additionalProperties: false
+      required: [id, empresaId, loteId, cultivoId, fechaInicio, superficie, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        loteId:
+          type: string
+          format: uuid
+        cultivoId:
+          type: string
+          format: uuid
+        variedadId:
+          type: string
+          format: uuid
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinalizacion:
+          type: string
+          format: date
+          nullable: true
+        superficie:
+          type: number
+        sector:
+          type: string
+          nullable: true
+        estado:
+          $ref: '#/components/schemas/EstadoImplantacion'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListadoImplantaciones:
+      type: object
+      additionalProperties: false
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaImplantacion'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    CicloInicialSolicitud:
+      type: object
+      additionalProperties: false
+      required: [implantacionId, versionPerfilId]
+      properties:
+        implantacionId:
+          type: string
+          format: uuid
+        versionPerfilId:
+          type: string
+          format: uuid
+
+    LoteAlcanceSolicitud:
+      type: object
+      additionalProperties: false
+      required: [loteId]
+      properties:
+        loteId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        ciclos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CicloInicialSolicitud'
+
+    SolicitudPrepararCampana:
+      type: object
+      additionalProperties: false
+      required: [nombre, fechaInicio, fechaFinalizacionTentativa]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinalizacionTentativa:
+          type: string
+          format: date
+        alcanceInicial:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoteAlcanceSolicitud'
+
+    SolicitudModificarBorradorCampana:
+      type: object
+      additionalProperties: false
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinalizacionTentativa:
+          type: string
+          format: date
+        alcance:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoteAlcanceSolicitud'
+
+    SolicitudAmpliarCampana:
+      type: object
+      additionalProperties: false
+      required: [nuevosLotes]
+      properties:
+        nuevosLotes:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/LoteAlcanceSolicitud'
+
+    SolicitudCerrarCampana:
+      type: object
+      additionalProperties: false
+      required: [fechaFinalizacion]
+      properties:
+        fechaFinalizacion:
+          type: string
+          format: date
+
+    SolicitudReabrirCampana:
+      type: object
+      additionalProperties: false
+      properties:
+        motivo:
+          type: string
+          maxLength: 1000
+          nullable: true
+
+    RespuestaAlcanceCampana:
+      type: object
+      additionalProperties: false
+      required: [id, campaniaId, loteId, origen, incorporadoEn, incorporadoPor]
+      properties:
+        id:
+          type: string
+          format: uuid
+        campaniaId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+        origen:
+          $ref: '#/components/schemas/OrigenAlcanceCampana'
+        incorporadoEn:
+          type: string
+          format: date-time
+        incorporadoPor:
+          type: string
+
+    RespuestaCicloProductivo:
+      type: object
+      additionalProperties: false
+      required: [id, campaniaId, implantacionId, versionPerfilId, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        campaniaId:
+          type: string
+          format: uuid
+        implantacionId:
+          type: string
+          format: uuid
+        versionPerfilId:
+          type: string
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoCicloProductivo'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaCampana:
+      type: object
+      additionalProperties: false
+      required: [id, empresaId, nombre, fechaInicio, fechaFinalizacionTentativa, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date
+        fechaFinalizacionTentativa:
+          type: string
+          format: date
+        fechaFinalizacion:
+          type: string
+          format: date
+          nullable: true
+        estado:
+          $ref: '#/components/schemas/EstadoCampania'
+        alcance:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaAlcanceCampana'
+        ciclos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCicloProductivo'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListadoCampanas:
+      type: object
+      additionalProperties: false
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCampana'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaListadoCiclosProductivos:
+      type: object
+      additionalProperties: false
+      required: [datos, paginacion]
+      properties:
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCicloProductivo'
+        paginacion:
+          $ref: '#/components/schemas/MetadatosPaginacion'
+
+    RespuestaContextoProductivoLote:
+      type: object
+      additionalProperties: false
+      required: [loteId, implantaciones, campanasActivas, ciclosActivos]
+      properties:
+        loteId:
+          type: string
+          format: uuid
+        implantaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaImplantacion'
+        campanasActivas:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCampana'
+        ciclosActivos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaCicloProductivo'
 
     DetalleErrorValidacion:
       type: object

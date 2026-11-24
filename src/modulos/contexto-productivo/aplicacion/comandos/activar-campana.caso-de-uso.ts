@@ -1,13 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoComando, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada } from '../../dominio/errores';
-import {
-    RepositorioCampanas,
-    REPOSITORIO_CAMPANAS,
-    RepositorioCiclosProductivos,
-    REPOSITORIO_CICLOS_PRODUCTIVOS,
-} from '../../dominio/repositorios';
+import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada, ErrorAccesoDenegado } from '../../dominio/errores';
+import type { RepositorioCampanas, RepositorioCiclosProductivos } from '../../dominio/repositorios';
 
 export interface ActivarCampanaComando {
     campanaId: string;
@@ -21,16 +15,17 @@ export interface CampanaActivadaResultado {
     version: number;
 }
 
-@Injectable()
-export class ActivarCampanaCasoDeUso implements CasoDeUsoComando<ActivarCampanaComando, CampanaActivadaResultado> {
+export class ActivarCampanaCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_CAMPANAS)
         private readonly repoCampanas: RepositorioCampanas,
-        @Inject(REPOSITORIO_CICLOS_PRODUCTIVOS)
         private readonly repoCiclos: RepositorioCiclosProductivos,
     ) {}
 
     public async ejecutar(comando: ActivarCampanaComando, contexto: ContextoSolicitud): Promise<CampanaActivadaResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-006')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-006 para activar campañas.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorCampanaInvalida('El contexto de la solicitud no especifica empresaId.');

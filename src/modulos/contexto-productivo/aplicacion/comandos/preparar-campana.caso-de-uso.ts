@@ -1,25 +1,11 @@
 import { randomUUID } from 'crypto';
-import { Inject, Injectable, Optional } from '@nestjs/common';
-import {
-    CasoDeUsoComando,
-    ContextoSolicitud,
-    GeneradorIdentificadores,
-    TOKEN_GENERADOR_IDENTIFICADORES,
-} from '../../../../comun/aplicacion';
+import type { ContextoSolicitud, GeneradorIdentificadores } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import { ErrorCampanaInvalida } from '../../dominio/errores';
+import { ErrorCampanaInvalida, ErrorAccesoDenegado } from '../../dominio/errores';
 import { Campana } from '../../dominio/agregados/campana';
 import { NombreCampana, PeriodoCampana } from '../../dominio/objetos-valor';
-import {
-    RepositorioCampanas,
-    REPOSITORIO_CAMPANAS,
-    RepositorioImplantaciones,
-    REPOSITORIO_IMPLANTACIONES,
-} from '../../dominio/repositorios';
-import {
-    ServicioLotesTerritorio,
-    TOKEN_SERVICIO_LOTES_TERRITORIO,
-} from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
+import type { RepositorioCampanas, RepositorioImplantaciones } from '../../dominio/repositorios';
+import type { ServicioLotesTerritorio } from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
 
 export interface AlcanceInicialDto {
     loteId: string;
@@ -49,21 +35,19 @@ export interface CampanaPreparadaResultado {
     version: number;
 }
 
-@Injectable()
-export class PrepararCampanaCasoDeUso implements CasoDeUsoComando<PrepararCampanaComando, CampanaPreparadaResultado> {
+export class PrepararCampanaCasoDeUso {
     constructor(
-        @Inject(REPOSITORIO_CAMPANAS)
         private readonly repoCampanas: RepositorioCampanas,
-        @Inject(REPOSITORIO_IMPLANTACIONES)
         private readonly repoImplantaciones: RepositorioImplantaciones,
-        @Inject(TOKEN_SERVICIO_LOTES_TERRITORIO)
         private readonly servicioLotes: ServicioLotesTerritorio,
-        @Optional()
-        @Inject(TOKEN_GENERADOR_IDENTIFICADORES)
         private readonly generadorId?: GeneradorIdentificadores,
     ) {}
 
     public async ejecutar(comando: PrepararCampanaComando, contexto: ContextoSolicitud): Promise<CampanaPreparadaResultado> {
+        if (!contexto?.permisos?.includes('CUL-UC-005')) {
+            throw new ErrorAccesoDenegado('El actor no posee permiso CUL-UC-005 para preparar campañas.');
+        }
+
         const empresaId = contexto.empresaId;
         if (!empresaId) {
             throw new ErrorCampanaInvalida('El contexto de la solicitud no especifica empresaId.');

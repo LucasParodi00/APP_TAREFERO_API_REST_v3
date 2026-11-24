@@ -1,6 +1,5 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoConsulta, ContextoSolicitud } from '../../../../comun/aplicacion';
-import { ConsultaImplantaciones, CONSULTA_IMPLANTACIONES, ImplantacionLectura } from '../../aplicacion/puertos';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ConsultaImplantaciones, ImplantacionLectura } from '../../aplicacion/puertos';
 
 export interface FiltrosListarImplantaciones {
     loteId?: string;
@@ -8,10 +7,8 @@ export interface FiltrosListarImplantaciones {
     estado?: string;
 }
 
-@Injectable()
-export class ListarImplantacionesCasoDeUso implements CasoDeUsoConsulta<FiltrosListarImplantaciones, ImplantacionLectura[]> {
+export class ListarImplantacionesCasoDeUso {
     constructor(
-        @Inject(CONSULTA_IMPLANTACIONES)
         private readonly consultaImplantaciones: ConsultaImplantaciones,
     ) {}
 

@@ -66,7 +66,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
     const mockConsultarCiclo = { ejecutar: jest.fn() };
     const mockFinalizarCiclo = { ejecutar: jest.fn() };
 
-    const mockResolverContexto = { ejecutar: jest.fn() };
+    const mockResolverContexto = { resolverContexto: jest.fn() };
 
     beforeEach(async () => {
         jest.clearAllMocks();
@@ -118,15 +118,17 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlImplantaciones.registrarImplantacion(dto, contextoPrueba);
 
-            expect(mockRegistrarImplantacion.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                loteId: dto.loteId,
-                cultivoId: dto.cultivoId,
-                variedadId: undefined,
-                superficieHectareas: dto.superficieHectareas,
-                sector: undefined,
-                fechaImplantacion: dto.fechaImplantacion,
-            });
+            expect(mockRegistrarImplantacion.ejecutar).toHaveBeenCalledWith(
+                {
+                    loteId: dto.loteId,
+                    cultivoId: dto.cultivoId,
+                    variedadId: undefined,
+                    superficieHectareas: dto.superficieHectareas,
+                    sector: undefined,
+                    fechaImplantacion: dto.fechaImplantacion,
+                },
+                contextoPrueba,
+            );
             expect(resultado).toBe(respuestaEsperada);
         });
 
@@ -136,10 +138,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlImplantaciones.listarImplantaciones(query, contextoPrueba);
 
-            expect(mockListarImplantaciones.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                filtros: query,
-            });
+            expect(mockListarImplantaciones.ejecutar).toHaveBeenCalledWith(query, contextoPrueba);
             expect(resultado).toEqual({ datos: [], total: 0 });
         });
 
@@ -148,10 +147,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlImplantaciones.consultarImplantacion('imp-1', contextoPrueba);
 
-            expect(mockConsultarImplantacion.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                implantacionId: 'imp-1',
-            });
+            expect(mockConsultarImplantacion.ejecutar).toHaveBeenCalledWith('imp-1', contextoPrueba);
             expect(resultado).toEqual({ id: 'imp-1' });
         });
 
@@ -161,12 +157,14 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlImplantaciones.finalizarImplantacion('imp-1', dto, contextoPrueba);
 
-            expect(mockFinalizarImplantacion.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                implantacionId: 'imp-1',
-                fechaFinalizacion: dto.fechaFinalizacion,
-                motivo: dto.motivo,
-            });
+            expect(mockFinalizarImplantacion.ejecutar).toHaveBeenCalledWith(
+                {
+                    id: 'imp-1',
+                    fechaFinalizacion: dto.fechaFinalizacion,
+                    motivo: dto.motivo,
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoImplantacion.FINALIZADA);
         });
     });
@@ -182,13 +180,15 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.prepararCampana(dto, contextoPrueba);
 
-            expect(mockPrepararCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                nombre: dto.nombre,
-                fechaInicio: dto.fechaInicio,
-                fechaFinTentativa: dto.fechaFinTentativa,
-                alcances: undefined,
-            });
+            expect(mockPrepararCampana.ejecutar).toHaveBeenCalledWith(
+                {
+                    nombre: dto.nombre,
+                    fechaInicio: dto.fechaInicio,
+                    fechaFinTentativa: dto.fechaFinTentativa,
+                    alcances: undefined,
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoCampana.BORRADOR);
         });
 
@@ -198,10 +198,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.listarCampanas(query, contextoPrueba);
 
-            expect(mockListarCampanas.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                filtros: query,
-            });
+            expect(mockListarCampanas.ejecutar).toHaveBeenCalledWith(query, contextoPrueba);
             expect(resultado).toEqual({ datos: [], total: 0 });
         });
 
@@ -210,10 +207,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.consultarCampana('cam-1', contextoPrueba);
 
-            expect(mockConsultarCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                campanaId: 'cam-1',
-            });
+            expect(mockConsultarCampana.ejecutar).toHaveBeenCalledWith('cam-1', contextoPrueba);
             expect(resultado).toEqual({ id: 'cam-1' });
         });
 
@@ -222,10 +216,12 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.activarCampana('cam-1', contextoPrueba);
 
-            expect(mockActivarCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                campanaId: 'cam-1',
-            });
+            expect(mockActivarCampana.ejecutar).toHaveBeenCalledWith(
+                {
+                    campanaId: 'cam-1',
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoCampana.ACTIVA);
         });
 
@@ -235,13 +231,15 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.ampliarAlcance('cam-1', dto, contextoPrueba);
 
-            expect(mockAmpliarAlcanceCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                campanaId: 'cam-1',
-                loteId: dto.loteId,
-                implantacionId: dto.implantacionId,
-                fechaAmpliacion: dto.fechaAmpliacion,
-            });
+            expect(mockAmpliarAlcanceCampana.ejecutar).toHaveBeenCalledWith(
+                {
+                    campanaId: 'cam-1',
+                    loteId: dto.loteId,
+                    implantacionId: dto.implantacionId,
+                    fechaAmpliacion: dto.fechaAmpliacion,
+                },
+                contextoPrueba,
+            );
             expect(resultado).toEqual({ id: 'cam-1' });
         });
 
@@ -251,11 +249,13 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.cerrarCampana('cam-1', dto, contextoPrueba);
 
-            expect(mockCerrarCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                campanaId: 'cam-1',
-                fechaCierre: dto.fechaCierre,
-            });
+            expect(mockCerrarCampana.ejecutar).toHaveBeenCalledWith(
+                {
+                    campanaId: 'cam-1',
+                    fechaCierre: dto.fechaCierre,
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoCampana.CERRADA);
         });
 
@@ -265,11 +265,13 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCampanas.reabrirCampana('cam-1', dto, contextoPrueba);
 
-            expect(mockReabrirCampana.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                campanaId: 'cam-1',
-                motivo: dto.motivo,
-            });
+            expect(mockReabrirCampana.ejecutar).toHaveBeenCalledWith(
+                {
+                    campanaId: 'cam-1',
+                    motivo: dto.motivo,
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoCampana.ACTIVA);
         });
     });
@@ -280,10 +282,7 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCiclos.consultarCicloProductivo('ciclo-1', contextoPrueba);
 
-            expect(mockConsultarCiclo.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                cicloId: 'ciclo-1',
-            });
+            expect(mockConsultarCiclo.ejecutar).toHaveBeenCalledWith('ciclo-1', contextoPrueba);
             expect(resultado).toEqual({ id: 'ciclo-1' });
         });
 
@@ -293,12 +292,14 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
 
             const resultado = await ctrlCiclos.finalizarCicloProductivo('ciclo-1', dto, contextoPrueba);
 
-            expect(mockFinalizarCiclo.ejecutar).toHaveBeenCalledWith({
-                contexto: contextoPrueba,
-                cicloId: 'ciclo-1',
-                fechaFin: dto.fechaFin,
-                motivo: dto.motivo,
-            });
+            expect(mockFinalizarCiclo.ejecutar).toHaveBeenCalledWith(
+                {
+                    cicloId: 'ciclo-1',
+                    fechaFin: dto.fechaFin,
+                    motivo: dto.motivo,
+                },
+                contextoPrueba,
+            );
             expect(resultado.estado).toBe(EstadoCicloProductivo.FINALIZADO);
         });
     });
@@ -306,11 +307,11 @@ describe('Controladores de Implantaciones, Campañas, Ciclos y Contexto (T13)', 
     describe('ControladorContextoProductivo', () => {
         it('debe resolver contexto delegando a CUL-UC-011', async () => {
             const dto = { loteId: 'lote-1', fecha: '2026-08-01' };
-            mockResolverContexto.ejecutar.mockResolvedValue({ loteId: 'lote-1', campanaActivaId: 'cam-1' });
+            mockResolverContexto.resolverContexto.mockResolvedValue({ loteId: 'lote-1', campanaActivaId: 'cam-1' });
 
             const resultado = await ctrlContexto.resolverContexto(dto, contextoPrueba);
 
-            expect(mockResolverContexto.ejecutar).toHaveBeenCalledWith({
+            expect(mockResolverContexto.resolverContexto).toHaveBeenCalledWith({
                 empresaId: contextoPrueba.empresaId,
                 loteId: dto.loteId,
                 implantacionId: undefined,

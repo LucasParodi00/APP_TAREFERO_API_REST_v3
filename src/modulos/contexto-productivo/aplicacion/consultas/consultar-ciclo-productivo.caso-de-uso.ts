@@ -1,20 +1,14 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { CasoDeUsoConsulta, ContextoSolicitud } from '../../../../comun/aplicacion';
+import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorCicloNoEncontrado } from '../../dominio/errores';
-import {
+import type {
     ConsultaCiclosProductivos,
-    CONSULTA_CICLOS_PRODUCTIVOS,
     ConsultaCampanas,
-    CONSULTA_CAMPANAS,
     CicloProductivoLectura,
 } from '../../aplicacion/puertos';
 
-@Injectable()
-export class ConsultarCicloProductivoCasoDeUso implements CasoDeUsoConsulta<string, CicloProductivoLectura> {
+export class ConsultarCicloProductivoCasoDeUso {
     constructor(
-        @Inject(CONSULTA_CICLOS_PRODUCTIVOS)
         private readonly consultaCiclos: ConsultaCiclosProductivos,
-        @Inject(CONSULTA_CAMPANAS)
         private readonly consultaCampanas: ConsultaCampanas,
     ) {}
 

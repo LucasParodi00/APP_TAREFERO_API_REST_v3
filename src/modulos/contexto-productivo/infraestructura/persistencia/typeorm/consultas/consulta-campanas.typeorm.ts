@@ -12,7 +12,7 @@ export class ConsultaCampanasTypeOrm implements ConsultaCampanas {
     public async obtenerPorId(id: string, empresaId: string): Promise<CampanaLectura | null> {
         const entity = await this.repo.findOne({
             where: { id, empresaId },
-            relations: ['alcances'],
+            relations: { alcances: true },
         });
 
         return entity ? this.mapearLectura(entity) : null;

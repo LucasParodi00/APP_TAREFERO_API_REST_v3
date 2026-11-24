@@ -3,7 +3,7 @@ import { IdentificadorUuid } from '../../../../comun/dominio';
 import { EstadoCampana, OrigenAlcanceCampana, EstadoCicloProductivo } from '../enumeraciones';
 import { NombreCampana, PeriodoCampana } from '../objetos-valor';
 import { AlcanceCampana, CicloProductivo } from '../entidades';
-import { ErrorCampanaInvalida, ErrorCicloProductivoInvalido } from '../errores';
+import { ErrorCampanaInvalida, ErrorCicloProductivoInvalido, ErrorCampanaConCiclosActivos } from '../errores';
 
 export interface CrearCampanaProps {
     id: IdentificadorUuid;

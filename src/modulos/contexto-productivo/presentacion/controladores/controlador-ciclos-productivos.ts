@@ -20,10 +20,7 @@ export class ControladorCiclosProductivos {
         @Param('id') id: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CicloProductivoLectura> {
-        return this.consultarCicloProductivoCasoDeUso.ejecutar({
-            contexto,
-            cicloId: id,
-        });
+        return this.consultarCicloProductivoCasoDeUso.ejecutar(id, contexto);
     }
 
     @Post(':id/finalizar')
@@ -34,11 +31,13 @@ export class ControladorCiclosProductivos {
         @Body() dto: FinalizarCicloProductivoDto,
         @ContextoUsuario() contexto: ContextoSolicitud,
     ): Promise<CicloProductivoLectura> {
-        return this.finalizarCicloProductivoCasoDeUso.ejecutar({
+        return this.finalizarCicloProductivoCasoDeUso.ejecutar(
+            {
+                cicloId: id,
+                fechaFin: dto.fechaFin,
+                motivo: dto.motivo,
+            },
             contexto,
-            cicloId: id,
-            fechaFin: dto.fechaFin,
-            motivo: dto.motivo,
-        });
+        ) as unknown as Promise<CicloProductivoLectura>;
     }
 }
