@@ -5,6 +5,7 @@ export const TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD = Symbol('TOKEN_REPOSITOR
 
 export interface RepositorioHabilitacionesVariedad {
     guardar(habilitacion: HabilitacionVariedadEmpresa): Promise<void>;
+    buscarPorId?(id: IdentificadorUuid): Promise<HabilitacionVariedadEmpresa | null>;
     buscarPorEmpresaYVariedad(
         empresaId: IdentificadorUuid,
         variedadId: IdentificadorUuid,

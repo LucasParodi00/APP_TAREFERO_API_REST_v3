@@ -13,6 +13,11 @@ export class RepositorioHabilitacionesVariedadTypeOrm implements RepositorioHabi
         await this.repo.save(entity);
     }
 
+    public async buscarPorId(id: IdentificadorUuid): Promise<HabilitacionVariedadEmpresa | null> {
+        const entity = await this.repo.findOne({ where: { id: id.valor } });
+        return entity ? MapeadorHabilitacionesTypeOrm.aDominioVariedad(entity) : null;
+    }
+
     public async buscarPorEmpresaYVariedad(
         empresaId: IdentificadorUuid,
         variedadId: IdentificadorUuid,

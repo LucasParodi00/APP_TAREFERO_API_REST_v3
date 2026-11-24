@@ -5,6 +5,7 @@ export const TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO = Symbol('TOKEN_REPOSITORI
 
 export interface RepositorioHabilitacionesCultivo {
     guardar(habilitacion: HabilitacionCultivoEmpresa): Promise<void>;
+    buscarPorId?(id: IdentificadorUuid): Promise<HabilitacionCultivoEmpresa | null>;
     buscarPorEmpresaYCultivo(
         empresaId: IdentificadorUuid,
         cultivoId: IdentificadorUuid,

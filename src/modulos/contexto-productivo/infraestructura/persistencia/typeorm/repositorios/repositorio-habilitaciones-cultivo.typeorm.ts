@@ -13,6 +13,11 @@ export class RepositorioHabilitacionesCultivoTypeOrm implements RepositorioHabil
         await this.repo.save(entity);
     }
 
+    public async buscarPorId(id: IdentificadorUuid): Promise<HabilitacionCultivoEmpresa | null> {
+        const entity = await this.repo.findOne({ where: { id: id.valor } });
+        return entity ? MapeadorHabilitacionesTypeOrm.aDominioCultivo(entity) : null;
+    }
+
     public async buscarPorEmpresaYCultivo(
         empresaId: IdentificadorUuid,
         cultivoId: IdentificadorUuid,
