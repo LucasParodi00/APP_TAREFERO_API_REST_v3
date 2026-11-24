@@ -1,5 +1,6 @@
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorAccesoDenegado } from '../../dominio/errores';
+import { EstadoFenologicoEntidad } from '../../dominio/enumeraciones';
 import { ConsultaEstadosFenologicos } from './consulta-estados-fenologicos.puerto';
 import { EstadoFenologicoLectura } from '../modelos-lectura/estado-fenologico.lectura';
 
@@ -25,6 +26,10 @@ export class ListarEstadosFenologicosCasoDeUso {
             throw new ErrorAccesoDenegado('No se permite consultar estados fenológicos de otra empresa.');
         }
 
-        return this.consultaEstados.listarPorCultivo(empresaId, cultivoId, soloActivos);
+        return this.consultaEstados.listarPorCultivo({
+            empresaId,
+            cultivoId,
+            estado: soloActivos ? EstadoFenologicoEntidad.ACTIVO : undefined,
+        });
     }
 }

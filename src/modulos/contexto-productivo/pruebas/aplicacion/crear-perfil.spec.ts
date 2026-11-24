@@ -16,12 +16,13 @@ import {
 } from '../../dominio/enumeraciones';
 import { ErrorCultivoNoHabilitado, ErrorPerfilIncompatible } from '../../dominio/errores';
 import { Cultivo, PerfilCultivo, HabilitacionCultivoEmpresa } from '../../dominio/agregados';
+import { VersionPerfilCultivo } from '../../dominio/entidades/version-perfil-cultivo';
 import { CodigoCultivo, NombreCultivo } from '../../dominio/objetos-valor';
 import { RepositorioCultivos, RepositorioPerfilesCultivo, RepositorioHabilitacionesCultivo } from '../../dominio/repositorios';
 import { VerificadorEmpresa } from '../../aplicacion/puertos/verificador-empresa.puerto';
 import { VerificadorLote } from '../../aplicacion/puertos/verificador-lote.puerto';
 import { ConsultaPerfiles, FiltrosConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
-import { PerfilResumenLectura, PerfilDetalleLectura } from '../../aplicacion/modelos-lectura';
+import { PerfilResumenLectura, PerfilDetalleLectura, VersionPerfilLectura } from '../../aplicacion/modelos-lectura';
 import { CrearPerfilCultivoCasoDeUso, CrearVersionPerfilCasoDeUso } from '../../aplicacion/comandos';
 import { ConsultarPerfilCasoDeUso, ListarPerfilesCasoDeUso } from '../../aplicacion/consultas';
 
@@ -115,6 +116,16 @@ class RepositorioPerfilesEnMemoria implements RepositorioPerfilesCultivo {
         }
         return Promise.resolve(null);
     }
+    buscarPorIdParaActualizar(id: IdentificadorUuid): Promise<PerfilCultivo | null> {
+        return this.buscarPorId(id);
+    }
+    buscarVersion(versionId: IdentificadorUuid): Promise<VersionPerfilCultivo | null> {
+        for (const item of this.items.values()) {
+            const v = item.obtenerVersion(versionId);
+            if (v) return Promise.resolve(v);
+        }
+        return Promise.resolve(null);
+    }
     tieneReferenciasHistoricas(_id: IdentificadorUuid): Promise<boolean> {
         void _id;
         return Promise.resolve(false);
@@ -178,6 +189,40 @@ class ConsultaPerfilesEnMemoria implements ConsultaPerfiles {
         });
 
         return Promise.resolve(ResultadoPaginado.crear<PerfilResumenLectura>(res, res.length, criterios));
+    }
+
+    consultarVersion(perfilId: string, versionId: string): Promise<VersionPerfilLectura | null> {
+        const item = this.repo.obtenerPorIdDirecto(perfilId);
+        if (!item) return Promise.resolve(null);
+        const v = item.obtenerVersion(new IdentificadorUuid(versionId));
+        if (!v) return Promise.resolve(null);
+        return Promise.resolve({
+            id: v.id.valor,
+            perfilId: item.id.valor,
+            numero: v.numero,
+            estado: v.estado,
+            versionPadreId: v.versionPadreId?.valor ?? null,
+            campos: v.campos.map((c) => ({
+                id: c.id.valor,
+                versionPerfilId: v.id.valor,
+                codigo: c.codigo.valor,
+                nombre: c.nombre,
+                descripcion: c.descripcion,
+                destino: c.destino,
+                tipo: c.tipo,
+                obligatorio: c.obligatorio,
+                unidadId: c.unidadId?.valor ?? null,
+                validaciones: c.validaciones ? (c.validaciones.obtenerConfiguracion() as Record<string, unknown>) : null,
+            })),
+        });
+    }
+
+    consultarVersionPorNumero(perfilId: string, numero: number): Promise<VersionPerfilLectura | null> {
+        const item = this.repo.obtenerPorIdDirecto(perfilId);
+        if (!item) return Promise.resolve(null);
+        const v = item.versiones.find((vers) => vers.numero === numero);
+        if (!v) return Promise.resolve(null);
+        return this.consultarVersion(perfilId, v.id.valor);
     }
 }
 

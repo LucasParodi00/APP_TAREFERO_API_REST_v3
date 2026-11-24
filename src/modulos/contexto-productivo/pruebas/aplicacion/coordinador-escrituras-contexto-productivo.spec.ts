@@ -64,11 +64,11 @@ class EjecutorIdempotenteFalso implements EjecutorIdempotente {
 
         const res = await params.operacion();
         const serialized = params.serializadorRespuesta ? params.serializadorRespuesta(res) : { cuerpo: res };
-        const resultadoIdem: ResultadoIdempotente = {
+        const resultadoIdem = ResultadoIdempotente.crear({
             codigoEstado: serialized.codigoEstado ?? 200,
             cuerpo: serialized.cuerpo,
             cabeceras: serialized.cabeceras ?? {},
-        };
+        });
         this.registros.set(clave, { huella: params.huella.valor, respuesta: resultadoIdem });
 
         return {
@@ -187,6 +187,7 @@ describe('T12 — Aplicación: Transacción e idempotencia en escrituras (D-04, 
                     cultivoId: randomUUID(),
                     codigo: 'E1',
                     nombre: 'Estado 1',
+                    descripcion: null,
                     orden: 1,
                     estado: EstadoFenologicoEntidad.ACTIVO,
                 },

@@ -1,14 +1,9 @@
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { PerfilCultivo } from '../../../dominio/agregados/perfil-cultivo';
-import { VersionPerfilCultivo } from '../../../dominio/entidades/version-perfil-cultivo';
-import { CampoPerfil } from '../../../dominio/entidades/campo-perfil';
-import {
-    AlcancePerfil,
-    EstadoVersionPerfil,
-    DestinoCampoPerfil,
-    TipoCampoPerfil,
-} from '../../../dominio/enumeraciones';
-import { CodigoCampoPerfil, ValidacionCampoPerfil } from '../../../dominio/objetos-valor';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { PerfilCultivo } from '../../../../dominio/agregados/perfil-cultivo';
+import { VersionPerfilCultivo } from '../../../../dominio/entidades/version-perfil-cultivo';
+import { CampoPerfil } from '../../../../dominio/entidades/campo-perfil';
+import { AlcancePerfil, EstadoVersionPerfil, DestinoCampoPerfil, TipoCampoPerfil } from '../../../../dominio/enumeraciones';
+import { CodigoCampoPerfil, ValidacionCampoPerfil } from '../../../../dominio/objetos-valor';
 import { PerfilCultivoTypeOrmEntity } from '../entidades/perfil-cultivo.typeorm-entity';
 import { VersionPerfilCultivoTypeOrmEntity } from '../entidades/version-perfil-cultivo.typeorm-entity';
 import { CampoPerfilTypeOrmEntity } from '../entidades/campo-perfil.typeorm-entity';
@@ -30,8 +25,6 @@ export class MapeadorPerfilCultivoTypeOrm {
                 destino: ce.destino as DestinoCampoPerfil,
                 tipo: ce.tipo as TipoCampoPerfil,
                 obligatorio: ce.obligatorio,
-                orden: ce.orden,
-                activo: ce.activo,
                 unidadId: ce.unidadId ? new IdentificadorUuid(ce.unidadId) : null,
                 validaciones: ce.validaciones ? ValidacionCampoPerfil.desdeObjeto(ce.validaciones) : null,
             });
@@ -75,9 +68,10 @@ export class MapeadorPerfilCultivoTypeOrm {
         return entity;
     }
 
-    public static aPersistenciaVersiones(
-        dominio: PerfilCultivo,
-    ): { versiones: VersionPerfilCultivoTypeOrmEntity[]; campos: CampoPerfilTypeOrmEntity[] } {
+    public static aPersistenciaVersiones(dominio: PerfilCultivo): {
+        versiones: VersionPerfilCultivoTypeOrmEntity[];
+        campos: CampoPerfilTypeOrmEntity[];
+    } {
         const versiones: VersionPerfilCultivoTypeOrmEntity[] = [];
         const campos: CampoPerfilTypeOrmEntity[] = [];
 
@@ -90,6 +84,7 @@ export class MapeadorPerfilCultivoTypeOrm {
             ve.estado = v.estado;
             versiones.push(ve);
 
+            let ordenIndex = 1;
             for (const c of v.campos) {
                 const ce = new CampoPerfilTypeOrmEntity();
                 ce.id = c.id.valor;
@@ -100,8 +95,8 @@ export class MapeadorPerfilCultivoTypeOrm {
                 ce.destino = c.destino;
                 ce.tipo = c.tipo;
                 ce.obligatorio = c.obligatorio;
-                ce.orden = c.orden;
-                ce.activo = c.activo;
+                ce.orden = ordenIndex++;
+                ce.activo = true;
                 ce.unidadId = c.unidadId ? c.unidadId.valor : null;
                 ce.validaciones = c.validaciones ? (c.validaciones.obtenerConfiguracion() as Record<string, unknown>) : null;
                 campos.push(ce);

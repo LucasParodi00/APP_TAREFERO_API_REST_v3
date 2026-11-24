@@ -80,14 +80,13 @@ export class ModificarBorradorPerfilCasoDeUso {
         for (const c of campos) {
             const campo = CampoPerfil.crear({
                 id: new IdentificadorUuid(this.generadorIdentificadores.generar()),
+                versionPerfilId: version.id,
                 codigo: CodigoCampoPerfil.crear(c.codigo),
                 nombre: c.nombre,
                 descripcion: c.descripcion,
                 destino: c.destino,
                 tipo: c.tipo,
-                requerido: c.requerido,
-                activo: c.activo,
-                orden: c.orden,
+                obligatorio: c.requerido,
                 unidadId: c.unidadId ? new IdentificadorUuid(c.unidadId) : null,
                 validaciones: c.validaciones ?? null,
             });

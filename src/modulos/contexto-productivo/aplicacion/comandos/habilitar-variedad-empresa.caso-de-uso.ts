@@ -81,6 +81,8 @@ export class HabilitarVariedadEmpresaCasoDeUso {
             id: hab.id.valor,
             empresaId: hab.empresaId.valor,
             variedadId: hab.variedadId.valor,
+            variedadCodigo: variedad.codigo.valor,
+            variedadNombre: variedad.nombre.valor,
             cultivoId: hab.cultivoId.valor,
             estado: hab.estado,
         };

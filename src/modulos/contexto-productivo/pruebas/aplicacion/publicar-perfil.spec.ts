@@ -10,6 +10,7 @@ import {
 } from '../../dominio/enumeraciones';
 import { ErrorUnidadInvalida, ErrorVersionPerfilInmutable } from '../../dominio/errores';
 import { Cultivo, PerfilCultivo, HabilitacionCultivoEmpresa } from '../../dominio/agregados';
+import { VersionPerfilCultivo } from '../../dominio/entidades/version-perfil-cultivo';
 import { CodigoCultivo, NombreCultivo } from '../../dominio/objetos-valor';
 import { RepositorioCultivos, RepositorioPerfilesCultivo, RepositorioHabilitacionesCultivo } from '../../dominio/repositorios';
 import { VerificadorEmpresa } from '../../aplicacion/puertos/verificador-empresa.puerto';
@@ -107,6 +108,16 @@ class RepositorioPerfilesEnMemoria implements RepositorioPerfilesCultivo {
     tieneReferenciasHistoricas(_id: IdentificadorUuid): Promise<boolean> {
         void _id;
         return Promise.resolve(false);
+    }
+    buscarPorIdParaActualizar(id: IdentificadorUuid): Promise<PerfilCultivo | null> {
+        return this.buscarPorId(id);
+    }
+    buscarVersion(versionId: IdentificadorUuid): Promise<VersionPerfilCultivo | null> {
+        for (const item of this.items.values()) {
+            const v = item.obtenerVersion(versionId);
+            if (v) return Promise.resolve(v);
+        }
+        return Promise.resolve(null);
     }
 }
 

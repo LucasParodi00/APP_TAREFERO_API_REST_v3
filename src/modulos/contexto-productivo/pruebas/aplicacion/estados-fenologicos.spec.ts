@@ -12,7 +12,10 @@ import { Cultivo, EstadoFenologico, HabilitacionCultivoEmpresa } from '../../dom
 import { CodigoCultivo, NombreCultivo } from '../../dominio/objetos-valor';
 import { RepositorioCultivos, RepositorioHabilitacionesCultivo, RepositorioEstadosFenologicos } from '../../dominio/repositorios';
 import { VerificadorEmpresa } from '../../aplicacion/puertos/verificador-empresa.puerto';
-import { ConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
+import {
+    ConsultaEstadosFenologicos,
+    FiltrosConsultaEstadosFenologicos,
+} from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
 import { EstadoFenologicoLectura } from '../../aplicacion/modelos-lectura';
 import {
     CrearEstadoFenologicoCasoDeUso,
@@ -131,12 +134,12 @@ class RepositorioEstadosFenologicosEnMemoria implements RepositorioEstadosFenolo
 class ConsultaEstadosFenologicosEnMemoria implements ConsultaEstadosFenologicos {
     constructor(private readonly repo: RepositorioEstadosFenologicosEnMemoria) {}
 
-    async listarPorCultivo(empresaId: string, cultivoId: string, soloActivos?: boolean): Promise<EstadoFenologicoLectura[]> {
+    async listarPorCultivo(filtros: FiltrosConsultaEstadosFenologicos): Promise<EstadoFenologicoLectura[]> {
         const todos = await this.repo.buscarPorEmpresaYCultivo(
-            new IdentificadorUuid(empresaId),
-            new IdentificadorUuid(cultivoId),
+            new IdentificadorUuid(filtros.empresaId),
+            new IdentificadorUuid(filtros.cultivoId),
         );
-        const filtrados = soloActivos ? todos.filter((e) => e.estaActivo()) : todos;
+        const filtrados = filtros.estado ? todos.filter((e) => e.estado === filtros.estado) : todos;
         return filtrados.map((e) => ({
             id: e.id.valor,
             empresaId: e.empresaId.valor,
@@ -147,6 +150,23 @@ class ConsultaEstadosFenologicosEnMemoria implements ConsultaEstadosFenologicos 
             orden: e.orden.valor,
             estado: e.estado,
         }));
+    }
+
+    async consultarPorId(empresaId: string, id: string): Promise<EstadoFenologicoLectura | null> {
+        const estado = await this.repo.buscarPorId(new IdentificadorUuid(id));
+        if (!estado || estado.empresaId.valor !== empresaId) {
+            return null;
+        }
+        return {
+            id: estado.id.valor,
+            empresaId: estado.empresaId.valor,
+            cultivoId: estado.cultivoId.valor,
+            codigo: estado.codigo.valor,
+            nombre: estado.nombre,
+            descripcion: estado.descripcion,
+            orden: estado.orden.valor,
+            estado: estado.estado,
+        };
     }
 }
 

@@ -1,7 +1,7 @@
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { HabilitacionCultivoEmpresa } from '../../../dominio/agregados/habilitacion-cultivo-empresa';
-import { HabilitacionVariedadEmpresa } from '../../../dominio/agregados/habilitacion-variedad-empresa';
-import { EstadoHabilitacion } from '../../../dominio/enumeraciones';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { HabilitacionCultivoEmpresa } from '../../../../dominio/agregados/habilitacion-cultivo-empresa';
+import { HabilitacionVariedadEmpresa } from '../../../../dominio/agregados/habilitacion-variedad-empresa';
+import { EstadoHabilitacion } from '../../../../dominio/enumeraciones';
 import { HabilitacionCultivoEmpresaTypeOrmEntity } from '../entidades/habilitacion-cultivo-empresa.typeorm-entity';
 import { HabilitacionVariedadEmpresaTypeOrmEntity } from '../entidades/habilitacion-variedad-empresa.typeorm-entity';
 

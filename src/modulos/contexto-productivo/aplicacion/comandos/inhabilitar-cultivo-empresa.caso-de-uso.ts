@@ -2,6 +2,7 @@ import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
 import { ErrorAccesoDenegado, ErrorCultivoNoHabilitado } from '../../dominio/errores';
 import { RepositorioHabilitacionesCultivo } from '../../dominio/repositorios/repositorio-habilitaciones-cultivo';
+import { RepositorioCultivos } from '../../dominio/repositorios/repositorio-cultivos';
 import { VerificadorEmpresa } from '../puertos/verificador-empresa.puerto';
 import { HabilitacionCultivoLectura } from '../modelos-lectura/habilitacion.lectura';
 
@@ -15,6 +16,7 @@ export class InhabilitarCultivoEmpresaCasoDeUso {
     constructor(
         private readonly repoHabCultivos: RepositorioHabilitacionesCultivo,
         private readonly verificadorEmpresa: VerificadorEmpresa,
+        private readonly repoCultivos?: RepositorioCultivos,
     ) {}
 
     public async ejecutar(params: ParametrosInhabilitarCultivoEmpresa): Promise<HabilitacionCultivoLectura> {
@@ -47,10 +49,14 @@ export class InhabilitarCultivoEmpresaCasoDeUso {
         hab.inhabilitar();
         await this.repoHabCultivos.guardar(hab);
 
+        const cultivo = this.repoCultivos ? await this.repoCultivos.buscarPorId(cultivoIdVo) : null;
+
         return {
             id: hab.id.valor,
             empresaId: hab.empresaId.valor,
             cultivoId: hab.cultivoId.valor,
+            cultivoCodigo: cultivo ? cultivo.codigo.valor : '',
+            cultivoNombre: cultivo ? cultivo.nombre.valor : '',
             estado: hab.estado,
         };
     }

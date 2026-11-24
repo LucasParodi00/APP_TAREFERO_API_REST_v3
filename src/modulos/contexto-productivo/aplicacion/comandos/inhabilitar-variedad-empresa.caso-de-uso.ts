@@ -2,6 +2,7 @@ import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
 import { ErrorAccesoDenegado, ErrorVariedadNoHabilitada } from '../../dominio/errores';
 import { RepositorioHabilitacionesVariedad } from '../../dominio/repositorios/repositorio-habilitaciones-variedad';
+import { RepositorioVariedades } from '../../dominio/repositorios/repositorio-variedades';
 import { VerificadorEmpresa } from '../puertos/verificador-empresa.puerto';
 import { HabilitacionVariedadLectura } from '../modelos-lectura/habilitacion.lectura';
 
@@ -15,6 +16,7 @@ export class InhabilitarVariedadEmpresaCasoDeUso {
     constructor(
         private readonly repoHabVariedades: RepositorioHabilitacionesVariedad,
         private readonly verificadorEmpresa: VerificadorEmpresa,
+        private readonly repoVariedades?: RepositorioVariedades,
     ) {}
 
     public async ejecutar(params: ParametrosInhabilitarVariedadEmpresa): Promise<HabilitacionVariedadLectura> {
@@ -47,10 +49,14 @@ export class InhabilitarVariedadEmpresaCasoDeUso {
         hab.inhabilitar();
         await this.repoHabVariedades.guardar(hab);
 
+        const variedad = this.repoVariedades ? await this.repoVariedades.buscarPorId(variedadIdVo) : null;
+
         return {
             id: hab.id.valor,
             empresaId: hab.empresaId.valor,
             variedadId: hab.variedadId.valor,
+            variedadCodigo: variedad ? variedad.codigo.valor : '',
+            variedadNombre: variedad ? variedad.nombre.valor : '',
             cultivoId: hab.cultivoId.valor,
             estado: hab.estado,
         };

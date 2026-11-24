@@ -1,7 +1,7 @@
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { EstadoFenologico } from '../../../dominio/agregados/estado-fenologico';
-import { EstadoFenologicoEntidad } from '../../../dominio/enumeraciones';
-import { CodigoEstadoFenologico, OrdenEstadoFenologico } from '../../../dominio/objetos-valor';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { EstadoFenologico } from '../../../../dominio/agregados/estado-fenologico';
+import { EstadoFenologicoEntidad } from '../../../../dominio/enumeraciones';
+import { CodigoEstadoFenologico, OrdenEstadoFenologico } from '../../../../dominio/objetos-valor';
 import { EstadoFenologicoTypeOrmEntity } from '../entidades/estado-fenologico.typeorm-entity';
 
 export class MapeadorEstadoFenologicoTypeOrm {

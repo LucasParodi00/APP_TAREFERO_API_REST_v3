@@ -1,7 +1,7 @@
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { Variedad } from '../../../dominio/agregados/variedad';
-import { EstadoVariedad } from '../../../dominio/enumeraciones';
-import { CodigoVariedad, NombreVariedad } from '../../../dominio/objetos-valor';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { Variedad } from '../../../../dominio/agregados/variedad';
+import { EstadoVariedad } from '../../../../dominio/enumeraciones';
+import { CodigoVariedad, NombreVariedad } from '../../../../dominio/objetos-valor';
 import { VariedadTypeOrmEntity } from '../entidades/variedad.typeorm-entity';
 
 export class MapeadorVariedadTypeOrm {

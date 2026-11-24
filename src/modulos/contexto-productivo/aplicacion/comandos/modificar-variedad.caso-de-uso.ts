@@ -59,8 +59,6 @@ export class ModificarVariedadCasoDeUso {
             nombre: variedad.nombre.valor,
             descripcion: variedad.descripcion,
             estado: variedad.estado,
-            fechaCreacion: variedad.fechaCreacion.toISOString(),
-            fechaActualizacion: variedad.fechaActualizacion.toISOString(),
         };
     }
 }

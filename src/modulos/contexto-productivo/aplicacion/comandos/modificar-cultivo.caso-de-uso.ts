@@ -53,8 +53,6 @@ export class ModificarCultivoCasoDeUso {
             nombre: cultivo.nombre.valor,
             descripcion: cultivo.descripcion,
             estado: cultivo.estado,
-            fechaCreacion: cultivo.fechaCreacion.toISOString(),
-            fechaActualizacion: cultivo.fechaActualizacion.toISOString(),
         };
     }
 }

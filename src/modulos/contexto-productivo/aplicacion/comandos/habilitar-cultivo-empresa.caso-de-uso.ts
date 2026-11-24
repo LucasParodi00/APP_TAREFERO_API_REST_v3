@@ -68,6 +68,8 @@ export class HabilitarCultivoEmpresaCasoDeUso {
             id: hab.id.valor,
             empresaId: hab.empresaId.valor,
             cultivoId: hab.cultivoId.valor,
+            cultivoCodigo: cultivo.codigo.valor,
+            cultivoNombre: cultivo.nombre.valor,
             estado: hab.estado,
         };
     }

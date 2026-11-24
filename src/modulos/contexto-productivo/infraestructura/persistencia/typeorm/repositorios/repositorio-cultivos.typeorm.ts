@@ -1,8 +1,8 @@
 import { Repository } from 'typeorm';
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { Cultivo } from '../../../dominio/agregados/cultivo';
-import { CodigoCultivo } from '../../../dominio/objetos-valor/codigo-cultivo.vo';
-import { RepositorioCultivos } from '../../../dominio/repositorios/repositorio-cultivos';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { Cultivo } from '../../../../dominio/agregados/cultivo';
+import { CodigoCultivo } from '../../../../dominio/objetos-valor/codigo-cultivo.vo';
+import { RepositorioCultivos } from '../../../../dominio/repositorios/repositorio-cultivos';
 import { CultivoTypeOrmEntity } from '../entidades/cultivo.typeorm-entity';
 import { MapeadorCultivoTypeOrm } from '../mapeadores/mapeador-cultivo.typeorm';
 
@@ -38,7 +38,7 @@ export class RepositorioCultivosTypeOrm implements RepositorioCultivos {
             .where('v.cultivo_id = :id', { id: id.valor })
             .limit(1);
 
-        const res = await query.getRawOne();
-        return !!res;
+        const res = await query.getRawOne<Record<string, unknown>>();
+        return res !== null && res !== undefined;
     }
 }

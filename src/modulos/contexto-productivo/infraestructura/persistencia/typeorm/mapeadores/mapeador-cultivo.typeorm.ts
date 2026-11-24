@@ -1,7 +1,7 @@
-import { IdentificadorUuid } from '../../../../../comun/dominio';
-import { Cultivo } from '../../../dominio/agregados/cultivo';
-import { EstadoCultivo } from '../../../dominio/enumeraciones';
-import { CodigoCultivo, NombreCultivo } from '../../../dominio/objetos-valor';
+import { IdentificadorUuid } from '../../../../../../comun/dominio';
+import { Cultivo } from '../../../../dominio/agregados/cultivo';
+import { EstadoCultivo } from '../../../../dominio/enumeraciones';
+import { CodigoCultivo, NombreCultivo } from '../../../../dominio/objetos-valor';
 import { CultivoTypeOrmEntity } from '../entidades/cultivo.typeorm-entity';
 
 export class MapeadorCultivoTypeOrm {
