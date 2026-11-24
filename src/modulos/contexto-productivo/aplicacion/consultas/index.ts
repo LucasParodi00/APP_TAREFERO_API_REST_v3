@@ -12,3 +12,4 @@ export * from './listar-campanas.caso-de-uso';
 export * from './consultar-implantacion.caso-de-uso';
 export * from './listar-implantaciones.caso-de-uso';
 export * from './consultar-ciclo-productivo.caso-de-uso';
+export * from './resolver-contexto-productivo.caso-de-uso';
