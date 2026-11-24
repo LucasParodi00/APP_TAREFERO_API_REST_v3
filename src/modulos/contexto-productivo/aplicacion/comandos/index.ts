@@ -17,3 +17,5 @@ export * from './crear-estado-fenologico.caso-de-uso';
 export * from './modificar-estado-fenologico.caso-de-uso';
 export * from './reordenar-estados-fenologicos.caso-de-uso';
 export * from './inactivar-estado-fenologico.caso-de-uso';
+export * from './registrar-implantacion.caso-de-uso';
+export * from './finalizar-implantacion.caso-de-uso';
