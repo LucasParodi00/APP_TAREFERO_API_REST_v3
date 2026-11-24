@@ -6,3 +6,7 @@ export * from './campo-perfil.typeorm-entity';
 export * from './habilitacion-cultivo-empresa.typeorm-entity';
 export * from './habilitacion-variedad-empresa.typeorm-entity';
 export * from './estado-fenologico.typeorm-entity';
+export * from './implantacion.typeorm-entity';
+export * from './campana.typeorm-entity';
+export * from './alcance-campana.typeorm-entity';
+export * from './ciclo-productivo.typeorm-entity';
