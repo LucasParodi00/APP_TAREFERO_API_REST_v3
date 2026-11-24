@@ -4,3 +4,6 @@ export * from './repositorio-perfiles-cultivo';
 export * from './repositorio-habilitaciones-cultivo';
 export * from './repositorio-habilitaciones-variedad';
 export * from './repositorio-estados-fenologicos';
+export * from './repositorio-implantaciones';
+export * from './repositorio-campanas';
+export * from './repositorio-ciclos-productivos';
