@@ -19,3 +19,8 @@ export * from './reordenar-estados-fenologicos.caso-de-uso';
 export * from './inactivar-estado-fenologico.caso-de-uso';
 export * from './registrar-implantacion.caso-de-uso';
 export * from './finalizar-implantacion.caso-de-uso';
+export * from './preparar-campana.caso-de-uso';
+export * from './activar-campana.caso-de-uso';
+export * from './ampliar-alcance-campana.caso-de-uso';
+export * from './cerrar-campana.caso-de-uso';
+export * from './reabrir-campana.caso-de-uso';
