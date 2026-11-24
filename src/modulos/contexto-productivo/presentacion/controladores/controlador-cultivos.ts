@@ -1,9 +1,9 @@
-import { Controller, Get, Post, Param, Query, Body, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Body, HttpCode, HttpStatus, NotFoundException, Inject } from '@nestjs/common';
 import type { ContextoSolicitud, ResultadoPaginado } from '../../../../comun/aplicacion';
 import { CriteriosPaginacion } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
 import { CrearCultivoCasoDeUso, InactivarCultivoCasoDeUso } from '../../aplicacion/comandos';
-import { ConsultaCultivos } from '../../aplicacion/consultas/consulta-cultivos.puerto';
+import { ConsultaCultivos, TOKEN_CONSULTA_CULTIVOS } from '../../aplicacion/consultas/consulta-cultivos.puerto';
 import type { CultivoResumenLectura, CultivoDetalleLectura } from '../../aplicacion/modelos-lectura';
 import { CrearCultivoDto, ListarCultivosDto } from '../dtos';
 
@@ -12,7 +12,7 @@ export class ControladorCultivos {
     constructor(
         private readonly crearCultivoCasoDeUso: CrearCultivoCasoDeUso,
         private readonly inactivarCultivoCasoDeUso: InactivarCultivoCasoDeUso,
-        private readonly consultaCultivos: ConsultaCultivos,
+        @Inject(TOKEN_CONSULTA_CULTIVOS) private readonly consultaCultivos: ConsultaCultivos,
     ) {}
 
     @Post()

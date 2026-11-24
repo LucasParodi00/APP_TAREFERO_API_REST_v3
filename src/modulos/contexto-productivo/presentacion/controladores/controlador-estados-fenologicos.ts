@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Query, Body, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Query, Body, HttpCode, HttpStatus, NotFoundException, Inject } from '@nestjs/common';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
 import {
@@ -8,7 +8,10 @@ import {
     InactivarEstadoFenologicoCasoDeUso,
 } from '../../aplicacion/comandos';
 import { ListarEstadosFenologicosCasoDeUso } from '../../aplicacion/consultas';
-import { ConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
+import {
+    ConsultaEstadosFenologicos,
+    TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+} from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
 import type { EstadoFenologicoLectura } from '../../aplicacion/modelos-lectura';
 import { CrearEstadoFenologicoDto, ModificarEstadoFenologicoDto, ReordenarEstadosDto, ListarEstadosDto } from '../dtos';
 
@@ -20,7 +23,7 @@ export class ControladorEstadosFenologicos {
         private readonly reordenarEstadosCasoDeUso: ReordenarEstadosFenologicosCasoDeUso,
         private readonly inactivarEstadoCasoDeUso: InactivarEstadoFenologicoCasoDeUso,
         private readonly listarEstadosCasoDeUso: ListarEstadosFenologicosCasoDeUso,
-        private readonly consultaEstados: ConsultaEstadosFenologicos,
+        @Inject(TOKEN_CONSULTA_ESTADOS_FENOLOGICOS) private readonly consultaEstados: ConsultaEstadosFenologicos,
     ) {}
 
     @Post('cultivos/:cultivoId/estados-fenologicos')

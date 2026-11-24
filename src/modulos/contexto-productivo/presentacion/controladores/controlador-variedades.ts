@@ -1,9 +1,9 @@
-import { Controller, Get, Post, Param, Query, Body, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Body, HttpCode, HttpStatus, NotFoundException, Inject } from '@nestjs/common';
 import type { ContextoSolicitud, ResultadoPaginado } from '../../../../comun/aplicacion';
 import { CriteriosPaginacion } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
 import { CrearVariedadCasoDeUso, InactivarVariedadCasoDeUso } from '../../aplicacion/comandos';
-import { ConsultaVariedades } from '../../aplicacion/consultas/consulta-variedades.puerto';
+import { ConsultaVariedades, TOKEN_CONSULTA_VARIEDADES } from '../../aplicacion/consultas/consulta-variedades.puerto';
 import type { VariedadResumenLectura, VariedadDetalleLectura } from '../../aplicacion/modelos-lectura';
 import { CrearVariedadDto, ListarVariedadesDto } from '../dtos';
 
@@ -12,7 +12,7 @@ export class ControladorVariedades {
     constructor(
         private readonly crearVariedadCasoDeUso: CrearVariedadCasoDeUso,
         private readonly inactivarVariedadCasoDeUso: InactivarVariedadCasoDeUso,
-        private readonly consultaVariedades: ConsultaVariedades,
+        @Inject(TOKEN_CONSULTA_VARIEDADES) private readonly consultaVariedades: ConsultaVariedades,
     ) {}
 
     @Post('cultivos/:cultivoId/variedades')

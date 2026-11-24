@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Param, Query, Body, HttpCode, HttpStatus, NotFoundException } from '@nestjs/common';
+import { Controller, Get, Post, Put, Param, Query, Body, HttpCode, HttpStatus, NotFoundException, Inject } from '@nestjs/common';
 import type { ContextoSolicitud, ResultadoPaginado } from '../../../../comun/aplicacion';
 import { CriteriosPaginacion } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
@@ -10,7 +10,7 @@ import {
     InactivarVersionPerfilCasoDeUso,
 } from '../../aplicacion/comandos';
 import { ConsultarPerfilCasoDeUso, ListarPerfilesCasoDeUso } from '../../aplicacion/consultas';
-import { ConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
+import { ConsultaPerfiles, TOKEN_CONSULTA_PERFILES } from '../../aplicacion/consultas/consulta-perfiles.puerto';
 import type { PerfilResumenLectura, PerfilDetalleLectura, VersionPerfilLectura } from '../../aplicacion/modelos-lectura';
 import { CrearPerfilDto, CrearVersionPerfilDto, ModificarBorradorDto, ListarPerfilesDto } from '../dtos';
 
@@ -24,7 +24,7 @@ export class ControladorPerfiles {
         private readonly inactivarVersionCasoDeUso: InactivarVersionPerfilCasoDeUso,
         private readonly consultarPerfilCasoDeUso: ConsultarPerfilCasoDeUso,
         private readonly listarPerfilesCasoDeUso: ListarPerfilesCasoDeUso,
-        private readonly consultaPerfiles: ConsultaPerfiles,
+        @Inject(TOKEN_CONSULTA_PERFILES) private readonly consultaPerfiles: ConsultaPerfiles,
     ) {}
 
     @Post()
