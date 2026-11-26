@@ -24,7 +24,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-008 | Propuesta | 0/0 tareas completadas |
 | EPIC-009 | Propuesta | 0/0 tareas completadas |
 | EPIC-010 | Propuesta | 2/5 tareas completadas |
-| EPIC-011 | Propuesta | 0/0 tareas completadas |
+| EPIC-011 | Propuesta | 4/4 tareas completadas |
 | EPIC-012 | Propuesta | 0/0 tareas completadas |
 | EPIC-013 | Propuesta | 0/0 tareas completadas |
 | EPIC-014 | Propuesta | 0/0 tareas completadas |
@@ -256,9 +256,14 @@ Sin tareas asociadas.
 ### Avance
 
 <!-- generado:EPIC-011:inicio -->
-**0/0 tareas completadas**
+**4/4 tareas completadas**
 
-Sin tareas asociadas.
+| Tarea | Tipo | Estado | Plan | Archivo |
+|---|---|---|---|---|
+| COS-TASK-001 | Especificación | Completada | No aplica | `modulos\cosechas\cosechas.task.md` |
+| COS-TASK-002 | Implementación | Completada | `PLAN-COS-0001` | `modulos\cosechas\cosechas.task.md` |
+| COS-TASK-003 | Implementación | Completada | `PLAN-COS-0002` | `modulos\cosechas\cosechas.task.md` |
+| COS-TASK-004 | Implementación | Completada | `PLAN-COS-0003` | `modulos\cosechas\cosechas.task.md` |
 <!-- generado:EPIC-011:fin -->
 
 ## EPIC-012 — Economía de la empresa controlada

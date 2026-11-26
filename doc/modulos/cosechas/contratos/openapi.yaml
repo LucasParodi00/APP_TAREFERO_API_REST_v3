@@ -1,0 +1,1386 @@
+openapi: 3.1.0
+info:
+  title: API de Cosechas
+  version: 1.0.0
+  description: Contrato HTTP para la gestión integral de Cosechas (hechos productivos individuales, operaciones agronómicas de cosecha, líneas de producto, pesajes de báscula, ingresos a existencias, despachos y conciliación de entregas).
+  contact:
+    name: Equipo Tarefero
+servers:
+  - url: /api/v1
+tags:
+  - name: Hechos Productivos
+    description: Registro y ciclo de vida de hechos productivos individuales versionados (COS-UC-001, COS-UC-002).
+  - name: Provisión Liquidación
+    description: Consulta y provisión de hechos productivos confirmados para liquidación de haberes (COS-UC-003).
+  - name: Operaciones de Cosecha
+    description: Registro de cosecha de campo, contexto agronómico, líneas de producto y pesajes (COS-UC-004, COS-UC-005).
+  - name: Logística y Entregas
+    description: Almacenamiento en inventario, despachos directos hacia destinos y conciliación de mermas (COS-UC-006, COS-UC-007, COS-UC-008).
+
+paths:
+  /cosechas/hechos-productivos:
+    get:
+      tags: [Hechos Productivos]
+      summary: Listar hechos productivos individuales
+      description: Recupera la lista paginada de hechos productivos de la Empresa autenticada con filtros opcionales.
+      operationId: listarHechosProductivos
+      x-use-case: COS-UC-001
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: empleadoId
+          in: query
+          required: false
+          description: Filtrar por Empleado específico.
+          schema:
+            type: string
+            format: uuid
+        - name: origenCosechaProduccionId
+          in: query
+          required: false
+          description: Filtrar por origen o cosecha específica.
+          schema:
+            type: string
+            format: uuid
+        - name: estadoConfirmacion
+          in: query
+          required: false
+          description: Filtrar por estado de la versión vigente.
+          schema:
+            $ref: '#/components/schemas/EstadoConfirmacionHecho'
+      responses:
+        '200':
+          description: Listado paginado de hechos productivos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaHechosProductivos'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Hechos Productivos]
+      summary: Registrar una cantidad productiva individual
+      description: Permite al Capataz o Administrador registrar una cantidad productiva en campo atribuida a un único Empleado, quedando inicialmente en estado NO_CONFIRMADO.
+      operationId: registrarHechoProductivo
+      x-use-case: COS-UC-001
+      x-business-rules: [COS-BR-001, COS-BR-002, COS-BR-003]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarHechoProductivo'
+      responses:
+        '201':
+          description: Hecho productivo registrado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoProductivoDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/hechos-productivos/{id}:
+    get:
+      tags: [Hechos Productivos]
+      summary: Obtener detalle de un hecho productivo
+      description: Recupera la ficha completa de un hecho productivo individual con su versión vigente, historial de versiones y auditoría de eventos.
+      operationId: obtenerHechoProductivo
+      x-use-case: COS-UC-001
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdHechoProductivo'
+      responses:
+        '200':
+          description: Detalle del hecho productivo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoProductivoDetalleRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /cosechas/hechos-productivos/{id}/confirmar:
+    post:
+      tags: [Hechos Productivos]
+      summary: Confirmar un hecho productivo
+      description: Permite al Administrador revisar y confirmar un hecho productivo individual en estado NO_CONFIRMADO, habilitándolo para liquidación.
+      operationId: confirmarHechoProductivo
+      x-use-case: COS-UC-001
+      x-business-rules: [COS-BR-001, COS-BR-003, COS-BR-005]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdHechoProductivo'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Hecho productivo confirmado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoProductivoDetalleRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/hechos-productivos/{id}/corregir:
+    post:
+      tags: [Hechos Productivos]
+      summary: Corregir un hecho productivo confirmado
+      description: Permite al Administrador generar una nueva versión vigente corregida sin sobrescribir la anterior, preservando actor, fecha y motivo obligatorio.
+      operationId: corregirHechoProductivo
+      x-use-case: COS-UC-002
+      x-business-rules: [COS-BR-001, COS-BR-003, COS-BR-004]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdHechoProductivo'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCorregirHechoProductivo'
+      responses:
+        '200':
+          description: Hecho productivo corregido exitosamente mediante nueva versión.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoProductivoDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/hechos-productivos/{id}/anular:
+    post:
+      tags: [Hechos Productivos]
+      summary: Anular un hecho productivo confirmado
+      description: Permite al Administrador anular un hecho productivo sin eliminarlo físicamente, conservando actor, fecha y motivo de la anulación.
+      operationId: anularHechoProductivo
+      x-use-case: COS-UC-002
+      x-business-rules: [COS-BR-001, COS-BR-004]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdHechoProductivo'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAnularHechoProductivo'
+      responses:
+        '200':
+          description: Hecho productivo anulado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HechoProductivoDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/hechos-productivos/confirmados-liquidacion:
+    get:
+      tags: [Provisión Liquidación]
+      summary: Consultar hechos confirmados para liquidación
+      description: Provee exclusivamente versiones confirmadas vigentes y trazabilidad de eventos para el módulo Personal (PER), sin importes monetarios.
+      operationId: consultarHechosConfirmadosLiquidacion
+      x-use-case: COS-UC-003
+      x-business-rules: [COS-BR-001, COS-BR-002, COS-BR-003, COS-BR-004, COS-BR-005]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: empleadoId
+          in: query
+          required: false
+          description: Filtrar por un Empleado específico.
+          schema:
+            type: string
+            format: uuid
+        - name: origenCosechaProduccionId
+          in: query
+          required: false
+          description: Filtrar por un origen de cosecha o producción específico.
+          schema:
+            type: string
+            format: uuid
+        - name: fechaDesde
+          in: query
+          required: false
+          description: Fecha inicio de período productivo (ISO 8601).
+          schema:
+            type: string
+            format: date
+        - name: fechaHasta
+          in: query
+          required: false
+          description: Fecha fin de período productivo (ISO 8601).
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Listado de hechos confirmados e historial de correcciones/anulaciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHechosLiquidacion'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /cosechas:
+    get:
+      tags: [Operaciones de Cosecha]
+      summary: Listar cosechas agronómicas
+      description: Recupera la lista paginada de cosechas de campo de la Empresa autenticada.
+      operationId: listarCosechas
+      x-use-case: COS-UC-004
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: loteId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: implantacionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoCosecha'
+      responses:
+        '200':
+          description: Listado paginado de cosechas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaCosechas'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Operaciones de Cosecha]
+      summary: Registrar una cosecha con origen agronómico y líneas de producto
+      description: Da de alta una cosecha vinculada a Lote, Implantación y Ciclo, con sus líneas iniciales de producto obtenido.
+      operationId: registrarCosecha
+      x-use-case: COS-UC-004
+      x-business-rules: [COS-BR-001, COS-BR-003, COS-BR-006]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarCosecha'
+      responses:
+        '201':
+          description: Cosecha registrada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CosechaDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/{id}:
+    get:
+      tags: [Operaciones de Cosecha]
+      summary: Obtener detalle de una cosecha
+      description: Recupera la ficha de una cosecha con su contexto territorial, líneas de producto y pesajes.
+      operationId: obtenerCosecha
+      x-use-case: COS-UC-004
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdCosecha'
+      responses:
+        '200':
+          description: Detalle de la cosecha.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CosechaDetalleRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /cosechas/{id}/pesajes:
+    get:
+      tags: [Operaciones de Cosecha]
+      summary: Listar pesajes de una cosecha
+      description: Recupera el historial inmutable de pesajes de báscula tomados para la cosecha.
+      operationId: listarPesajesCosecha
+      x-use-case: COS-UC-005
+      x-business-rules: [COS-BR-001, COS-BR-007]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdCosecha'
+      responses:
+        '200':
+          description: Lista de pesajes asociados.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PesajeCosechaDto'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    post:
+      tags: [Operaciones de Cosecha]
+      summary: Registrar pesaje de cosecha
+      description: Asienta una medición de báscula calculando automáticamente el peso neto derivado.
+      operationId: registrarPesajeCosecha
+      x-use-case: COS-UC-005
+      x-business-rules: [COS-BR-001, COS-BR-007]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdCosecha'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarPesaje'
+      responses:
+        '201':
+          description: Pesaje registrado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PesajeCosechaDto'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/lineas/{id}/almacenar:
+    post:
+      tags: [Logística y Entregas]
+      summary: Destinar línea cosechada a almacenamiento
+      description: Transfiere total o parcialmente cantidad disponible de una línea de cosecha hacia un Almacén de Inventario generando stock.
+      operationId: destinarLineaAlmacenamiento
+      x-use-case: COS-UC-006
+      x-business-rules: [COS-BR-001, COS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la línea de cosecha.
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAlmacenarLinea'
+      responses:
+        '200':
+          description: Línea cosechada transferida a almacén exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LineaCosechaDto'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/entregas:
+    get:
+      tags: [Logística y Entregas]
+      summary: Listar entregas y despachos
+      description: Recupera la lista paginada de entregas y despachos directos hacia destinos.
+      operationId: listarEntregas
+      x-use-case: COS-UC-007
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: destinoTerceroId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoEntrega'
+      responses:
+        '200':
+          description: Listado paginado de entregas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaEntregas'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Logística y Entregas]
+      summary: Registrar despacho y entrega directa
+      description: Emite un remito de entrega directa desde chacra hacia un tercero destino, descontando la cantidad disponible de las líneas de origen.
+      operationId: registrarEntregaDespacho
+      x-use-case: COS-UC-007
+      x-business-rules: [COS-BR-001, COS-BR-008, COS-BR-009]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarEntrega'
+      responses:
+        '201':
+          description: Entrega despachada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+  /cosechas/entregas/{id}:
+    get:
+      tags: [Logística y Entregas]
+      summary: Obtener detalle de una entrega
+      description: Recupera la ficha completa de una entrega con sus líneas, datos de transporte y estado de conciliación.
+      operationId: obtenerEntrega
+      x-use-case: COS-UC-007
+      x-business-rules: [COS-BR-001]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdEntrega'
+      responses:
+        '200':
+          description: Detalle de la entrega.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaDetalleRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /cosechas/entregas/{id}/recepcion-conciliacion:
+    post:
+      tags: [Logística y Entregas]
+      summary: Registrar recepción en destino y conciliar mermas
+      description: Asienta la cantidad aceptada por el receptor y concilia cualquier merma o diferencia con motivo explícito e inmutabilidad.
+      operationId: registrarRecepcionConciliacion
+      x-use-case: COS-UC-008
+      x-business-rules: [COS-BR-001, COS-BR-010]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdEntrega'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRecepcionConciliacion'
+      responses:
+        '200':
+          description: Recepción y conciliación registrada exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EntregaDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '422':
+          $ref: '#/components/responses/ErrorReglaNegocio'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token Bearer con contexto de autenticación y permisos de usuario.
+
+  parameters:
+    Limite:
+      name: limite
+      in: query
+      required: false
+      description: Cantidad máxima de registros a retornar (1 a 100, por defecto 20).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+
+    Desplazamiento:
+      name: desplazamiento
+      in: query
+      required: false
+      description: Cantidad de registros a omitir para paginación (por defecto 0).
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Clave de idempotencia única para prevenir ejecuciones repetidas.
+      schema:
+        type: string
+        format: uuid
+
+    IdHechoProductivo:
+      name: id
+      in: path
+      required: true
+      description: Identificador único del hecho productivo (UUID v7).
+      schema:
+        type: string
+        format: uuid
+
+    IdCosecha:
+      name: id
+      in: path
+      required: true
+      description: Identificador único de la Cosecha (UUID v7).
+      schema:
+        type: string
+        format: uuid
+
+    IdEntrega:
+      name: id
+      in: path
+      required: true
+      description: Identificador único de la Entrega/Despacho (UUID v7).
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    EstadoConfirmacionHecho:
+      type: string
+      enum: [NO_CONFIRMADO, CONFIRMADO, ANULADO]
+    TipoEventoHecho:
+      type: string
+      enum: [CORRECCION, ANULACION]
+    EstadoCosecha:
+      type: string
+      enum: [BORRADOR, CONFIRMADA, CERRADA]
+    MomentoPesaje:
+      type: string
+      enum: [ORIGEN, DESTINO]
+    EstadoEntrega:
+      type: string
+      enum: [DESPACHADO, RECIBIDO, CONCILIADO]
+
+    SolicitudRegistrarHechoProductivo:
+      type: object
+      required: [origenCosechaProduccionId, empleadoId, cantidad, unidadId]
+      properties:
+        origenCosechaProduccionId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: number
+          format: double
+          minimum: 0.0001
+        unidadId:
+          type: string
+          format: uuid
+
+    SolicitudCorregirHechoProductivo:
+      type: object
+      required: [cantidad, unidadId, motivo]
+      properties:
+        cantidad:
+          type: number
+          format: double
+          minimum: 0.0001
+        unidadId:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          minLength: 3
+          maxLength: 500
+
+    SolicitudAnularHechoProductivo:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 3
+          maxLength: 500
+
+    SolicitudRegistrarCosecha:
+      type: object
+      required: [fecha, chacraId, loteId, implantacionId, cicloProductivoId, responsableCuentaId, lineas]
+      properties:
+        fecha:
+          type: string
+          format: date
+        chacraId:
+          type: string
+          format: uuid
+        loteId:
+          type: string
+          format: uuid
+        implantacionId:
+          type: string
+          format: uuid
+        cicloProductivoId:
+          type: string
+          format: uuid
+        laborId:
+          type: string
+          format: uuid
+          nullable: true
+        responsableCuentaId:
+          type: string
+          format: uuid
+        lineas:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/SolicitudCrearLineaCosecha'
+
+    SolicitudCrearLineaCosecha:
+      type: object
+      required: [articuloId, partida, cantidadTotal, unidadId]
+      properties:
+        articuloId:
+          type: string
+          format: uuid
+        partida:
+          type: string
+        clasificacion:
+          type: string
+          nullable: true
+        cantidadTotal:
+          type: number
+          format: double
+          minimum: 0.0001
+        unidadId:
+          type: string
+          format: uuid
+
+    SolicitudRegistrarPesaje:
+      type: object
+      required: [momento, pesoBruto, pesoTara, unidadId]
+      properties:
+        momento:
+          $ref: '#/components/schemas/MomentoPesaje'
+        balanza:
+          type: string
+          nullable: true
+        pesoBruto:
+          type: number
+          format: double
+          minimum: 0
+        pesoTara:
+          type: number
+          format: double
+          minimum: 0
+        unidadId:
+          type: string
+          format: uuid
+        ticketArchivoId:
+          type: string
+          format: uuid
+          nullable: true
+
+    SolicitudAlmacenarLinea:
+      type: object
+      required: [cantidad, almacenId]
+      properties:
+        cantidad:
+          type: number
+          format: double
+          minimum: 0.0001
+        almacenId:
+          type: string
+          format: uuid
+
+    SolicitudRegistrarEntrega:
+      type: object
+      required: [numeroRemito, destinoTerceroId, fechaSalida, lineas]
+      properties:
+        numeroRemito:
+          type: string
+        destinoTerceroId:
+          type: string
+          format: uuid
+        transportistaTerceroId:
+          type: string
+          format: uuid
+          nullable: true
+        vehiculoPatente:
+          type: string
+          nullable: true
+        choferNombre:
+          type: string
+          nullable: true
+        fechaSalida:
+          type: string
+          format: date-time
+        lineas:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [lineaCosechaId, cantidadDespachada, unidadId]
+            properties:
+              lineaCosechaId:
+                type: string
+                format: uuid
+              cantidadDespachada:
+                type: number
+                format: double
+                minimum: 0.0001
+              unidadId:
+                type: string
+                format: uuid
+
+    SolicitudRecepcionConciliacion:
+      type: object
+      required: [fechaRecepcion, cantidadAceptada]
+      properties:
+        fechaRecepcion:
+          type: string
+          format: date-time
+        cantidadAceptada:
+          type: number
+          format: double
+          minimum: 0
+        motivoDiferencia:
+          type: string
+          nullable: true
+        ticketDestinoArchivoId:
+          type: string
+          format: uuid
+          nullable: true
+
+    VersionHechoProductivoDto:
+      type: object
+      required: [id, hechoProductivoId, numero, cantidad, unidadId, unidadCodigo, unidadSimbolo, unidadMagnitud, estadoConfirmacion, creadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        hechoProductivoId:
+          type: string
+          format: uuid
+        numero:
+          type: integer
+        cantidad:
+          type: number
+          format: double
+        unidadId:
+          type: string
+          format: uuid
+        unidadCodigo:
+          type: string
+        unidadSimbolo:
+          type: string
+        unidadMagnitud:
+          type: string
+        estadoConfirmacion:
+          $ref: '#/components/schemas/EstadoConfirmacionHecho'
+        creadoEn:
+          type: string
+          format: date-time
+
+    EventoHechoProductivoDto:
+      type: object
+      required: [id, hechoProductivoId, versionAfectadaId, tipo, actorCuentaId, fecha, motivo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        hechoProductivoId:
+          type: string
+          format: uuid
+        versionAfectadaId:
+          type: string
+          format: uuid
+        versionSustitutaId:
+          type: string
+          format: uuid
+          nullable: true
+        tipo:
+          $ref: '#/components/schemas/TipoEventoHecho'
+        actorCuentaId:
+          type: string
+          format: uuid
+        fecha:
+          type: string
+          format: date-time
+        motivo:
+          type: string
+
+    HechoProductivoDetalleRespuesta:
+      type: object
+      required: [id, empresaId, origenCosechaProduccionId, empleadoId, versionVigente, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        origenCosechaProduccionId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        versionVigente:
+          $ref: '#/components/schemas/VersionHechoProductivoDto'
+        versiones:
+          type: array
+          items:
+            $ref: '#/components/schemas/VersionHechoProductivoDto'
+        eventos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventoHechoProductivoDto'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    HechoProductivoResumenRespuesta:
+      type: object
+      required: [id, empresaId, origenCosechaProduccionId, empleadoId, numeroVersionVigente, cantidadVigente, unidadCodigo, unidadSimbolo, estadoConfirmacion, creadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        origenCosechaProduccionId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        numeroVersionVigente:
+          type: integer
+        cantidadVigente:
+          type: number
+          format: double
+        unidadCodigo:
+          type: string
+        unidadSimbolo:
+          type: string
+        estadoConfirmacion:
+          $ref: '#/components/schemas/EstadoConfirmacionHecho'
+        creadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaHechosProductivos:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/HechoProductivoResumenRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    LineaCosechaDto:
+      type: object
+      required: [id, cosechaId, articuloId, partida, cantidadTotal, cantidadAlmacenada, cantidadDespachada, cantidadDisponible, unidadId, unidadCodigo, unidadSimbolo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        cosechaId:
+          type: string
+          format: uuid
+        articuloId:
+          type: string
+          format: uuid
+        partida:
+          type: string
+        clasificacion:
+          type: string
+          nullable: true
+        cantidadTotal:
+          type: number
+          format: double
+        cantidadAlmacenada:
+          type: number
+          format: double
+        cantidadDespachada:
+          type: number
+          format: double
+        cantidadDisponible:
+          type: number
+          format: double
+        unidadId:
+          type: string
+          format: uuid
+        unidadCodigo:
+          type: string
+        unidadSimbolo:
+          type: string
+
+    PesajeCosechaDto:
+      type: object
+      required: [id, momento, pesoBruto, pesoTara, pesoNeto, unidadId, fechaHora]
+      properties:
+        id:
+          type: string
+          format: uuid
+        momento:
+          $ref: '#/components/schemas/MomentoPesaje'
+        balanza:
+          type: string
+          nullable: true
+        pesoBruto:
+          type: number
+          format: double
+        pesoTara:
+          type: number
+          format: double
+        pesoNeto:
+          type: number
+          format: double
+        unidadId:
+          type: string
+          format: uuid
+        ticketArchivoId:
+          type: string
+          format: uuid
+          nullable: true
+        fechaHora:
+          type: string
+          format: date-time
+
+    CosechaDetalleRespuesta:
+      type: object
+      required: [id, empresaId, fecha, chacraId, loteId, implantacionId, cicloProductivoId, responsableCuentaId, estado, lineas, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        fecha:
+          type: string
+          format: date
+        chacraId:
+          type: string
+          format: uuid
+        loteId:
+          type: string
+          format: uuid
+        implantacionId:
+          type: string
+          format: uuid
+        cicloProductivoId:
+          type: string
+          format: uuid
+        laborId:
+          type: string
+          format: uuid
+          nullable: true
+        responsableCuentaId:
+          type: string
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoCosecha'
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaCosechaDto'
+        pesajes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PesajeCosechaDto'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaCosechas:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/CosechaDetalleRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    LineaEntregaDto:
+      type: object
+      required: [id, entregaId, lineaCosechaId, cantidadDespachada, unidadId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        entregaId:
+          type: string
+          format: uuid
+        lineaCosechaId:
+          type: string
+          format: uuid
+        cantidadDespachada:
+          type: number
+          format: double
+        unidadId:
+          type: string
+          format: uuid
+
+    RecepcionConciliacionDto:
+      type: object
+      required: [id, entregaId, fechaRecepcion, cantidadAceptada, cantidadDiferencia, actorCuentaId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        entregaId:
+          type: string
+          format: uuid
+        fechaRecepcion:
+          type: string
+          format: date-time
+        cantidadAceptada:
+          type: number
+          format: double
+        cantidadDiferencia:
+          type: number
+          format: double
+        motivoDiferencia:
+          type: string
+          nullable: true
+        ticketDestinoArchivoId:
+          type: string
+          format: uuid
+          nullable: true
+        actorCuentaId:
+          type: string
+          format: uuid
+
+    EntregaDetalleRespuesta:
+      type: object
+      required: [id, empresaId, numeroRemito, destinoTerceroId, fechaSalida, estado, lineas, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        numeroRemito:
+          type: string
+        destinoTerceroId:
+          type: string
+          format: uuid
+        transportistaTerceroId:
+          type: string
+          format: uuid
+          nullable: true
+        vehiculoPatente:
+          type: string
+          nullable: true
+        choferNombre:
+          type: string
+          nullable: true
+        fechaSalida:
+          type: string
+          format: date-time
+        estado:
+          $ref: '#/components/schemas/EstadoEntrega'
+        lineas:
+          type: array
+          items:
+            $ref: '#/components/schemas/LineaEntregaDto'
+        conciliacion:
+          $ref: '#/components/schemas/RecepcionConciliacionDto'
+          nullable: true
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaEntregas:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EntregaDetalleRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    HechoConfirmadoLiquidacionDto:
+      type: object
+      required: [hechoProductivoId, versionId, origenCosechaProduccionId, empleadoId, cantidad, unidadCodigo, unidadSimbolo, unidadMagnitud, numeroVersion, confirmadoEn]
+      properties:
+        hechoProductivoId:
+          type: string
+          format: uuid
+        versionId:
+          type: string
+          format: uuid
+        origenCosechaProduccionId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: number
+          format: double
+        unidadCodigo:
+          type: string
+        unidadSimbolo:
+          type: string
+        unidadMagnitud:
+          type: string
+        numeroVersion:
+          type: integer
+        confirmadoEn:
+          type: string
+          format: date-time
+
+    RespuestaHechosLiquidacion:
+      type: object
+      required: [elementos, total]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/HechoConfirmadoLiquidacionDto'
+        total:
+          type: integer
+
+    ProblemaRfc9457:
+      type: object
+      required: [type, title, status, codigo]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        codigo:
+          type: string
+        invalidParams:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              reason:
+                type: string
+
+  responses:
+    ErrorSolicitudInvalida:
+      description: Sintaxis o parámetros inválidos (RFC 9457).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorAutenticacionRequerida:
+      description: No autenticado o token ausente/inválido.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorAccesoDenegado:
+      description: Permiso insuficiente para el caso de uso o Empresa no autorizada.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorRecursoNoEncontrado:
+      description: Recurso solicitado no existe en la Empresa.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorConflicto:
+      description: Conflicto de concurrencia o estado no válido para la transición.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
+
+    ErrorReglaNegocio:
+      description: Violación de regla de negocio o invariante del dominio (RFC 9457).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaRfc9457'
