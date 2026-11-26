@@ -152,7 +152,7 @@ describe('T11 — Repositorios y consultas TypeORM para Implantaciones, Campaña
                 }),
             };
 
-            const adaptador = new AdaptadorServicioLotesTerritorio(mockResolvedor as any);
+            const adaptador = new AdaptadorServicioLotesTerritorio(mockResolvedor);
             const lote = await adaptador.obtenerLote('lote-1', 'emp-1');
 
             expect(lote).not.toBeNull();
@@ -169,7 +169,7 @@ describe('T11 — Repositorios y consultas TypeORM para Implantaciones, Campaña
                 }),
             };
 
-            const adaptador = new AdaptadorServicioLotesTerritorio(mockResolvedor as any);
+            const adaptador = new AdaptadorServicioLotesTerritorio(mockResolvedor);
             const lote = await adaptador.obtenerLote('lote-1', 'emp-1');
 
             expect(lote).toBeNull();

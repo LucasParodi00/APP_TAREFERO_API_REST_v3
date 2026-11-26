@@ -18,6 +18,27 @@ import type { ConsultaCultivos } from '../../aplicacion/consultas/consulta-culti
 import type { ConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
 import type { ConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
 
+interface ValidacionesOpciones {
+    opciones?: unknown;
+    opcionesPermitidas?: unknown;
+}
+
+function esObjetoNoNulo(valor: unknown): valor is Record<string, unknown> {
+    return typeof valor === 'object' && valor !== null;
+}
+
+function extraerOpcionesPerfil(validaciones: unknown): string[] | undefined {
+    if (!esObjetoNoNulo(validaciones)) {
+        return undefined;
+    }
+    const val = validaciones as ValidacionesOpciones;
+    const lista = val.opciones ?? val.opcionesPermitidas;
+    if (Array.isArray(lista) && lista.every((item): item is string => typeof item === 'string')) {
+        return lista;
+    }
+    return undefined;
+}
+
 export class ResolverContextoProductivoCasoDeUso implements ResolvedorContextoProductivoPublico {
     constructor(
         private readonly consultaImplantaciones: ConsultaImplantaciones,
@@ -118,19 +139,12 @@ export class ResolverContextoProductivoCasoDeUso implements ResolvedorContextoPr
                     if (versionPublicada) {
                         const camposCoincidentes = versionPublicada.campos.filter((c) => c.destino === params.destinoPerfil);
                         for (const c of camposCoincidentes) {
-                            const validaciones = c.validaciones && typeof c.validaciones === 'object' ? c.validaciones : null;
-                            const opcionesRaw = validaciones ? validaciones['opciones'] : undefined;
-                            const opciones =
-                                Array.isArray(opcionesRaw) && opcionesRaw.every((op): op is string => typeof op === 'string')
-                                    ? opcionesRaw
-                                    : undefined;
-
                             camposPerfil.push({
                                 codigo: c.codigo,
                                 nombre: c.nombre,
                                 tipo: c.tipo,
                                 requerido: c.obligatorio,
-                                opciones,
+                                opciones: extraerOpcionesPerfil(c.validaciones),
                             });
                         }
                     }

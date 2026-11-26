@@ -16,68 +16,73 @@ import { ResolverContextoProductivoCasoDeUso } from '../../aplicacion/consultas/
 class ConsultaImplantacionesMock implements Partial<ConsultaImplantaciones> {
     public implantaciones: ImplantacionLectura[] = [];
 
-    async obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
-        return this.implantaciones.find((i) => i.id === id && i.empresaId === empresaId) ?? null;
+    obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
+        return Promise.resolve(this.implantaciones.find((i) => i.id === id && i.empresaId === empresaId) ?? null);
     }
-    async listar(filtros: { empresaId: string; loteId?: string; estado?: string }): Promise<ImplantacionLectura[]> {
-        return this.implantaciones.filter(
-            (i) =>
-                i.empresaId === filtros.empresaId &&
-                (!filtros.loteId || i.loteId === filtros.loteId) &&
-                (!filtros.estado || i.estado === filtros.estado),
+    listar(filtros: { empresaId: string; loteId?: string; estado?: string }): Promise<ImplantacionLectura[]> {
+        return Promise.resolve(
+            this.implantaciones.filter(
+                (i) =>
+                    i.empresaId === filtros.empresaId &&
+                    (!filtros.loteId || i.loteId === filtros.loteId) &&
+                    (!filtros.estado || i.estado === filtros.estado),
+            ),
         );
     }
 }
 
-class ConsultaCampanasMock implements Partial<ConsultaCampanas> {
+class ConsultaCampanasMock implements ConsultaCampanas {
     public campanas: CampanaLectura[] = [];
 
-    async obtenerPorId(id: string, empresaId: string): Promise<CampanaLectura | null> {
-        return this.campanas.find((c) => c.id === id && c.empresaId === empresaId) ?? null;
+    obtenerPorId(id: string, empresaId: string): Promise<CampanaLectura | null> {
+        return Promise.resolve(this.campanas.find((c) => c.id === id && c.empresaId === empresaId) ?? null);
     }
-    async listar(): Promise<CampanaLectura[]> {
-        return this.campanas;
+    listar(): Promise<CampanaLectura[]> {
+        return Promise.resolve(this.campanas);
     }
 }
 
 class ConsultaCiclosMock implements Partial<ConsultaCiclosProductivos> {
     public ciclos: CicloProductivoLectura[] = [];
 
-    async obtenerPorId(id: string): Promise<CicloProductivoLectura | null> {
-        return this.ciclos.find((c) => c.id === id) ?? null;
+    obtenerPorId(id: string): Promise<CicloProductivoLectura | null> {
+        return Promise.resolve(this.ciclos.find((c) => c.id === id) ?? null);
     }
-    async obtenerCicloActivoDeImplantacion(implantacionId: string): Promise<CicloProductivoLectura | null> {
-        return this.ciclos.find((c) => c.implantacionId === implantacionId && c.estado === 'ACTIVO') ?? null;
+    obtenerCicloActivoDeImplantacion(implantacionId: string): Promise<CicloProductivoLectura | null> {
+        return Promise.resolve(this.ciclos.find((c) => c.implantacionId === implantacionId && c.estado === 'ACTIVO') ?? null);
     }
 }
 
 class ConsultaCultivosMock implements Partial<ConsultaCultivos> {
     public cultivos: Map<string, { id: string; nombre: string }> = new Map();
 
-    async consultarPorId(id: string): Promise<any> {
+    consultarPorId(id: string): Promise<unknown> {
         const c = this.cultivos.get(id);
-        if (!c) return null;
-        return {
+        if (!c) return Promise.resolve(null);
+        return Promise.resolve({
             id: c.id,
             nombre: c.nombre,
             codigo: 'COD',
             estado: 'ACTIVO',
             variedades: [],
-        };
+        });
     }
 }
 
 class ConsultaEstadosFenologicosMock implements Partial<ConsultaEstadosFenologicos> {
     public estados: Array<{ id: string; codigo: string; nombre: string; orden: number; cultivoId: string }> = [];
 
-    async listarPorCultivo(filtros: { cultivoId: string }): Promise<any[]> {
-        return this.estados.filter((e) => e.cultivoId === filtros.cultivoId).sort((a, b) => a.orden - b.orden);
+    listarPorCultivo(filtros: { cultivoId: string }): Promise<unknown[]> {
+        return Promise.resolve(this.estados.filter((e) => e.cultivoId === filtros.cultivoId).sort((a, b) => a.orden - b.orden));
     }
 }
 
 class ConsultaPerfilesMock implements Partial<ConsultaPerfiles> {
-    async listar(): Promise<any> {
-        return { datos: [], total: 0 };
+    listar(): Promise<unknown> {
+        return Promise.resolve({ datos: [], total: 0 });
+    }
+    consultarPorId(): Promise<unknown> {
+        return Promise.resolve(null);
     }
 }
 
@@ -156,12 +161,12 @@ describe('T09 — ResolverContextoProductivoCasoDeUso (CUL-UC-011, CUL-DEP-004 a
         });
 
         casoDeUso = new ResolverContextoProductivoCasoDeUso(
-            consultaImplantaciones as any,
-            consultaCampanas as any,
-            consultaCiclos as any,
-            consultaCultivos as any,
-            consultaEstados as any,
-            consultaPerfiles as any,
+            consultaImplantaciones as unknown as ConsultaImplantaciones,
+            consultaCampanas,
+            consultaCiclos as unknown as ConsultaCiclosProductivos,
+            consultaCultivos as unknown as ConsultaCultivos,
+            consultaEstados as unknown as ConsultaEstadosFenologicos,
+            consultaPerfiles as unknown as ConsultaPerfiles,
         );
     });
 
@@ -181,6 +186,42 @@ describe('T09 — ResolverContextoProductivoCasoDeUso (CUL-UC-011, CUL-DEP-004 a
         expect(resultado.cicloId).toBe(cicloId);
         expect(resultado.estadosFenologicos).toHaveLength(2);
         expect(resultado.estadosFenologicos[0].codigo).toBe('BROTACION');
+    });
+
+    it('resuelve campos de perfil con opciones cuando se especifica destinoPerfil', async () => {
+        const perfilId = randomUUID();
+        consultaPerfiles.listar = jest.fn().mockResolvedValue({
+            datos: [{ id: perfilId }],
+            total: 1,
+        });
+        consultaPerfiles.consultarPorId = jest.fn().mockResolvedValue({
+            id: perfilId,
+            versiones: [
+                {
+                    estado: 'PUBLICADA',
+                    campos: [
+                        {
+                            codigo: 'TIPO_SUELO',
+                            nombre: 'Tipo de Suelo',
+                            tipo: 'SELECCION',
+                            obligatorio: true,
+                            destino: 'LABOR',
+                            validaciones: { opciones: ['ARENOSO', 'ARCILLOSO'] },
+                        },
+                    ],
+                },
+            ],
+        });
+
+        const resultado = await casoDeUso.resolverContexto({
+            empresaId,
+            loteId,
+            destinoPerfil: 'LABOR',
+        });
+
+        expect(resultado.camposPerfil).toHaveLength(1);
+        expect(resultado.camposPerfil[0].codigo).toBe('TIPO_SUELO');
+        expect(resultado.camposPerfil[0].opciones).toEqual(['ARENOSO', 'ARCILLOSO']);
     });
 
     it('resuelve contexto por cicloId directamente', async () => {
