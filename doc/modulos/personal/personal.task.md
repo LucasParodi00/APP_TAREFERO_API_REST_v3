@@ -31,7 +31,7 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-001` a `PER-UC-003`
 - **Depende de:** `PER-TASK-001`; contratos de `PER-DEP-001` a `PER-DEP-004`
@@ -53,7 +53,7 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-004` a `PER-UC-007`
 - **Depende de:** `PER-TASK-002`
@@ -64,53 +64,53 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-008`, `PER-UC-009`
 - **Depende de:** `PER-TASK-002`, `PER-TASK-007`
 - **Plan:** `PLAN-PER-0003`
-- **Bloqueo:** Ninguno funcional. `PER-CAMBIO-001` quedó resuelto: la configuración base de `PER-TASK-007` precede a Asistencia. `PLAN-PER-0003` deberá corregirse o reemplazarse en una nueva Fase 2.
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## PER-TASK-006 — Consultar información laboral propia
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Completada
 - **Prioridad:** Media
 - **Alcance:** `PER-UC-010`
 - **Depende de:** `PER-TASK-002`, `PER-TASK-005`
-- **Plan:** `PLAN-PER-0004`
-- **Bloqueo:** Ninguno funcional. Su ejecución respeta la dependencia de `PER-TASK-005`; `PLAN-PER-0004` deberá revisarse en una nueva Fase 2 por la precisión añadida a la consulta propia.
+- **Plan:** `PLAN-PER-0003`
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## PER-TASK-007 — Configurar modalidad y valores base
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-011`
 - **Depende de:** `PER-TASK-002`; contrato funcional de `PER-DEP-001`
-- **Plan:** `PLAN-PER-0005`
-- **Bloqueo:** Ninguno funcional. Debe ejecutarse antes de `PER-TASK-005`. `PLAN-PER-0005` conserva el alcance anterior y deberá corregirse o reemplazarse en una nueva Fase 2; no se modifica en esta sesión.
+- **Plan:** `PLAN-PER-0003`
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## PER-TASK-008 — Proveer contexto de Personal
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-013`
 - **Depende de:** `PER-TASK-002`, `PER-TASK-004` a `PER-TASK-007`, `PER-TASK-009`; contrato funcional de `PER-DEP-003`
-- **Plan:** `PLAN-PER-0006`
-- **Bloqueo:** Ninguno funcional. Se ejecuta después de sus dependencias y su diseño técnico se resolverá en Fase 2; `PLAN-PER-0006` deberá revisarse sin definir ahora un contexto universal.
+- **Plan:** `PLAN-PER-0003`
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## PER-TASK-009 — Configurar tarifas variables y calcular Devengos
 
 - **Épica:** `EPIC-005`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `PER-UC-014`, `PER-UC-012`
 - **Depende de:** `PER-TASK-005`, `PER-TASK-007`, `LAB-TASK-007`, `COS-TASK-002`; hechos confirmados de `PER-DEP-005` y `PER-DEP-006`
-- **Plan:** No aplica
-- **Bloqueo:** Ninguno funcional. La planificación y ejecución deben respetar las dependencias; ECO no es prerrequisito.
+- **Plan:** `PLAN-PER-0003`
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.

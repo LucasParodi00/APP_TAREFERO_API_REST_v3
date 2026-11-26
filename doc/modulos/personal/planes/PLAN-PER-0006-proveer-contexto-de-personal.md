@@ -4,13 +4,15 @@ id: PLAN-PER-0006
 title: "Proveer contexto de Personal"
 module: "PER"
 task: PER-TASK-008
-status: Bloqueado
+status: Cancelado
 mode: mayor
 created: 2026-11-19
 approved_by: null
 ---
 
 # PLAN-PER-0006 — Proveer contexto de Personal
+
+> **Nota de cancelación (2026-11-24):** Plan cancelado por consolidación de su alcance (`PER-UC-013` / `PER-TASK-008`) en el plan integral `PLAN-PER-0003`, aprobado por el Ingeniero para ejecución directa en bloque.
 
 ## 1. Objetivo y alcance
 

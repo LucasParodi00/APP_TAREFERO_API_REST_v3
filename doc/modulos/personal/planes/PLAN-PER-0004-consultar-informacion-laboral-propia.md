@@ -4,13 +4,15 @@ id: PLAN-PER-0004
 title: "Consultar información laboral propia"
 module: "PER"
 task: PER-TASK-006
-status: Bloqueado
+status: Cancelado
 mode: estandar
 created: 2026-11-19
 approved_by: null
 ---
 
 # PLAN-PER-0004 — Consultar información laboral propia
+
+> **Nota de cancelación (2026-11-24):** Plan cancelado por consolidación de su alcance (`PER-UC-010` / `PER-TASK-006`) en el plan integral `PLAN-PER-0003`, aprobado por el Ingeniero para ejecución directa en bloque.
 
 ## 1. Objetivo y alcance
 

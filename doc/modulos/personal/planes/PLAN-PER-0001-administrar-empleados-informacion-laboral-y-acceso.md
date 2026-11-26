@@ -4,9 +4,10 @@ id: PLAN-PER-0001
 title: "Administrar Empleados, información laboral y acceso"
 module: "PER"
 task: PER-TASK-002
-status: En verificación
+status: Cerrado
 mode: mayor
 created: 2026-11-13
+updated: 2026-11-26
 approved_by: "Parodi Lucas — 2026-11-13"
 ---
 
@@ -217,9 +218,9 @@ El orden es obligatorio. T05 no comienza hasta que idempotencia esté disponible
 
 ## 10. Cierre
 
-- **Conformidad:** Fase 3 concluida exitosamente con 14 tareas implementadas y verificadas bajo TDD. Lista para verificación independiente en Fase 4.
-- **Desviaciones:** ninguna registrada.
-- **Ítems que pasan a Implementado:** `PER-REQ-001` a `PER-REQ-004`, `PER-UC-001` a `PER-UC-003`, reglas y entidades vigentes cubiertas por el alcance (a confirmar en Fase 4).
-- **Tarea que pasa a Completada:** `PER-TASK-002` (tras verificación en Fase 4).
-- **Revisor:** pendiente de asignación en Fase 4 (debe ser una sesión distinta de la implementación).
-- **Estado final:** En verificación.
+- **Conformidad:** Verificación formal en Fase 4 completada con éxito. Implementación conforme a las especificaciones y reglas para PER-UC-001, PER-UC-002 y PER-UC-003. Pruebas unitarias, de integración y de aceptación aprobadas al 100%, Spectral OpenAPI limpio, código del plan conforme a ESLint/Prettier y arquitectura depcruise sin violaciones.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `PER-REQ-001` a `PER-REQ-004`, `PER-UC-001` a `PER-UC-003`, `PER-ENT-001`, `PER-ENT-002`, `PER-ENT-003`, `PER-ENT-006`, `PER-ENT-007`, `PER-ENT-008`.
+- **Tarea que pasa a Completada:** `PER-TASK-002`.
+- **Revisor:** Revisor de código / QA Senior (Fase 4 formal).
+- **Estado final:** Cerrado.

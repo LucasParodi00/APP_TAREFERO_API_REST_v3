@@ -1,4 +1,4 @@
-openapi: 3.1.0
+﻿openapi: 3.1.0
 info:
   title: API de Personal
   version: 1.0.0
@@ -12,6 +12,10 @@ tags:
   - name: Acceso de Empleados
   - name: Novedades laborales
   - name: Cuadrillas
+  - name: Asistencia
+  - name: Informacion laboral propia
+  - name: Remuneraciones
+  - name: Contexto de Personal
 
 paths:
   /empleados:
@@ -1087,6 +1091,573 @@ paths:
         '428':
           $ref: '#/components/responses/ErrorIfMatchRequerido'
 
+  /asistencias:
+    get:
+      tags: [Asistencia]
+      summary: Listar Asistencias de la Empresa
+      description: Consulta las asistencias diarias por fecha, empleado o cuadrilla conforme a PER-UC-008.
+      operationId: listarAsistencias
+      x-use-case: PER-UC-008
+      x-business-rules: [PER-BR-001, PER-BR-015, PER-BR-021]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: fecha
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+        - name: empleadoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: cuadrillaId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Listado paginado de asistencias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaAsistencias'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+    post:
+      tags: [Asistencia]
+      summary: Registrar asistencia diaria
+      description: Registra la asistencia diaria de un empleado conforme a PER-UC-008.
+      operationId: registrarAsistencia
+      x-use-case: PER-UC-008
+      x-business-rules: [PER-BR-001, PER-BR-015, PER-BR-016, PER-BR-017, PER-BR-018, PER-BR-019, PER-BR-021, PER-BR-022]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarAsistencia'
+      responses:
+        '201':
+          description: Asistencia registrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaAsistencia'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorAsistenciaInvalida'
+
+  /asistencias/{asistenciaId}:
+    parameters:
+      - $ref: '#/components/parameters/AsistenciaId'
+    get:
+      tags: [Asistencia]
+      summary: Consultar detalle de asistencia
+      description: Obtiene el registro de asistencia con sus intervalos vigentes conforme a PER-UC-008.
+      operationId: consultarAsistencia
+      x-use-case: PER-UC-008
+      x-business-rules: [PER-BR-001, PER-BR-015, PER-BR-021]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Detalle de la asistencia
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaAsistencia'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorAsistenciaNoEncontrada'
+
+  /asistencias/{asistenciaId}/confirmar:
+    parameters:
+      - $ref: '#/components/parameters/AsistenciaId'
+    post:
+      tags: [Asistencia]
+      summary: Confirmar asistencia diaria
+      description: Confirma un registro de asistencia en borrador conforme a PER-UC-008.
+      operationId: confirmarAsistencia
+      x-use-case: PER-UC-008
+      x-business-rules: [PER-BR-001, PER-BR-018, PER-BR-019, PER-BR-020]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: Asistencia confirmada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaAsistencia'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorAsistenciaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorAsistenciaInvalida'
+        '428':
+          $ref: '#/components/responses/ErrorIfMatchRequerido'
+
+  /asistencias/{asistenciaId}/corregir:
+    parameters:
+      - $ref: '#/components/parameters/AsistenciaId'
+    post:
+      tags: [Asistencia]
+      summary: Corregir asistencia confirmada
+      description: Permite al Administrador corregir una asistencia confirmada generando una versión histórica inmutable conforme a PER-UC-009.
+      operationId: corregirAsistencia
+      x-use-case: PER-UC-009
+      x-business-rules: [PER-BR-001, PER-BR-017, PER-BR-018, PER-BR-019, PER-BR-020, PER-BR-022]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCorregirAsistencia'
+      responses:
+        '200':
+          description: Asistencia corregida con nueva versión
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaAsistencia'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorAsistenciaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorAsistenciaInvalida'
+        '428':
+          $ref: '#/components/responses/ErrorIfMatchRequerido'
+
+  /asistencias/{asistenciaId}/versiones:
+    parameters:
+      - $ref: '#/components/parameters/AsistenciaId'
+    get:
+      tags: [Asistencia]
+      summary: Listar versiones históricas de asistencia
+      description: Consulta las versiones inmutables previas de una asistencia corregida conforme a PER-UC-009.
+      operationId: listarVersionesAsistencia
+      x-use-case: PER-UC-009
+      x-business-rules: [PER-BR-001, PER-BR-020]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Historial de versiones de la asistencia
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RespuestaVersionAsistencia'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorAsistenciaNoEncontrada'
+
+  /mi-informacion-laboral:
+    get:
+      tags: [Informacion laboral propia]
+      summary: Consultar ficha laboral propia
+      description: Consulta ficha personal y laboral propia resuelta por token de ACC conforme a PER-UC-010 y PER-Q-050.
+      operationId: consultarMiInformacionLaboral
+      x-use-case: PER-UC-010
+      x-business-rules: [PER-BR-001, PER-BR-007, PER-BR-021, PER-BR-038]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Ficha laboral propia
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaMiInformacionLaboral'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorEmpleadoNoEncontrado'
+
+  /mi-informacion-laboral/asistencias:
+    get:
+      tags: [Informacion laboral propia]
+      summary: Listar asistencias propias
+      description: Consulta asistencias propias en modo solo lectura conforme a PER-UC-010 y PER-Q-050.
+      operationId: listarMisAsistencias
+      x-use-case: PER-UC-010
+      x-business-rules: [PER-BR-001, PER-BR-017, PER-BR-038]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Listado de asistencias propias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaAsistencias'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /mi-informacion-laboral/indisponibilidades:
+    get:
+      tags: [Informacion laboral propia]
+      summary: Listar indisponibilidades propias
+      description: Consulta licencias y ausencias justificadas propias conforme a PER-UC-010 y PER-Q-050.
+      operationId: listarMisIndisponibilidades
+      x-use-case: PER-UC-010
+      x-business-rules: [PER-BR-001, PER-BR-022, PER-BR-038]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Listado de indisponibilidades propias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaIndisponibilidades'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /remuneraciones/configuraciones:
+    get:
+      tags: [Remuneraciones]
+      summary: Listar configuraciones base de remuneración
+      description: Consulta modalidades y valores base vigentes o históricos conforme a PER-UC-011.
+      operationId: listarConfiguracionesRemuneracion
+      x-use-case: PER-UC-011
+      x-business-rules: [PER-BR-001, PER-BR-023, PER-BR-024, PER-BR-030]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: empleadoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Listado de configuraciones base
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaConfiguracionesRemuneracion'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+    post:
+      tags: [Remuneraciones]
+      summary: Configurar modalidad y valores base
+      description: Define modalidad base y valores monetarios para la Empresa o un Empleado conforme a PER-UC-011.
+      operationId: configurarModalidadBase
+      x-use-case: PER-UC-011
+      x-business-rules: [PER-BR-001, PER-BR-023, PER-BR-024, PER-BR-025, PER-BR-029, PER-BR-030, PER-BR-032, PER-BR-035]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudConfigurarModalidadBase'
+      responses:
+        '201':
+          description: Configuración registrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaConfiguracionRemuneracion'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorRemuneracionInvalida'
+
+  /remuneraciones/tarifas:
+    get:
+      tags: [Remuneraciones]
+      summary: Listar tarifas variables
+      description: Consulta tarifas variables POR_LABOR o POR_PRODUCCION conforme a PER-UC-014.
+      operationId: listarTarifasVariables
+      x-use-case: PER-UC-014
+      x-business-rules: [PER-BR-001, PER-BR-024, PER-BR-025, PER-BR-031]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: modalidad
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [POR_LABOR, POR_PRODUCCION]
+      responses:
+        '200':
+          description: Listado de tarifas variables
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaTarifas'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+    post:
+      tags: [Remuneraciones]
+      summary: Configurar tarifa variable
+      description: Registra tarifa variable con vigencia, moneda y unidad canónica conforme a PER-UC-014.
+      operationId: configurarTarifaVariable
+      x-use-case: PER-UC-014
+      x-business-rules: [PER-BR-001, PER-BR-024, PER-BR-025, PER-BR-027, PER-BR-029, PER-BR-030, PER-BR-031, PER-BR-036]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudConfigurarTarifaVariable'
+      responses:
+        '201':
+          description: Tarifa variable registrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTarifaRemuneracion'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorRemuneracionInvalida'
+
+  /remuneraciones/devengos:
+    get:
+      tags: [Remuneraciones]
+      summary: Listar Devengos brutos
+      description: Consulta devengos brutos calculados conforme a PER-UC-012.
+      operationId: listarDevengosBrutos
+      x-use-case: PER-UC-012
+      x-business-rules: [PER-BR-001, PER-BR-026, PER-BR-033, PER-BR-034]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: empleadoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Listado de devengos brutos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaDevengos'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /remuneraciones/devengos/calcular:
+    post:
+      tags: [Remuneraciones]
+      summary: Calcular remuneración bruta
+      description: Calcula y emite el Devengo bruto a partir de hechos y asistencias confirmadas conforme a PER-UC-012.
+      operationId: calcularDevengoBruto
+      x-use-case: PER-UC-012
+      x-business-rules: [PER-BR-001, PER-BR-024, PER-BR-025, PER-BR-026, PER-BR-027, PER-BR-030, PER-BR-031, PER-BR-032, PER-BR-033, PER-BR-034, PER-BR-035, PER-BR-036]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCalcularDevengo'
+      responses:
+        '201':
+          description: Devengo bruto emitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaDevengoBruto'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorRemuneracionInvalida'
+
+  /remuneraciones/devengos/{devengoId}/recalcular:
+    parameters:
+      - $ref: '#/components/parameters/DevengoId'
+    post:
+      tags: [Remuneraciones]
+      summary: Recalcular devengo bruto por ajuste de hechos
+      description: Emite una nueva versión inmutable de Devengo vinculada al devengo anterior conforme a PER-UC-012 y PER-Q-049.
+      operationId: recalcularDevengoBruto
+      x-use-case: PER-UC-012
+      x-business-rules: [PER-BR-001, PER-BR-026, PER-BR-033, PER-BR-034]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRecalcularDevengo'
+      responses:
+        '201':
+          description: Devengo recalculado emitido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaDevengoBruto'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorDevengoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorVersionOIdempotencia'
+        '422':
+          $ref: '#/components/responses/ErrorRemuneracionInvalida'
+
+  /contexto/empleado-operativo/{empleadoId}:
+    parameters:
+      - $ref: '#/components/parameters/EmpleadoId'
+    get:
+      tags: [Contexto de Personal]
+      summary: Proyección funcional de Empleado operativo
+      description: Provee a módulos autorizados la identidad laboral mínima conforme a PER-UC-013 y PER-Q-051.
+      operationId: consultarContextoEmpleadoOperativo
+      x-use-case: PER-UC-013
+      x-business-rules: [PER-BR-001, PER-BR-007, PER-BR-021, PER-BR-037]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Proyección de Empleado operativo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaContextoEmpleadoOperativo'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorEmpleadoNoEncontrado'
 components:
   securitySchemes:
     BearerAuth:
@@ -1975,6 +2546,423 @@ components:
             $ref: '#/components/schemas/ProblemaDetalle'
     ErrorReglaCuadrilla:
       description: Regla de Cuadrilla incumplida (`PER_CODIGOS_CUADRILLA_AGOTADOS`, `PER_TRANSICION_CUADRILLA_INVALIDA`, `PER_MEMBRESIA_CUADRILLA_INVALIDA`, `PER_MEMBRESIA_SUPERPUESTA`, `PER_LIDER_INVALIDO`, `PER_CAPATAZ_NO_RESPONSABLE`, `PER_TERRITORIO_CUADRILLA_NO_PERMITIDO`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+
+    AsistenciaId:
+      name: asistenciaId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    DevengoId:
+      name: devengoId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+    ResultadoAsistencia:
+      type: string
+      enum: [PRESENTE, AUSENTE_CON_AVISO, AUSENTE_SIN_AVISO, AUSENCIA_JUSTIFICADA]
+    EstadoAsistencia:
+      type: string
+      enum: [BORRADOR, CONFIRMADA]
+    ModalidadRemuneracion:
+      type: string
+      enum: [MENSUAL, JORNAL, POR_HORA, POR_LABOR, POR_PRODUCCION, MIXTA]
+
+    IntervaloAsistenciaDto:
+      type: object
+      required: [ingreso, egreso]
+      properties:
+        ingreso:
+          type: string
+          format: date-time
+        egreso:
+          type: string
+          format: date-time
+        nota:
+          type: string
+          maxLength: 250
+
+    SolicitudRegistrarAsistencia:
+      type: object
+      required: [empleadoId, fecha, resultado]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        cuadrillaId:
+          type: string
+          format: uuid
+        fecha:
+          type: string
+          format: date
+        resultado:
+          $ref: '#/components/schemas/ResultadoAsistencia'
+        observacion:
+          type: string
+          maxLength: 500
+        intervalos:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervaloAsistenciaDto'
+
+    SolicitudCorregirAsistencia:
+      type: object
+      required: [resultado, motivo]
+      properties:
+        resultado:
+          $ref: '#/components/schemas/ResultadoAsistencia'
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+        observacion:
+          type: string
+          maxLength: 500
+        intervalos:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervaloAsistenciaDto'
+
+    RespuestaAsistencia:
+      type: object
+      required: [id, empresaId, empleadoId, fecha, resultado, estado, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        cuadrillaId:
+          type: string
+          format: uuid
+        fecha:
+          type: string
+          format: date
+        resultado:
+          $ref: '#/components/schemas/ResultadoAsistencia'
+        estado:
+          $ref: '#/components/schemas/EstadoAsistencia'
+        observacion:
+          type: string
+        version:
+          type: integer
+        intervalos:
+          type: array
+          items:
+            $ref: '#/components/schemas/IntervaloAsistenciaDto'
+
+    RespuestaVersionAsistencia:
+      type: object
+      required: [version, resultado, corregidoPor, fechaCorreccion, motivo]
+      properties:
+        version:
+          type: integer
+        resultado:
+          $ref: '#/components/schemas/ResultadoAsistencia'
+        corregidoPor:
+          type: string
+          format: uuid
+        fechaCorreccion:
+          type: string
+          format: date-time
+        motivo:
+          type: string
+
+    RespuestaListaAsistencias:
+      type: object
+      required: [items, total, limite, desplazamiento]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaAsistencia'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    RespuestaMiInformacionLaboral:
+      type: object
+      required: [empleadoId, nombre, apellido, documento, estado]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        apellido:
+          type: string
+        documento:
+          type: string
+        especialidad:
+          type: string
+        estado:
+          type: string
+
+    SolicitudConfigurarModalidadBase:
+      type: object
+      required: [modalidad, vigenciaDesde]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        modalidad:
+          $ref: '#/components/schemas/ModalidadRemuneracion'
+        vigenciaDesde:
+          type: string
+          format: date
+        vigenciaHasta:
+          type: string
+          format: date
+        valorBase:
+          type: number
+        componentesHabilitados:
+          type: array
+          items:
+            type: string
+
+    RespuestaConfiguracionRemuneracion:
+      type: object
+      required: [id, empresaId, modalidad, vigenciaDesde]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        modalidad:
+          $ref: '#/components/schemas/ModalidadRemuneracion'
+        vigenciaDesde:
+          type: string
+          format: date
+        vigenciaHasta:
+          type: string
+          format: date
+        valorBase:
+          type: number
+
+    RespuestaListaConfiguracionesRemuneracion:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaConfiguracionRemuneracion'
+        total:
+          type: integer
+
+    SolicitudConfigurarTarifaVariable:
+      type: object
+      required: [modalidad, importe, vigenciaDesde, unidadCanonica]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        modalidad:
+          type: string
+          enum: [POR_LABOR, POR_PRODUCCION]
+        referenciaFuncionalId:
+          type: string
+          format: uuid
+        importe:
+          type: number
+        vigenciaDesde:
+          type: string
+          format: date
+        vigenciaHasta:
+          type: string
+          format: date
+        unidadCanonica:
+          type: string
+
+    RespuestaTarifaRemuneracion:
+      type: object
+      required: [id, empresaId, modalidad, importe, vigenciaDesde, unidadCanonica]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        modalidad:
+          type: string
+        referenciaFuncionalId:
+          type: string
+          format: uuid
+        importe:
+          type: number
+        vigenciaDesde:
+          type: string
+          format: date
+        vigenciaHasta:
+          type: string
+          format: date
+        unidadCanonica:
+          type: string
+
+    RespuestaListaTarifas:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaTarifaRemuneracion'
+        total:
+          type: integer
+
+    SolicitudCalcularDevengo:
+      type: object
+      required: [empleadoId, periodoInicio, periodoFin]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        periodoInicio:
+          type: string
+          format: date
+        periodoFin:
+          type: string
+          format: date
+
+    SolicitudRecalcularDevengo:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          maxLength: 500
+
+    RespuestaComponenteDevengo:
+      type: object
+      required: [tipo, concepto, cantidad, valorUnitario, subtotal]
+      properties:
+        tipo:
+          type: string
+        concepto:
+          type: string
+        cantidad:
+          type: number
+        valorUnitario:
+          type: number
+        subtotal:
+          type: number
+
+    RespuestaDevengoBruto:
+      type: object
+      required: [id, empresaId, empleadoId, periodoInicio, periodoFin, moneda, totalBruto, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        periodoInicio:
+          type: string
+          format: date
+        periodoFin:
+          type: string
+          format: date
+        moneda:
+          type: string
+        totalBruto:
+          type: number
+        version:
+          type: integer
+        devengoAnteriorId:
+          type: string
+          format: uuid
+        componentes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaComponenteDevengo'
+
+    RespuestaListaDevengos:
+      type: object
+      required: [items, total]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaDevengoBruto'
+        total:
+          type: integer
+
+    RespuestaContextoEmpleadoOperativo:
+      type: object
+      required: [empleadoId, empresaId, activo, dni, nombreCompleto]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        activo:
+          type: boolean
+        dni:
+          type: string
+        nombreCompleto:
+          type: string
+        especialidad:
+          type: string
+        cuadrillaActivaId:
+          type: string
+          format: uuid
+        modalidadVigente:
+          type: string
+        indispuesto:
+          type: boolean
+        motivoIndisponibilidad:
+          type: string
+
+    ErrorAsistenciaInvalida:
+      description: Intervalo superpuesto, fecha futura, o falta de horas para POR_HORA (`PER_ASISTENCIA_INVALIDA`, `PER_INTERVALO_INVALIDO`, `PER_INDISPONIBILIDAD_BLOQUEANTE`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorAsistenciaNoEncontrada:
+      description: Asistencia no encontrada o ajena a la Empresa (`PER_ASISTENCIA_NO_ENCONTRADA`, `PER_TENANT_INVALIDO`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorRemuneracionInvalida:
+      description: Modalidad inválida, vigencia solapada o falta de hechos confirmados (`PER_MODALIDAD_INVALIDA`, `PER_VIGENCIA_SUPERPUESTA`, `PER_TARIFA_INVALIDA`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorDevengoNoEncontrado:
+      description: Devengo no encontrado o ajeno a la Empresa (`PER_DEVENGO_NO_ENCONTRADO`, `PER_TENANT_INVALIDO`).
       content:
         application/problem+json:
           schema:

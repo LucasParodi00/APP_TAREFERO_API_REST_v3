@@ -18,7 +18,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-002 | Propuesta | 7/7 tareas completadas |
 | EPIC-003 | Propuesta | 7/7 tareas completadas |
 | EPIC-004 | Propuesta | 6/6 tareas completadas |
-| EPIC-005 | Propuesta | 1/8 tareas completadas |
+| EPIC-005 | Propuesta | 8/8 tareas completadas |
 | EPIC-006 | Propuesta | 1/7 tareas completadas |
 | EPIC-007 | Propuesta | 0/0 tareas completadas |
 | EPIC-008 | Propuesta | 0/0 tareas completadas |
@@ -136,18 +136,19 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-005:inicio -->
-**1/8 tareas completadas**
+**8/8 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | PER-TASK-001 | Especificación | Completada | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-002 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-003 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-004 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-005 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-006 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-007 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
-| PER-TASK-008 | Implementación | Lista | No aplica | `modulos\personal\personal.task.md` |
+| PER-TASK-002 | Implementación | Completada | `PLAN-PER-0001` | `modulos\personal\personal.task.md` |
+| PER-TASK-003 | Implementación | Cancelada | No aplica | `modulos\personal\personal.task.md` |
+| PER-TASK-004 | Implementación | Completada | `PLAN-PER-0002` | `modulos\personal\personal.task.md` |
+| PER-TASK-005 | Implementación | Completada | `PLAN-PER-0003` | `modulos\personal\personal.task.md` |
+| PER-TASK-006 | Implementación | Completada | `PLAN-PER-0003` | `modulos\personal\personal.task.md` |
+| PER-TASK-007 | Implementación | Completada | `PLAN-PER-0003` | `modulos\personal\personal.task.md` |
+| PER-TASK-008 | Implementación | Completada | `PLAN-PER-0003` | `modulos\personal\personal.task.md` |
+| PER-TASK-009 | Implementación | Completada | `PLAN-PER-0003` | `modulos\personal\personal.task.md` |
 <!-- generado:EPIC-005:fin -->
 
 ## EPIC-006 — Labores de campo trazables
