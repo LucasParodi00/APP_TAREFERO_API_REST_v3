@@ -6,7 +6,7 @@ module: "EMP"
 task:
   - EMP-TASK-002
   - EMP-TASK-003
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-10
 approved_by: "Ingeniero"
@@ -142,19 +142,21 @@ No copia reglas ni escenarios: referencia IDs y tags. -->
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
 | Spectral Lint | PASS | `yarn spectral lint doc/modulos/empresas/contratos/openapi.yaml` | 0 errors |
-| Pruebas Unitarias Dominio | PASS | `yarn test src/modulos/empresas/pruebas/dominio/` | 30 passed, 30 total |
-| Pruebas Unitarias Aplicación | PASS | `yarn test src/modulos/empresas/pruebas/aplicacion/` | 21 passed, 21 total |
-| Pruebas Integración | PASS | `yarn test src/modulos/empresas/pruebas/integracion/` | 7 passed, 7 total |
-| Pruebas HTTP Presentación | PASS | `yarn test src/modulos/empresas/pruebas/presentacion/` | 9 passed, 9 total |
-| Pruebas Aceptación Gherkin | PASS | `yarn test src/modulos/empresas/pruebas/aceptacion/` | 41 passed, 41 total |
-| Suite completa de pruebas | PASS | `yarn test` | 109 passed, 109 total |
-| Compilación TypeScript | PASS | `yarn build` | Build exit code 0 |
+| Pruebas Unitarias Dominio | PASS | `yarn test src/modulos/empresas/pruebas/dominio/ --runInBand` | 2 suites, 30 passed, 30 total |
+| Pruebas Unitarias Aplicación | PASS | `yarn test src/modulos/empresas/pruebas/aplicacion/ --runInBand` | 2 suites, 21 passed, 21 total |
+| Pruebas Integración | PASS | `yarn test src/modulos/empresas/pruebas/integracion/ --runInBand` | 4 suites, 10 passed, 10 total |
+| Pruebas HTTP Presentación | PASS | `yarn test src/modulos/empresas/pruebas/presentacion/ --runInBand` | 1 suite, 9 passed, 9 total |
+| Pruebas Aceptación Gherkin | PASS | `yarn test src/modulos/empresas/pruebas/aceptacion/ --runInBand` | 1 suite, 41 passed, 41 total |
+| Suite completa del módulo | PASS | `yarn test src/modulos/empresas/ --runInBand` | 10 suites, 111 passed, 111 total |
+| Arquitectura (Dependency Cruiser) | PASS | `yarn test:arquitectura` | 0 violaciones detectadas (832 módulos, 3803 dependencias analizadas) |
+| Linter ESLint | PASS | `yarn eslint "src/modulos/empresas/**/*.ts"` | 0 errores, 0 advertencias |
+| Formato Prettier | PASS | `yarn prettier --check "src/modulos/empresas/**/*.ts"` | Todos los archivos cumplen con el estilo de formato |
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente de ejecución en Fase 3 y verificación en Fase 4.
+- **Conformidad:** Conforme. Verificación exhaustiva ID por ID ejecutada en Fase 4 sin desviaciones.
 - **Desviaciones:** Ninguna.
-- **Ítems que pasan a Implementado:** `EMP-REQ-001` a `EMP-REQ-008`, `EMP-UC-001` a `EMP-UC-008`, `EMP-BR-001` a `EMP-BR-014`, `EMP-ENT-001`, `EMP-ENT-002`.
-- **Tarea que pasa a Completada:** `EMP-TASK-002`, `EMP-TASK-003`
-- **Revisor:** Pendiente de Fase 4.
-- **Estado final:** Borrador
+- **Ítems que pasan a Implementado:** `EMP-REQ-001` a `EMP-REQ-008`, `EMP-UC-001` a `EMP-UC-008`, `EMP-BR-001` a `EMP-BR-014`, `EMP-ENT-001`, `EMP-ENT-002`, `EMP-DEP-001` a `EMP-DEP-005`.
+- **Tarea que pasa a Completada:** `EMP-TASK-002`, `EMP-TASK-003`.
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado

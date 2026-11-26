@@ -14,7 +14,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 <!-- generado:resumen:inicio -->
 | Épica | Estado | Avance |
 |---|---|---|
-| EPIC-001 | Propuesta | 1/3 tareas completadas |
+| EPIC-001 | Propuesta | 4/4 tareas completadas |
 | EPIC-002 | Propuesta | 1/4 tareas completadas |
 | EPIC-003 | Propuesta | 2/7 tareas completadas |
 | EPIC-004 | Propuesta | 1/6 tareas completadas |
@@ -44,13 +44,14 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-001:inicio -->
-**1/3 tareas completadas**
+**4/4 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | EMP-TASK-001 | Especificación | Completada | No aplica | `modulos\empresas\empresas.task.md` |
-| EMP-TASK-002 | Implementación | Planificada | `PLAN-EMP-0001` | `modulos\empresas\empresas.task.md` |
-| EMP-TASK-003 | Implementación | Planificada | `PLAN-EMP-0001` | `modulos\empresas\empresas.task.md` |
+| EMP-TASK-002 | Implementación | Completada | `PLAN-EMP-0001` | `modulos\empresas\empresas.task.md` |
+| EMP-TASK-003 | Implementación | Completada | `PLAN-EMP-0001` | `modulos\empresas\empresas.task.md` |
+| EMP-TASK-004 | Implementación | Completada | `PLAN-EMP-0002` | `modulos\empresas\empresas.task.md` |
 <!-- generado:EPIC-001:fin -->
 
 ## EPIC-002 — Acceso seguro multiempresa

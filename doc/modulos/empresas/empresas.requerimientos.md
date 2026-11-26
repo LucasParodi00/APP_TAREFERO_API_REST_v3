@@ -11,7 +11,7 @@ owner: "Analista"
 
 ### EMP-BR-001 — Nombre de Empresa válido
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `EMP-Q-011`
 - **Tipo:** Invariante
 - **Regla:** Toda Empresa debe tener un nombre de hasta 120 caracteres; se eliminan los espacios exteriores y el resultado debe contener al menos un carácter.
@@ -27,7 +27,7 @@ owner: "Analista"
 
 ### EMP-BR-002 — Punto geográfico completo
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-005`
 - **Tipo:** Invariante
 - **Regla:** La ubicación geográfica es opcional; si se informa, debe contener latitud entre -90 y 90 y longitud entre -180 y 180.
@@ -42,7 +42,7 @@ owner: "Analista"
 
 ### EMP-BR-003 — CUIT opcional de once dígitos
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `EMP-Q-004`, `EMP-Q-011`
 - **Tipo:** Validación
 - **Regla:** El CUIT es opcional y, cuando se informa, se registra como una cadena de once dígitos sin espacios ni separadores, sin comprobar el dígito verificador ni exigir unicidad.
@@ -57,7 +57,7 @@ owner: "Analista"
 
 ### EMP-BR-004 — Transiciones de estado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-002`
 - **Tipo:** Transición
 - **Regla:** Una Empresa se crea `ACTIVA`; puede pasar de `ACTIVA` a `SUSPENDIDA`, de `SUSPENDIDA` a `ACTIVA`, y de `ACTIVA` o `SUSPENDIDA` a `CERRADA`. Una Empresa `CERRADA` no cambia nuevamente de estado.
@@ -72,7 +72,7 @@ owner: "Analista"
 
 ### EMP-BR-005 — Acceso según estado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-002`
 - **Tipo:** Invariante
 - **Regla:** Solo una Empresa `ACTIVA` puede utilizarse como contexto de operaciones de negocio; la suspensión o cierre conserva todos sus datos e historial.
@@ -87,7 +87,7 @@ owner: "Analista"
 
 ### EMP-BR-006 — Configuración general inicial
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-007`
 - **Tipo:** Invariante
 - **Regla:** Toda Empresa tiene país ISO 3166-1 alfa-2, zona horaria IANA de hasta 255 caracteres y moneda ISO 4217; al crearla sin datos adicionales se asignan `AR`, `America/Argentina/Buenos_Aires` y `ARS`.
@@ -102,7 +102,7 @@ owner: "Analista"
 
 ### EMP-BR-007 — Alcance del Administrador
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`; relacionado con `B-01` y `B-06`
 - **Tipo:** Autorización de dominio
 - **Regla:** Un Administrador solo puede consultar o intentar modificar la Empresa de su `ContextoSolicitud`; no puede indicar otra Empresa como destino de la operación. La habilitación de la modificación según el estado se determina mediante `EMP-BR-014`.
@@ -117,7 +117,7 @@ owner: "Analista"
 
 ### EMP-BR-008 — Conservación de la Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-009`
 - **Tipo:** Invariante
 - **Regla:** Una Empresa no se elimina físicamente; el cierre irreversible conserva su identidad, relaciones e historial.
@@ -132,7 +132,7 @@ owner: "Analista"
 
 ### EMP-BR-009 — Asignación comercial contemplada
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `EMP-Q-008`
 - **Tipo:** Invariante
 - **Regla:** Toda Empresa debe tener una asignación comercial vigente o provisional administrada fuera de `EMP`.
@@ -147,7 +147,7 @@ owner: "Analista"
 
 ### EMP-BR-010 — Textos descriptivos normalizados
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-011`
 - **Tipo:** Validación
 - **Regla:** Los textos opcionales eliminan espacios exteriores, conservan los interiores y, si quedan vacíos, se consideran ausentes. `responsableNombre` admite hasta 120 caracteres, `ubicacionTexto` hasta 500 y `descripcionActividad` hasta 2000.
@@ -162,7 +162,7 @@ owner: "Analista"
 
 ### EMP-BR-011 — Formato del alias de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-013`
 - **Tipo:** Invariante
 - **Regla:** Toda Empresa debe tener un alias de 3 a 63 caracteres formado por letras minúsculas, dígitos o guiones, que comience y termine con letra o dígito.
@@ -177,7 +177,7 @@ owner: "Analista"
 
 ### EMP-BR-012 — Alias único y no reutilizable
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-013`
 - **Tipo:** Invariante
 - **Regla:** El alias identifica globalmente a una única Empresa y no puede asignarse nuevamente, aunque esa Empresa esté cerrada.
@@ -192,7 +192,7 @@ owner: "Analista"
 
 ### EMP-BR-013 — Alias inmutable
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-013`
 - **Tipo:** Invariante
 - **Regla:** El alias asignado al registrar una Empresa no puede modificarse durante su ciclo de vida.
@@ -207,7 +207,7 @@ owner: "Analista"
 
 ### EMP-BR-014 — Modificación según estado de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-012`
 - **Tipo:** Autorización de dominio
 - **Regla:** Los datos y la configuración general de una Empresa `ACTIVA` pueden modificarse según la matriz de permisos; si está `SUSPENDIDA`, solo puede modificarlos el SuperAdministrador; si está `CERRADA`, quedan inmutables para todos los actores.
@@ -224,7 +224,7 @@ owner: "Analista"
 
 ### EMP-REQ-001 — Registrar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`, `EMP-Q-003`, `EMP-Q-004`, `EMP-Q-005`, `EMP-Q-006`, `EMP-Q-008`, `EMP-Q-010`, `EMP-Q-011`, `EMP-Q-013`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir registrar una Empresa con nombre y alias obligatorios y los datos opcionales aprobados.
@@ -232,7 +232,7 @@ owner: "Analista"
 
 ### EMP-REQ-002 — Consultar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar los datos y el estado de una Empresa dentro del alcance autorizado.
@@ -240,7 +240,7 @@ owner: "Analista"
 
 ### EMP-REQ-003 — Listar Empresas
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir al actor de plataforma autorizado listar Empresas con filtros y paginación conforme a `convenciones.md` §3.
@@ -248,7 +248,7 @@ owner: "Analista"
 
 ### EMP-REQ-004 — Modificar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`; decisiones de `EMP-Q-001`, `EMP-Q-003`, `EMP-Q-004`, `EMP-Q-005`, `EMP-Q-006`, `EMP-Q-010`, `EMP-Q-011`, `EMP-Q-012`, `EMP-Q-013`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir modificar el nombre y los datos opcionales de una Empresa dentro del alcance autorizado, sin modificar su alias.
@@ -256,7 +256,7 @@ owner: "Analista"
 
 ### EMP-REQ-005 — Suspender Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`, `EMP-Q-002`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir suspender temporalmente una Empresa sin eliminar su historial.
@@ -264,7 +264,7 @@ owner: "Analista"
 
 ### EMP-REQ-006 — Reactivar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`, `EMP-Q-002`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir reactivar una Empresa suspendida.
@@ -272,7 +272,7 @@ owner: "Analista"
 
 ### EMP-REQ-007 — Cerrar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `EMP-Q-001`, `EMP-Q-002`, `EMP-Q-009`
 - **Prioridad:** Should
 - **Requerimiento:** El sistema debe permitir cerrar irreversiblemente una Empresa conservando sus datos e historial.
@@ -280,7 +280,7 @@ owner: "Analista"
 
 ### EMP-REQ-008 — Modificar configuración general
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`; alcance definido en `EMP-Q-007` y estados definidos en `EMP-Q-012`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir modificar la configuración general de una Empresa dentro del alcance autorizado.
@@ -290,7 +290,7 @@ owner: "Analista"
 
 ### EMP-DEP-001 — Identidad y acceso — Contexto de autorización
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `B-05`, `B-06`
 - **Módulo:** `ACC` (Identidad y acceso)
 - **Dirección:** Este módulo consume
@@ -299,7 +299,7 @@ owner: "Analista"
 
 ### EMP-DEP-002 — Suscripciones — Asignación comercial
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `EMP-Q-008`
 - **Módulo:** `SUS` (Suscripciones)
 - **Dirección:** Este módulo consume
@@ -308,7 +308,7 @@ owner: "Analista"
 
 ### EMP-DEP-003 — Identidad y acceso — Identidad, alias y estado de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `B-05`, `B-06`, `EMP-Q-013`
 - **Módulo:** `ACC` (Identidad y acceso)
 - **Dirección:** Este módulo provee
@@ -317,7 +317,7 @@ owner: "Analista"
 
 ### EMP-DEP-004 — Economía — Configuración económica
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `EMP-Q-007`
 - **Módulo:** `ECO` (Economía)
 - **Dirección:** Este módulo provee
@@ -326,7 +326,7 @@ owner: "Analista"
 
 ### EMP-DEP-005 — Labores — Configuración de labores
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `EMP-Q-007`
 - **Módulo:** `LAB` (Labores)
 - **Dirección:** Este módulo provee

@@ -18,7 +18,7 @@ erDiagram
 
 ### EMP-ENT-001 — Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** representa a la Empresa cliente que contrata y utiliza Tarefero; es la raíz de aislamiento de sus datos, pero no contiene los datos operativos de otros módulos.
 - **Identidad:** Identificador UUID v7 generado.
 
@@ -57,7 +57,7 @@ erDiagram
 
 ### EMP-ENT-002 — Configuración general de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** contiene únicamente valores transversales necesarios para interpretar fechas e importes de la Empresa; no sustituye configuraciones funcionales de otros módulos.
 - **Identidad:** Identificador UUID v7 generado.
 

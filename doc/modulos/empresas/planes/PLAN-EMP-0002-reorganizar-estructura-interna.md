@@ -4,7 +4,7 @@ id: PLAN-EMP-0002
 title: "Reorganizar la estructura interna del módulo Empresas"
 module: "EMP"
 task: EMP-TASK-004
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-11
 approved_by: "Ingeniero"
@@ -140,18 +140,19 @@ No copia reglas ni escenarios: referencia IDs y tags. -->
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| Línea base del módulo | OK | `yarn test` | 109 pruebas pasadas inicialmente tras aprobación |
-| Pruebas unitarias e integración | OK | `yarn test` | 11 suites, 112 pruebas pasadas |
-| Compilación TypeScript | OK | `yarn build` | `nest build` completado exitosamente sin errores |
-| Validación OpenAPI | OK | `yarn spectral lint doc/modulos/empresas/contratos/openapi.yaml` | 0 errores |
-| Linter y formato | OK | `yarn eslint "src/modulos/empresas/**/*.ts"` | 0 errores y 0 advertencias |
-| Verificación arquitectónica ADR-0009 | OK | Búsqueda de `puertos/salida`, `puertos/comunes`, `persistencia/typeorm`, `presentacion/http` en `src/modulos/empresas` | 0 ocurrencias en código fuente; dominio sin dependencias de aplicación |
+| Pruebas completas del módulo | PASS | `yarn test src/modulos/empresas/ --runInBand` | 10 suites, 111 pruebas pasadas |
+| Pruebas de aceptación | PASS | `yarn test src/modulos/empresas/pruebas/aceptacion/ --runInBand` | 1 suite, 41 pruebas pasadas |
+| Validación OpenAPI | PASS | `yarn spectral lint doc/modulos/empresas/contratos/openapi.yaml` | 0 errores |
+| Linter ESLint | PASS | `yarn eslint "src/modulos/empresas/**/*.ts"` | 0 errores y 0 advertencias |
+| Formato Prettier | PASS | `yarn prettier --check "src/modulos/empresas/**/*.ts"` | Todos los archivos cumplen con el estilo de formato |
+| Verificación arquitectónica ADR-0009 | PASS | `yarn test:arquitectura` | 0 violaciones detectadas (832 módulos analizados) |
+| Rutas retiradas obsoletas | PASS | Búsqueda de `puertos/salida`, `puertos/comunes`, `persistencia/typeorm`, `presentacion/http` en `src/modulos/empresas` | 0 ocurrencias en código fuente; dominio sin dependencias de aplicación |
 
 ## 10. Cierre
 
-- **Conformidad:** Ejecución completa de las 6 tareas del plan `PLAN-EMP-0002` satisfaciendo `ADR-0009`, conservando funcionalidad de `EMP-UC-001` a `EMP-UC-008` y reglas `EMP-BR-001` a `EMP-BR-014`.
-- **Desviaciones:** Ninguna registrada.
-- **Ítems que pasan a Implementado:** Ninguno; la tarea de refactorización interna no cambia el estado de la especificación funcional.
-- **Tarea que pasa a Completada:** `EMP-TASK-004` (sujeta a verificación formal en fase 4).
-- **Revisor:** sesión/agente de fase 4 distinto del implementador.
-- **Estado final:** En verificación.
+- **Conformidad:** Conforme. Ejecución completa y verificación exhaustiva de las tareas de `PLAN-EMP-0002` satisfaciendo `ADR-0009`, conservando funcionalidad de `EMP-UC-001` a `EMP-UC-008` y reglas `EMP-BR-001` a `EMP-BR-014`.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** Ninguno funcional adicional (los ítems funcionales fueron verificados y pasados a Implementado en `PLAN-EMP-0001`).
+- **Tarea que pasa a Completada:** `EMP-TASK-004`.
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado.

@@ -31,7 +31,7 @@ owner: "Analista"
 
 ### EMP-UC-001 — Registrar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador `EMP-Q-001`
 - **Objetivo:** incorporar una nueva Empresa cliente a la plataforma.
 - **Requerimientos:** `EMP-REQ-001`.
@@ -143,7 +143,7 @@ Escenario: Rechazar un CUIT con formato inválido
 
 ### EMP-UC-002 — Consultar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador o Administrador `EMP-Q-001`
 - **Objetivo:** conocer los datos, configuración general y estado de una Empresa autorizada.
 - **Requerimientos:** `EMP-REQ-002`.
@@ -195,7 +195,7 @@ Escenario: Consultar una Empresa inexistente
 
 ### EMP-UC-003 — Listar Empresas
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador `EMP-Q-001`
 - **Objetivo:** localizar y revisar las Empresas registradas en la plataforma.
 - **Requerimientos:** `EMP-REQ-003`.
@@ -247,7 +247,7 @@ Escenario: Rol sin permiso para listar Empresas
 
 ### EMP-UC-004 — Modificar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador o Administrador `EMP-Q-001`
 - **Objetivo:** mantener actualizados los datos descriptivos y de contacto de una Empresa.
 - **Requerimientos:** `EMP-REQ-004`.
@@ -348,7 +348,7 @@ Escenario: Rechazar un texto descriptivo demasiado largo
 
 ### EMP-UC-005 — Suspender Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador `EMP-Q-001`
 - **Objetivo:** impedir temporalmente operaciones de negocio sin perder información.
 - **Requerimientos:** `EMP-REQ-005`.
@@ -404,7 +404,7 @@ Escenario: Rol sin permiso para suspender
 
 ### EMP-UC-006 — Reactivar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador `EMP-Q-001`
 - **Objetivo:** volver a habilitar las operaciones de una Empresa suspendida.
 - **Requerimientos:** `EMP-REQ-006`.
@@ -459,7 +459,7 @@ Escenario: Rol sin permiso para reactivar
 
 ### EMP-UC-007 — Cerrar Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador `EMP-Q-001`
 - **Objetivo:** finalizar irreversiblemente la permanencia de una Empresa conservando su historia.
 - **Requerimientos:** `EMP-REQ-007`.
@@ -515,7 +515,7 @@ Escenario: Rol sin permiso para cerrar
 
 ### EMP-UC-008 — Modificar configuración general
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador o Administrador `EMP-Q-001`
 - **Objetivo:** ajustar país, zona horaria y moneda principal de una Empresa.
 - **Requerimientos:** `EMP-REQ-008`.
