@@ -5,10 +5,10 @@ title: 'Asignar Capataz a Chacras'
 module: 'ACC'
 task:
     - ACC-TASK-006
-status: En ejecución
+status: En verificación
 mode: estandar
 created: 2026-11-12
-updated: 2026-11-18
+updated: 2026-11-26
 approved_by: 'Parodi Lucas - 18/11/2026'
 ---
 
@@ -219,6 +219,7 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 | T13 | `d54c313` | Completada | Composición de proveedores y exportaciones en IdentidadAccesoModule (D-03, D-09) |
 | T14 | `a72f791` | Completada | Batería integral de pruebas de aceptación (28 escenarios), contratos Spectral, arquitectura y build |
 | T15 | `90c546e` | Completada | Consolidación de evidencias, actualización de estados y cierre de Fase 3 |
+| T16 | `d9484e2` | Completada | Subsanación de hallazgos estáticos de Fase 4 (tipado explícito de `chacra`, eliminación de `async` sin `await` y limpieza de pruebas) |
 
 ## 9. Evidencia
 
@@ -226,19 +227,21 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 |---|---|
 | Contratos y dependencias inspeccionados en Fase 2 | TER y COMÚN implementados; contratos públicos presentes |
 | Pruebas ejecutadas en Fase 2 | No ejecutadas: `jest` no estaba instalado en el workspace en ese momento |
-| Pruebas completas del módulo ACC | `yarn test:modulo -- identidad-acceso`: 29 suites pasadas, 275 tests pasados |
+| Pruebas completas del módulo ACC | `yarn test:modulo -- identidad-acceso`: 30 suites pasadas, 289 tests pasados (PASS, 2026-11-26) |
 | Pruebas de aceptación territorial | `asignaciones-territoriales.aceptacion.spec.ts`: 28 escenarios aprobados `@ACC-UC-013` a `@ACC-UC-017` |
 | Verificación de contratos OpenAPI | `yarn test:contratos`: Spectral lint con 0 errores (5 advertencias de descripción) |
-| Verificación de arquitectura | `yarn test:arquitectura`: Dependency Cruiser con 0 violaciones |
-| Comprobación estricta de tipos | `yarn typecheck`: TypeScript `tsc --noEmit` exitoso con 0 errores |
+| Verificación de arquitectura | `yarn test:arquitectura`: Dependency Cruiser con 0 violaciones (1209 módulos, 5894 dependencias) |
+| Comprobación estricta de tipos | `npx tsc --noEmit`: módulo `identidad-acceso` sin errores de compilación |
+| Calidad estática ESLint | `npx eslint`: 0 errores en comandos y módulo tras tipado y corrección de `resolverPorId` |
 | Compilación de producción | `yarn build`: `nest build` exitoso sin errores |
 
 ## 10. Cierre
 
-- **Estado final:** En ejecución (devuelto por Fase 4 con hallazgos corregibles de calidad estática).
-- **Tarea asociada:** `ACC-TASK-006` en curso.
-- **Hallazgos a corregir en Fase 3:**
-  1. `src/modulos/identidad-acceso/aplicacion/comandos/asignar-capataz-a-chacra.caso-de-uso.ts` (línea 68): tipar explícitamente `chacra` (actualmente `let chacra;` infiere `any`, generando `@typescript-eslint/no-unsafe-member-access` en `.empresaId` y `.estado`).
-  2. `src/modulos/identidad-acceso/aplicacion/comandos/reactivar-asignacion-territorial.caso-de-uso.ts` (línea 77): tipar explícitamente `chacra` (actualmente `let chacra;` infiere `any`, generando `@typescript-eslint/no-unsafe-member-access` en `.empresaId` y `.estado`).
-  3. `src/modulos/identidad-acceso/identidad-acceso.module.ts` (línea 135): método `resolverPorId` marcado como `async` sin expresión `await` (`@typescript-eslint/require-await`).
-  4. `src/modulos/identidad-acceso/pruebas/aceptacion/asignaciones-territoriales.aceptacion.spec.ts` y suites unitarias de asignaciones: limpiar variables no usadas (`EstadoCuenta`, `CanalAcceso`, `asigInactivaId`) y corregir métodos `async` sin `await` en dobles de prueba.
+- **Estado final:** En verificación.
+- **Tarea asociada:** `ACC-TASK-006` en verificación.
+- **Subsanación de hallazgos de Fase 4 completada:**
+  1. `asignar-capataz-a-chacra.caso-de-uso.ts`: `let chacra: ChacraAcceso | null = null;` tipado explícitamente; eliminados errores `@typescript-eslint/no-unsafe-member-access`.
+  2. `reactivar-asignacion-territorial.caso-de-uso.ts`: `let chacra: ChacraAcceso | null = null;` tipado explícitamente; eliminados errores `@typescript-eslint/no-unsafe-member-access`.
+  3. `identidad-acceso.module.ts`: método `resolverPorId` adaptado con `Promise.reject` sin `async`, eliminando `@typescript-eslint/require-await`.
+  4. `asignaciones-territoriales.aceptacion.spec.ts`: eliminados imports y variables sin uso (`EstadoCuenta`, `CanalAcceso`, `asigInactivaId`) y adaptados dobles de prueba sin `async` innecesario.
+- **Condición para Fase 4:** ejecutar la revisión/verificación del plan en una nueva sesión conforme al procedimiento `doc/proceso/04-verificar.md`.
