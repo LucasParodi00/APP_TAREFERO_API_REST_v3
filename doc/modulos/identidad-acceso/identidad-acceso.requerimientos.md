@@ -1,4 +1,4 @@
----
+﻿---
 type: requirements
 module: "ACC"
 status: Aprobado
@@ -13,7 +13,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-001 — Cuentas independientes por Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-10`, `ACC-Q-001`
 - **Tipo:** Invariante
 - **Regla:** Las credenciales, roles, permisos y estado de una Cuenta de Empresa pertenecen exclusivamente a esa Empresa y sus cambios no modifican cuentas de otras Empresas.
@@ -28,7 +28,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-002 — Pertenencia al contexto autorizado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `B-05`
 - **Tipo:** Autorización de dominio
 - **Regla:** Una operación de administración de cuentas solo puede afectar la Empresa del contexto autorizado del actor; el soporte de plataforma requiere el contexto de ACC-BR-011.
@@ -43,7 +43,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-003 — Correo único dentro de la Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-10`, `ACC-Q-018`
 - **Tipo:** Invariante
 - **Regla:** El correo de acceso normalizado conforme a `ACC-BR-018` no puede repetirse dentro de la misma Empresa.
@@ -58,7 +58,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-004 — Credenciales para habilitar acceso
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-07`, `B-08`
 - **Tipo:** Validación
 - **Regla:** Habilitar una Cuenta de Empresa requiere correo de acceso y una contraseña establecida por el actor autorizado.
@@ -73,7 +73,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-005 — Canal habilitado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-010`
 - **Tipo:** Validación
 - **Regla:** Una Cuenta de Empresa solo puede autenticarse u operar desde un canal habilitado expresamente para ella.
@@ -88,7 +88,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-006 — Cupo por cuenta activa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `ACC-Q-004`, `ACC-Q-010`, `ACC-Q-011`
 - **Tipo:** Invariante
 - **Regla:** La habilitación de una Cuenta de Empresa debe respetar el cupo de accesos de su Suscripción de Empresa; una cuenta habilitada en ambos canales ocupa un solo acceso.
@@ -103,7 +103,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-007 — Roles iniciales del sistema
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-11`, `ACC-Q-006`
 - **Tipo:** Invariante
 - **Regla:** Las asignaciones iniciales de rol deben utilizar el catálogo fijo del sistema y respetar la separación entre roles de Empresa y de plataforma.
@@ -118,7 +118,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-008 — Último SuperAdministrador activo
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05`, `B-12`, `ACC-Q-007`, `ACC-Q-021`
 - **Tipo:** Invariante
 - **Regla:** Una operación no puede dejar la plataforma sin al menos un SuperAdministrador activo.
@@ -133,7 +133,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-009 — Directorio de Empresa sin SuperAdministradores
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `ACC-Q-008`
 - **Tipo:** Invariante
 - **Regla:** Las consultas de cuentas de una Empresa no deben incluir las identidades de SuperAdministradores de plataforma.
@@ -148,7 +148,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-010 — Restablecimiento limitado a la Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-15`, `ACC-Q-001`, `ACC-Q-009`
 - **Tipo:** Autorización de dominio
 - **Regla:** Un restablecimiento administrativo de contraseña solo puede afectar una cuenta de la Empresa autorizada y no concede acceso a sus contraseñas anteriores.
@@ -163,7 +163,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-011 — Contexto explícito de soporte
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05`, `B-13`, `ACC-Q-005`, `ACC-Q-021`
 - **Tipo:** Autorización de dominio
 - **Regla:** Una intervención de soporte requiere Empresa destino, motivo, Sesión de plataforma y vigencia; conserva la identidad real del SuperAdministrador, solo opera sobre la Empresa seleccionada, no suplanta a un Administrador y no omite las reglas de integridad del negocio.
@@ -178,7 +178,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-012 — Cambio de contraseña voluntario
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-08`, `ACC-Q-013`
 - **Tipo:** Invariante
 - **Regla:** Una contraseña creada o restablecida por un Administrador o SuperAdministrador no obliga al titular a cambiarla al iniciar sesión.
@@ -193,7 +193,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-013 — Titularidad del cambio propio
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-08`, `ACC-Q-018`
 - **Tipo:** Autorización de dominio
 - **Regla:** El cambio propio de contraseña solo puede modificar la cuenta del titular autenticado y exige comprobar su contraseña actual.
@@ -208,7 +208,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-014 — Caducidad tras cambiar credenciales
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-001`, `ACC-Q-018`
 - **Tipo:** Transición
 - **Regla:** Cambiar o restablecer la contraseña invalida todas las Sesiones de la Cuenta de Empresa afectada, incluida la Sesión desde la que se hizo el cambio propio, sin invalidar cuentas de otras Empresas.
@@ -223,7 +223,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-015 — Cuenta única por Empleado y Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-016`, `ACC-Q-019`
 - **Tipo:** Invariante
 - **Regla:** Un Empleado puede vincularse con una sola Cuenta de Empresa de su misma Empresa, incluso si la cuenta existente está suspendida; las cuentas sin Empleado se identifican por su correo único conforme a `ACC-BR-003`.
@@ -238,7 +238,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-016 — Ciclo de acceso de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-016`
 - **Tipo:** Transición
 - **Regla:** Una Cuenta de Empresa habilitada se crea ACTIVA y admite las transiciones ACTIVA a SUSPENDIDA y SUSPENDIDA a ACTIVA; reactivar está sujeto a las condiciones vigentes de habilitación.
@@ -253,7 +253,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-017 — Conservación de la cuenta
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-016`
 - **Tipo:** Invariante
 - **Regla:** Una Cuenta de Empresa no se elimina físicamente; la baja de acceso se expresa por suspensión y conserva su identidad e historial.
@@ -268,7 +268,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-018 — Normalización del correo de acceso
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-018`
 - **Tipo:** Validación
 - **Regla:** El correo de acceso admite hasta 254 caracteres después de eliminar espacios exteriores y se normaliza a minúsculas para identificar y comparar la Cuenta de Empresa.
@@ -283,7 +283,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-019 — Longitud y conservación de la contraseña
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-018`
 - **Tipo:** Validación
 - **Regla:** Toda contraseña establecida o presentada contiene entre 15 y 128 caracteres y se conserva exactamente como fue ingresada para su comprobación, sin eliminar espacios ni modificar mayúsculas o minúsculas.
@@ -298,7 +298,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-020 — Motivo de soporte válido
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-005`, `ACC-Q-018`
 - **Tipo:** Validación
 - **Regla:** El motivo de soporte elimina espacios exteriores, debe conservar contenido y admite hasta 1000 caracteres.
@@ -313,7 +313,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-021 — Vínculo laboral según rol
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-019`
 - **Tipo:** Invariante
 - **Regla:** `empleadoId` es opcional para una Cuenta de Empresa con rol Administrador y obligatorio para cualquier Cuenta que reúna el rol Capataz o Empleado; cuando existe debe referenciar un Empleado ACTIVO de la misma Empresa.
@@ -328,7 +328,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-BR-022 — Vinculación posterior sin duplicar la Cuenta
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-020`
 - **Tipo:** Transición
 - **Regla:** Una Cuenta de Empresa sin vínculo laboral puede vincularse explícita y auditadamente con un Empleado ACTIVO de la misma Empresa sin crear otra Cuenta ni cambiar sus credenciales, Empresa o historial.
@@ -450,7 +450,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-001 — Habilitar una Cuenta de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `B-05`, `B-06`, `B-07`, `ACC-Q-004`, `ACC-Q-015`, `ACC-Q-016`, `ACC-Q-018`, `ACC-Q-019`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir crear una Cuenta de Empresa independiente, sin exigir Empleado para un Administrador y vinculándola con un Empleado activo cuando el acceso se habilita desde PER.
@@ -458,7 +458,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-002 — Iniciar sesión en una Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `ACC-Q-001`, `ACC-Q-010`, `ACC-Q-012`, `ACC-Q-018`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir iniciar sesión en una Cuenta de Empresa identificando la Empresa mediante su alias y usando las credenciales propias de esa cuenta.
@@ -466,7 +466,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-003 — Resolver el acceso vigente de una solicitud
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`
 - **Prioridad:** Must
 - **Requerimiento:** Cuando se solicita una operación autenticada, el sistema debe proporcionar el contexto de autorización vigente conforme a arquitectura.md §13.3 y §13.4.
@@ -474,7 +474,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-004 — Cambiar la propia contraseña
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-08`, `ACC-Q-013`, `ACC-Q-018`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir que el titular cambie voluntariamente la contraseña de su Cuenta de Empresa desde un canal habilitado.
@@ -482,7 +482,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-005 — Restablecer una contraseña de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-15`, `ACC-Q-009`, `ACC-Q-018`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir restablecer administrativamente la contraseña de una Cuenta de Empresa sin ofrecer recuperación pública.
@@ -490,7 +490,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-006 — Crear un SuperAdministrador
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05`, `B-12`, `ACC-Q-007`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir crear el primer SuperAdministrador mediante inicialización segura y los posteriores mediante administración de plataforma.
@@ -498,7 +498,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-007 — Operar mediante soporte de plataforma
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05`, `B-13`, `ACC-Q-005`, `ACC-Q-018`, `ACC-Q-021`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir realizar una intervención de soporte sobre una Empresa mediante un contexto explícito auditable.
@@ -506,7 +506,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-008 — Consultar cuentas de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `B-05`, `ACC-Q-016`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar y listar Cuentas de Empresa dentro del alcance autorizado.
@@ -514,7 +514,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-009 — Renovar la sesión de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`; arquitectura.md §13.2 y convenciones.md §7.1
 - **Prioridad:** Should
 - **Requerimiento:** El sistema debe permitir renovar una Sesión de Empresa conforme al ciclo vigente de autenticación y renovación definido en la fundación.
@@ -522,7 +522,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-010 — Administrar habilitación de acceso
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-016`, `ACC-Q-019`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir suspender y reactivar una Cuenta de Empresa y modificar sus canales y roles dentro del alcance autorizado.
@@ -530,7 +530,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-011 — Consultar intervenciones de soporte
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `ACC-Q-008`
 - **Prioridad:** Should
 - **Requerimiento:** El sistema debe permitir consultar en el historial de Empresa las intervenciones de soporte con la presentación aprobada en ACC-Q-008.
@@ -538,7 +538,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-REQ-012 — Vincular una Cuenta con un Empleado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `ACC-Q-019`, `ACC-Q-020`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir vincular una Cuenta de Empresa existente sin Empleado con una ficha activa de la misma Empresa, conservando una sola Cuenta y su historial.
@@ -588,7 +588,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-DEP-001 — Empresas — Identidad, alias y estado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `ACC-Q-012`, `ACC-Q-015`, `EMP-Q-013`
 - **Módulo:** `EMP` (Empresas)
 - **Dirección:** Este módulo consume
@@ -597,7 +597,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-DEP-002 — Suscripciones — Disponibilidad de acceso
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `B-14`, `ACC-Q-011`, `ACC-Q-015`
 - **Módulo:** `SUS` (Suscripciones)
 - **Dirección:** Este módulo consume
@@ -606,7 +606,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-DEP-003 — Personal — Empleado de la Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-07`, `B-09`, `B-10`, `ACC-Q-002`, `ACC-Q-004`, `ACC-Q-019`, `ACC-Q-020`
 - **Módulo:** `PER` (Personal)
 - **Dirección:** Este módulo consume la referencia laboral provista por PER
@@ -615,7 +615,7 @@ Borrador derivado del brief y de las respuestas del Ingeniero. Los ítems requie
 
 ### ACC-DEP-004 — Módulos de negocio — Contexto autorizado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `B-05`, `ACC-Q-005`
 - **Módulo:** GLOBAL (consumidores de autorización)
 - **Dirección:** Este módulo provee

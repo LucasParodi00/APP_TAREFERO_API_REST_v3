@@ -1,4 +1,4 @@
----
+﻿---
 type: data-model
 module: "ACC"
 status: Aprobado
@@ -29,7 +29,7 @@ Los atributos técnicos comunes siguen convenciones.md §2 y §6.1: identidad, f
 
 ### ACC-ENT-001 — Cuenta de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** identidad de acceso independiente dentro de una Empresa. Puede vincularse opcionalmente con un Empleado de esa Empresa, pero no depende de una entidad Persona ni comparte credenciales con otras Empresas.
 - **Identidad:** identificador según convenciones.md §2.
 
@@ -69,7 +69,7 @@ La conservación de la cuenta sigue `ACC-BR-017`. Un Empleado sin acceso existe 
 
 ### ACC-ENT-002 — Rol
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** elemento del catálogo fijo del sistema; no es un catálogo editable por Empresa.
 - **Identidad:** código canónico del glosario.
 
@@ -82,7 +82,7 @@ El alcance del rol se determina por el glosario y por `ACC-BR-007`. El modelo no
 
 ### ACC-ENT-003 — Sesión de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** relación de autenticación persistente definida en arquitectura.md §13 y convenciones.md §7.1. La administración detallada de Dispositivo no se incorpora a esta entrega; se conserva la verificación prevista por la fundación.
 - **Identidad:** identificador según convenciones.md §2.
 
@@ -103,7 +103,7 @@ Cada Sesión pertenece a una sola `ACC-ENT-001`. `ACC-UC-002` la inicia y `ACC-U
 
 ### ACC-ENT-004 — Usuario de plataforma con rol SuperAdministrador
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** identidad de plataforma separada del acceso de las Empresas. Es una concreción de Usuario y del rol SuperAdministrador del glosario; no exige una Empresa ficticia.
 - **Identidad:** identificador según convenciones.md §2.
 
@@ -117,7 +117,7 @@ El `.env` se limita al bootstrap o recuperación operativa aprobados en `ACC-Q-0
 
 ### ACC-ENT-005 — Intervención de soporte
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** contexto lógico de intervención y sus referencias de auditoría; su representación física se decidirá al planificar. No duplica el historial de negocio.
 - **Identidad:** identificador según convenciones.md §2.
 

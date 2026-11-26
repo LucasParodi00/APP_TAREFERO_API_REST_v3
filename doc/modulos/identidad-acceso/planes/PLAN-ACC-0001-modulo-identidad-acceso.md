@@ -7,7 +7,7 @@ task:
     - ACC-TASK-002
     - ACC-TASK-003
     - ACC-TASK-004
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-10
 updated: 2026-11-11
@@ -324,9 +324,9 @@ Ejecución verificada de la batería de pruebas y calidad sobre `feature/impleme
 
 ## 10. Cierre
 
-- **Conformidad:** implementación completada conforme a los doce casos de uso (`ACC-UC-001` a `ACC-UC-012`), reglas de negocio (`ACC-BR-001` a `ACC-BR-022`) y modelo de datos (`ACC-ENT-001` a `ACC-ENT-005`). Queda listo para verificación independiente en Fase 4.
-- **Desviaciones:** ninguna registrada.
-- **Ítems que podrán pasar a Implementado:** `ACC-REQ-001` a `ACC-REQ-012`, `ACC-UC-001` a `ACC-UC-012`, `ACC-BR-001` a `ACC-BR-022` y `ACC-ENT-001` a `ACC-ENT-005`, solo después de la verificación correspondiente en Fase 4.
-- **Tareas que pasan a En verificación:** `ACC-TASK-002`, `ACC-TASK-003`, `ACC-TASK-004`.
-- **Revisor:** pendiente de Fase 4.
-- **Estado actual:** `En verificación` (11/11/2026).
+- **Conformidad:** Conforme. Verificación de Fase 4 ejecutada sin desviaciones. Los doce casos de uso (`ACC-UC-001` a `ACC-UC-012`), reglas de negocio (`ACC-BR-001` a `ACC-BR-022`) y entidades (`ACC-ENT-001` a `ACC-ENT-005`) cumplen estrictamente la especificación y pasan 156 pruebas unitarias, de integración y de aceptación.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `ACC-REQ-001` a `ACC-REQ-012`, `ACC-UC-001` a `ACC-UC-012`, `ACC-BR-001` a `ACC-BR-022`, `ACC-ENT-001` a `ACC-ENT-005`, `ACC-DEP-001` a `ACC-DEP-004`.
+- **Tareas que pasan a Completada:** `ACC-TASK-002`, `ACC-TASK-003`, `ACC-TASK-004`.
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado.

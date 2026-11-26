@@ -5,7 +5,7 @@ title: 'Asignar Capataz a Chacras'
 module: 'ACC'
 task:
     - ACC-TASK-006
-status: En verificación
+status: En ejecución
 mode: estandar
 created: 2026-11-12
 updated: 2026-11-18
@@ -235,6 +235,10 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 
 ## 10. Cierre
 
-- **Estado final:** En verificación (18/11/2026).
-- **Tarea asociada:** `ACC-TASK-006` pasa a `En verificación`.
-- **Condición para Fase 4:** iniciar una nueva sesión con el rol Revisor de código / QA senior (`doc/proceso/04-verificar.md`).
+- **Estado final:** En ejecución (devuelto por Fase 4 con hallazgos corregibles de calidad estática).
+- **Tarea asociada:** `ACC-TASK-006` en curso.
+- **Hallazgos a corregir en Fase 3:**
+  1. `src/modulos/identidad-acceso/aplicacion/comandos/asignar-capataz-a-chacra.caso-de-uso.ts` (línea 68): tipar explícitamente `chacra` (actualmente `let chacra;` infiere `any`, generando `@typescript-eslint/no-unsafe-member-access` en `.empresaId` y `.estado`).
+  2. `src/modulos/identidad-acceso/aplicacion/comandos/reactivar-asignacion-territorial.caso-de-uso.ts` (línea 77): tipar explícitamente `chacra` (actualmente `let chacra;` infiere `any`, generando `@typescript-eslint/no-unsafe-member-access` en `.empresaId` y `.estado`).
+  3. `src/modulos/identidad-acceso/identidad-acceso.module.ts` (línea 135): método `resolverPorId` marcado como `async` sin expresión `await` (`@typescript-eslint/require-await`).
+  4. `src/modulos/identidad-acceso/pruebas/aceptacion/asignaciones-territoriales.aceptacion.spec.ts` y suites unitarias de asignaciones: limpiar variables no usadas (`EstadoCuenta`, `CanalAcceso`, `asigInactivaId`) y corregir métodos `async` sin `await` en dobles de prueba.

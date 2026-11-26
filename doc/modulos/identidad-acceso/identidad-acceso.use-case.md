@@ -1,4 +1,4 @@
----
+﻿---
 type: use-cases
 module: "ACC"
 status: Aprobado
@@ -51,7 +51,7 @@ TER tampoco obtiene permisos de administración: participa en `ACC-UC-013` y `AC
 
 ### ACC-UC-001 — Habilitar una Cuenta de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador.
 - **Objetivo:** Habilitar una Cuenta de Empresa.
 - **Requerimientos:** `ACC-REQ-001`.
@@ -198,7 +198,7 @@ Escenario: Exigir Empleado para un rol laboral
 
 ### ACC-UC-002 — Iniciar sesión en una Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador, Capataz o Empleado con Cuenta de Empresa.
 - **Objetivo:** Iniciar sesión en una Empresa.
 - **Requerimientos:** `ACC-REQ-002`.
@@ -287,7 +287,7 @@ Escenario: Normalizar el correo sin transformar la contraseña
 
 ### ACC-UC-003 — Resolver el acceso vigente de una solicitud
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador, Capataz o Empleado con Cuenta de Empresa.
 - **Objetivo:** Resolver el acceso vigente de una solicitud.
 - **Requerimientos:** `ACC-REQ-003`.
@@ -361,7 +361,7 @@ Escenario: Permiso o alcance insuficiente
 
 ### ACC-UC-004 — Cambiar la propia contraseña
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador, Capataz o Empleado con Cuenta de Empresa.
 - **Objetivo:** Cambiar la propia contraseña.
 - **Requerimientos:** `ACC-REQ-004`.
@@ -464,7 +464,7 @@ Escenario: Rechazar una contraseña nueva demasiado corta
 
 ### ACC-UC-005 — Restablecer una contraseña de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador.
 - **Objetivo:** Restablecer una contraseña de Empresa.
 - **Requerimientos:** `ACC-REQ-005`.
@@ -581,7 +581,7 @@ Escenario: Rechazar un motivo de soporte vacío
 
 ### ACC-UC-006 — Crear un SuperAdministrador
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador; proceso de inicialización para el primero.
 - **Objetivo:** Crear un SuperAdministrador.
 - **Requerimientos:** `ACC-REQ-006`.
@@ -647,7 +647,7 @@ Escenario: La inicialización intenta ejecutarse de nuevo sobre una plataforma y
 
 ### ACC-UC-007 — Operar mediante soporte de plataforma
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador.
 - **Objetivo:** Operar mediante soporte de plataforma.
 - **Requerimientos:** `ACC-REQ-007`.
@@ -730,7 +730,7 @@ Escenario: Rechazar un motivo de soporte demasiado extenso
 
 ### ACC-UC-008 — Consultar cuentas de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador.
 - **Objetivo:** Consultar cuentas de Empresa.
 - **Requerimientos:** `ACC-REQ-008`.
@@ -797,7 +797,7 @@ Escenario: Cuenta inexistente dentro del alcance
 
 ### ACC-UC-009 — Renovar la sesión de Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador, Capataz o Empleado con Cuenta de Empresa.
 - **Objetivo:** Renovar la sesión de Empresa.
 - **Requerimientos:** `ACC-REQ-009`.
@@ -871,7 +871,7 @@ Escenario: Cuenta o Empresa ya no habilitada
 
 ### ACC-UC-010 — Administrar habilitación de acceso
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador.
 - **Objetivo:** Administrar habilitación de acceso.
 - **Requerimientos:** `ACC-REQ-010`.
@@ -969,7 +969,7 @@ Escenario: Aplicar ACC-BR-017
 
 ### ACC-UC-011 — Consultar intervenciones de soporte
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador.
 - **Objetivo:** Consultar intervenciones de soporte.
 - **Requerimientos:** `ACC-REQ-011`.
@@ -1029,7 +1029,7 @@ Escenario: Verificar directorio de empresa sin superadministradores
 
 ### ACC-UC-012 — Vincular una Cuenta con un Empleado
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o SuperAdministrador; PER como sistema participante.
 - **Objetivo:** Vincular una Cuenta de Empresa existente con una ficha laboral activa sin duplicar el acceso.
 - **Requerimientos:** `ACC-REQ-012`.

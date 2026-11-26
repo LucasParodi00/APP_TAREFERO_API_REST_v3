@@ -15,7 +15,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | Épica | Estado | Avance |
 |---|---|---|
 | EPIC-001 | Propuesta | 4/4 tareas completadas |
-| EPIC-002 | Propuesta | 1/4 tareas completadas |
+| EPIC-002 | Propuesta | 6/7 tareas completadas |
 | EPIC-003 | Propuesta | 2/7 tareas completadas |
 | EPIC-004 | Propuesta | 1/6 tareas completadas |
 | EPIC-005 | Propuesta | 1/8 tareas completadas |
@@ -65,14 +65,17 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-002:inicio -->
-**1/4 tareas completadas**
+**6/7 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | ACC-TASK-001 | Especificación | Completada | No aplica | `modulos\identidad-acceso\identidad-acceso.task.md` |
-| ACC-TASK-002 | Implementación | Planificada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
-| ACC-TASK-003 | Implementación | Planificada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
-| ACC-TASK-004 | Implementación | Planificada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-002 | Implementación | Completada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-003 | Implementación | Completada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-004 | Implementación | Completada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-005 | Especificación | Completada | No aplica | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-006 | Implementación | En curso | `PLAN-ACC-0002` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-007 | Implementación | Completada | `PLAN-ACC-0003` | `modulos\identidad-acceso\identidad-acceso.task.md` |
 <!-- generado:EPIC-002:fin -->
 
 ## EPIC-003 — Territorio productivo organizado
