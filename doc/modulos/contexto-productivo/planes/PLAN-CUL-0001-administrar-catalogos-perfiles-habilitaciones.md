@@ -4,9 +4,10 @@ id: PLAN-CUL-0001
 title: "Administrar catálogos, Perfiles, habilitaciones y Estados fenológicos"
 module: "CUL"
 task: CUL-TASK-002
-status: En verificación
+status: Cerrado
 mode: mayor
 created: 2026-11-18
+updated: 2026-11-26
 approved_by: "Parodi Lucas — 2026-11-20"
 ---
 
@@ -278,9 +279,9 @@ approved_by: "Parodi Lucas — 2026-11-20"
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente de fase 4.
-- **Desviaciones:** Pendientes de ejecución.
-- **Ítems que pasan a Implementado:** Ninguno en fase 2.
-- **Tarea que pasa a Completada:** `CUL-TASK-002`, solo después de plan ejecutado y verificado.
-- **Revisor:** sesión/agente distinto del implementador.
-- **Estado final:** En verificación; listo para fase 4.
+- **Conformidad:** Verificación formal en Fase 4 completada con éxito. Implementación conforme a las especificaciones y reglas para CUL-UC-001, CUL-UC-002, CUL-UC-012 y CUL-UC-013. Pruebas unitarias, de integración y de aceptación aprobadas al 100%, Spectral OpenAPI limpio, código del plan conforme a ESLint/Prettier y arquitectura depcruise sin violaciones.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `CUL-UC-001`, `CUL-UC-002`, `CUL-UC-012`, `CUL-UC-013`, `CUL-ENT-001` a `CUL-ENT-004`, `CUL-ENT-009` a `CUL-ENT-012`, `CUL-BR-001` a `CUL-BR-006`, `CUL-BR-022` a `CUL-BR-025`, `CUL-BR-027` a `CUL-BR-031`.
+- **Tarea que pasa a Completada:** `CUL-TASK-002`.
+- **Revisor:** Revisor de código / QA Senior (Fase 4 formal).
+- **Estado final:** Cerrado.

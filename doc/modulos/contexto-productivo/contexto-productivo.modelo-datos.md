@@ -29,7 +29,7 @@ erDiagram
 ## 2. Entidades
 
 ### CUL-ENT-001 — Cultivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** identidad global de aquello que se produce.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -44,7 +44,7 @@ erDiagram
 **Relaciones:** tiene muchas `CUL-ENT-002`, `CUL-ENT-003` y `CUL-ENT-005`.
 
 ### CUL-ENT-002 — Variedad
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** variante identificada de un Cultivo.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -58,7 +58,7 @@ erDiagram
 | `estado` | Enumeración | Sí | `ACTIVA`, `INACTIVA`; `CUL-BR-022` | `CUL-Q-015`, `CUL-Q-022` |
 
 ### CUL-ENT-003 — Perfil de cultivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** identidad estable de una configuración aplicable a un Cultivo y alcance.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -75,7 +75,7 @@ erDiagram
 El Perfil conserva su identidad entre versiones. Sus versiones pertenecen a `CUL-ENT-011` y la resolución de precedencia sigue `CUL-BR-004`.
 
 ### CUL-ENT-004 — Campo de Perfil
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** definición tipada de un dato solicitado por el Perfil.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -185,7 +185,7 @@ No se elimina de una Campaña ACTIVA: `CUL-BR-013`.
 | `ACTIVO` | `FINALIZADO` | `CUL-UC-008` | `CUL-BR-021` |
 
 ### CUL-ENT-009 — Habilitación de Cultivo por Empresa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** disponibilidad de un Cultivo global para usos nuevos de una Empresa cliente.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -197,7 +197,7 @@ No se elimina de una Campaña ACTIVA: `CUL-BR-013`.
 | `estado` | Enumeración | Sí | `HABILITADA`, `INHABILITADA`; `CUL-BR-024` | `CUL-Q-023` |
 
 ### CUL-ENT-010 — Habilitación de Variedad por Empresa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** disponibilidad de una Variedad global para Implantaciones nuevas de una Empresa cliente.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -209,7 +209,7 @@ No se elimina de una Campaña ACTIVA: `CUL-BR-013`.
 | `estado` | Enumeración | Sí | `HABILITADA`, `INHABILITADA`; `CUL-BR-024` | `CUL-Q-023` |
 
 ### CUL-ENT-011 — Versión de Perfil de cultivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** contenido inmutable o en preparación de un Perfil de cultivo.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -232,7 +232,7 @@ Una versión PUBLICADA es inmutable y puede ser referenciada por muchos Ciclos. 
 | `PUBLICADA` | `INACTIVA` | `CUL-UC-002` | `CUL-BR-006`, `CUL-BR-022` |
 
 ### CUL-ENT-012 — Estado fenológico
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** etapa ordenada y configurable por una Empresa cliente para un Cultivo.
 - **Identidad:** Identificador según convenciones.md §2.
 

@@ -38,7 +38,7 @@ owner: "Analista"
 ## 3. Casos de uso
 
 ### CUL-UC-001 — Administrar el catálogo productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador.
 - **Objetivo:** Crear, consultar o inactivar Cultivos y Variedades.
 - **Requerimientos:** `CUL-REQ-001`.
@@ -85,7 +85,7 @@ Escenario: Rechazar actor sin permiso
 ```
 
 ### CUL-UC-002 — Configurar un Perfil de cultivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** SuperAdministrador o Administrador.
 - **Objetivo:** Mantener un Perfil y sus versiones en el alcance autorizado.
 - **Requerimientos:** `CUL-REQ-002`.
@@ -637,7 +637,7 @@ Escenario: Rechazar un Estado inactivo para un período nuevo
 ```
 
 ### CUL-UC-012 — Administrar habilitaciones productivas de una Empresa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Habilitar o inhabilitar Cultivos y Variedades globales para su Empresa.
 - **Requerimientos:** `CUL-REQ-013`.
@@ -707,7 +707,7 @@ Escenario: Rechazar alteración de historia por una inhabilitación
 ```
 
 ### CUL-UC-013 — Administrar Estados fenológicos
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Mantener y consultar el catálogo de Estados fenológicos de los Cultivos de su Empresa.
 - **Requerimientos:** `CUL-REQ-014`.

@@ -452,14 +452,14 @@ owner: "Analista"
 ## 2. Requerimientos funcionales
 
 ### CUL-REQ-001 — Administrar catálogo productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-015`, `CUL-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir al SuperAdministrador crear, consultar e inactivar Cultivos y Variedades globales.
 - **Reglas que aplica:** `CUL-BR-001`, `CUL-BR-002`, `CUL-BR-022`.
 
 ### CUL-REQ-002 — Configurar Perfiles de cultivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05` a `B-08`, `CUL-Q-006`, `CUL-Q-007`, `CUL-Q-019`, `CUL-Q-023` a `CUL-Q-026`, `ADR-0015`, `LAB-Q-031`, `LAB-Q-033`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir mantener la identidad de Perfiles base y especializaciones por Empresa cliente y Lote, y crear, editar, publicar e inactivar sus versiones sin cambios parciales ante un rechazo; los campos solo usan destinos admitidos y los Decimales validan su Unidad contra la fuente canónica vigente, transitoriamente `ADR-0015` y definitivamente `INV`.
@@ -536,14 +536,14 @@ owner: "Analista"
 - **Reglas que aplica:** `CUL-BR-008`, `CUL-BR-009`, `CUL-BR-010`.
 
 ### CUL-REQ-013 — Administrar habilitaciones productivas por Empresa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-015`, `CUL-Q-023`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir al Administrador habilitar e inhabilitar Cultivos y Variedades globales para su Empresa sin alterar usos activos ni históricos.
 - **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-022` a `CUL-BR-024`.
 
 ### CUL-REQ-014 — Administrar Estados fenológicos
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `OBS-Q-001`, `OBS-Q-019`, `CUL-Q-027`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir al Administrador crear, consultar, modificar, reordenar e inactivar Estados fenológicos propios de un Cultivo de su Empresa, conservando los que ya fueron utilizados.

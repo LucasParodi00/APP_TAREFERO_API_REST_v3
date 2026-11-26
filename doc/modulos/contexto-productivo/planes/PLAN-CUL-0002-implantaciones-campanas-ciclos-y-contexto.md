@@ -8,9 +8,10 @@ task:
   - CUL-TASK-004
   - CUL-TASK-005
   - CUL-TASK-006
-status: En verificación
+status: En ejecución
 mode: mayor
 created: 2026-11-24
+updated: 2026-11-26
 approved_by: "Parodi Lucas — 2026-11-24"
 ---
 
@@ -174,15 +175,22 @@ approved_by: "Parodi Lucas — 2026-11-24"
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| Pruebas de aceptación CUL-2 | OK | `npx jest src/modulos/contexto-productivo/pruebas/aceptacion/implantaciones.aceptacion.spec.ts src/modulos/contexto-productivo/pruebas/aceptacion/campanas-y-ciclos.aceptacion.spec.ts` | 2 suites pasadas, 17 tests pasados, 0 fallos |
-| Suite integral módulo CUL | OK | `npx jest src/modulos/contexto-productivo/` | 37 suites pasadas, 248 tests pasados, 0 fallos |
-| Verificación de tipos TypeScript CUL-2 | OK | `npx tsc --noEmit` | 0 errores en implantaciones, campañas, ciclos y contexto |
+| Pruebas de aceptación CUL-2 | OK | `yarn jest src/modulos/contexto-productivo/pruebas/aceptacion/implantaciones.aceptacion.spec.ts src/modulos/contexto-productivo/pruebas/aceptacion/campanas-y-ciclos.aceptacion.spec.ts` | 2 suites pasadas, 17 tests pasados, 0 fallos |
+| Suite integral módulo CUL | OK | `yarn test src/modulos/contexto-productivo/ --runInBand` | 37 suites pasadas, 248 tests pasados, 0 fallos |
+| Arquitectura depcruise | OK | `yarn test:arquitectura` | 0 violaciones en 832 módulos |
+| Contrato OpenAPI | WARNINGS | `yarn spectral lint doc/modulos/contexto-productivo/contratos/openapi.yaml` | 0 errores (32 advertencias de tags/description) |
+| Linter ESLint | FALLÓ | `yarn eslint "src/modulos/contexto-productivo/**/*.ts"` | 162 errores: tipado inseguro sobre `any` en `resolver-contexto-productivo.caso-de-uso.ts` (L130-131), métodos async sin await en tests y variables/imports no usados |
+| Formato Prettier | FALLÓ | `yarn prettier --check "src/modulos/contexto-productivo/**/*.ts"` | 12 archivos con problemas de estilo/formato |
 
 ## 10. Cierre
 
-- **Conformidad:** Implementación completada con riguroso TDD para todas las 15 tareas (T01 a T15). Cobertura total de requisitos y reglas de negocio CUL-UC-003 a CUL-UC-011. Listo para verificación independiente en Fase 4.
-- **Desviaciones:** Normalización de casos de uso sin decoradores innecesarios para compatibilidad con `isolatedModules` y factory providers del módulo.
-- **Ítems que pasan a Implementado:** `CUL-UC-003` a `CUL-UC-011`, `CUL-ENT-005` a `CUL-ENT-008`, `CUL-BR-007` a `CUL-BR-021`, `CUL-BR-026`.
-- **Tareas que pasan a En verificación:** `CUL-TASK-003`, `CUL-TASK-004`, `CUL-TASK-005`, `CUL-TASK-006`.
-- **Revisor:** Rol de revisor / QA en sesión independiente de Fase 4.
-- **Estado final:** En verificación.
+- **Conformidad:** No conforme para cierre. La suite funcional pasa íntegramente (248 tests), pero se detectan 162 errores de ESLint y 12 archivos fuera de formato en Prettier en el código del plan.
+- **Hallazgos a corregir en Fase 3:**
+  1. `resolver-contexto-productivo.caso-de-uso.ts` (L130-131): evitar acceso inseguro `.opciones` sobre `any`.
+  2. Subsanar métodos async sin `await` en `campanas-y-ciclos.aceptacion.spec.ts` e `implantaciones.aceptacion.spec.ts`.
+  3. Remover variables e imports no utilizados en tests y agregados (`ErrorCampanaConCiclosActivos`, `casoConsultarCiclo`, `casoListar`, etc.).
+  4. Ejecutar formateo Prettier (`yarn prettier --write`) en los 12 archivos señalados.
+- **Ítems que pasan a Implementado:** Ninguno hasta subsanar hallazgos.
+- **Tareas que pasan a En curso:** `CUL-TASK-003`, `CUL-TASK-004`, `CUL-TASK-005`, `CUL-TASK-006`.
+- **Revisor:** Revisor de código / QA Senior (Fase 4 formal).
+- **Estado final:** En ejecución (devuelto a Fase 3).
