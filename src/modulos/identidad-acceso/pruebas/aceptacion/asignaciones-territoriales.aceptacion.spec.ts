@@ -17,8 +17,6 @@ import { AsignacionTerritorialCapataz } from '../../dominio/asignaciones-territo
 import { EstadoAsignacionTerritorial } from '../../dominio/asignaciones-territoriales/estado-asignacion-territorial.enum';
 import { CuentaEmpresa } from '../../dominio/entidades/cuenta-empresa.entidad';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
-import { EstadoCuenta } from '../../dominio/enumeraciones/estado-cuenta.enum';
-import { CanalAcceso } from '../../dominio/enumeraciones/canal-acceso.enum';
 import { CorreoAcceso } from '../../dominio/objetos-valor/correo-acceso.vo';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { NombreMostrado } from '../../dominio/objetos-valor/nombre-mostrado.vo';
@@ -74,51 +72,53 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
     class RepositorioAsignacionesMemoria implements RepositorioAsignacionesTerritoriales {
         public storage = new Map<string, AsignacionTerritorialCapataz>();
 
-        async guardar(asignacion: AsignacionTerritorialCapataz): Promise<void> {
+        guardar(asignacion: AsignacionTerritorialCapataz): Promise<void> {
             this.storage.set(asignacion.id, asignacion);
+            return Promise.resolve();
         }
 
-        async buscarPorId(id: string, empresaId: string): Promise<AsignacionTerritorialCapataz | null> {
+        buscarPorId(id: string, empresaId: string): Promise<AsignacionTerritorialCapataz | null> {
             const found = this.storage.get(id);
-            if (!found || found.empresaId !== empresaId) return null;
-            return found;
+            if (!found || found.empresaId !== empresaId) return Promise.resolve(null);
+            return Promise.resolve(found);
         }
 
-        async buscarPorCuentaYChacra(
+        buscarPorCuentaYChacra(
             cuentaEmpresaId: string,
             chacraId: string,
             empresaId: string,
         ): Promise<AsignacionTerritorialCapataz | null> {
             for (const asig of this.storage.values()) {
                 if (asig.empresaId === empresaId && asig.cuentaEmpresaId === cuentaEmpresaId && asig.chacraId === chacraId) {
-                    return asig;
+                    return Promise.resolve(asig);
                 }
             }
-            return null;
+            return Promise.resolve(null);
         }
     }
 
     class RepositorioCuentasMemoria implements RepositorioCuentasEmpresa {
         public cuentas = new Map<string, CuentaEmpresa>();
 
-        async guardar(cuenta: CuentaEmpresa): Promise<void> {
+        guardar(cuenta: CuentaEmpresa): Promise<void> {
             this.cuentas.set(cuenta.id, cuenta);
+            return Promise.resolve();
         }
 
-        async buscarPorId(id: string, empresaId: string): Promise<CuentaEmpresa | null> {
+        buscarPorId(id: string, empresaId: string): Promise<CuentaEmpresa | null> {
             const cuenta = this.cuentas.get(id);
-            if (!cuenta || cuenta.empresaId !== empresaId) return null;
-            return cuenta;
+            if (!cuenta || cuenta.empresaId !== empresaId) return Promise.resolve(null);
+            return Promise.resolve(cuenta);
         }
 
-        async buscarPorCorreo(): Promise<CuentaEmpresa | null> {
-            return null;
+        buscarPorCorreo(): Promise<CuentaEmpresa | null> {
+            return Promise.resolve(null);
         }
-        async buscarPorEmpleadoId(): Promise<CuentaEmpresa | null> {
-            return null;
+        buscarPorEmpleadoId(): Promise<CuentaEmpresa | null> {
+            return Promise.resolve(null);
         }
-        async contarActivasPorEmpresa(): Promise<number> {
-            return this.cuentas.size;
+        contarActivasPorEmpresa(): Promise<number> {
+            return Promise.resolve(this.cuentas.size);
         }
     }
 
@@ -145,7 +145,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             };
         }
 
-        async listar(
+        listar(
             empresaId: string,
             filtros: FiltrosListarAsignacionesTerritoriales,
         ): Promise<ResultadoListadoAsignacionesTerritoriales> {
@@ -164,7 +164,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
             const total = matches.length;
             const slice = matches.slice(filtros.desplazamiento, filtros.desplazamiento + filtros.limite);
 
-            return {
+            return Promise.resolve({
                 datos: slice.map((a) => ({
                     id: a.id,
                     empresaId: a.empresaId,
@@ -180,10 +180,10 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                     limite: filtros.limite,
                     desplazamiento: filtros.desplazamiento,
                 },
-            };
+            });
         }
 
-        async resolverChacrasActivas(empresaId: string, cuentaEmpresaId: string): Promise<string[]> {
+        resolverChacrasActivas(empresaId: string, cuentaEmpresaId: string): Promise<string[]> {
             const matches = Array.from(this.repo.storage.values())
                 .filter(
                     (a) =>
@@ -193,7 +193,7 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                 )
                 .map((a) => a.chacraId);
 
-            return matches.sort((a, b) => a.localeCompare(b));
+            return Promise.resolve(matches.sort((a, b) => a.localeCompare(b)));
         }
     }
 
@@ -201,11 +201,11 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
         public chacras = new Map<string, ChacraAcceso>();
         public falla = false;
 
-        async resolverPorId(chacraId: string): Promise<ChacraAcceso | null> {
+        resolverPorId(chacraId: string): Promise<ChacraAcceso | null> {
             if (this.falla) {
-                throw new ValidacionTerritorialNoDisponible('TER no disponible');
+                return Promise.reject(new ValidacionTerritorialNoDisponible('TER no disponible'));
             }
-            return this.chacras.get(chacraId) ?? null;
+            return Promise.resolve(this.chacras.get(chacraId) ?? null);
         }
     }
 
@@ -490,7 +490,6 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
 
     describe('ACC-UC-016 — Consultar asignaciones territoriales', () => {
         let asigActivaId: string;
-        let asigInactivaId: string;
         let asigOtroCapatazId: string;
 
         beforeEach(async () => {
@@ -505,7 +504,6 @@ describe('Aceptación — Asignaciones Territoriales de Capataz (ACC-TASK-006, P
                 contextoAdmin,
             );
             await ucInactivar.ejecutar({ empresaId: EMPRESA_ID, asignacionId: a2.id, versionEsperada: 1 }, contextoAdmin);
-            asigInactivaId = a2.id;
 
             const a3 = await ucAsignar.ejecutar(
                 { empresaId: EMPRESA_ID, cuentaEmpresaId: CUENTA_OTRO_CAPATAZ_ID, chacraId: CHACRA_1_ID },

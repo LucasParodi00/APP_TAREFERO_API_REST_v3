@@ -1,7 +1,7 @@
 import { randomUUID } from 'crypto';
 import { RepositorioAsignacionesTerritoriales } from '../../dominio/repositorios/repositorio-asignaciones-territoriales';
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
-import { ResolvedorChacra } from '../puertos/resolvedor-chacra.puerto';
+import { ResolvedorChacra, ChacraAcceso } from '../puertos/resolvedor-chacra.puerto';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { AsignacionTerritorialLectura } from '../puertos/consulta-asignaciones-territoriales.puerto';
 import { AsignacionTerritorialCapataz } from '../../dominio/asignaciones-territoriales/asignacion-territorial-capataz.entidad';
@@ -55,7 +55,7 @@ export class AsignarCapatazAChacra {
         }
 
         // 4. Validar Chacra con TER (ACC-DEP-005, ACC-BR-024)
-        let chacra;
+        let chacra: ChacraAcceso | null = null;
         try {
             chacra = await this.resolvedorChacra.resolverPorId(comando.chacraId);
         } catch (error) {

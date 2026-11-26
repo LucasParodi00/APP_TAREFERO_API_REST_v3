@@ -1,6 +1,6 @@
 import { RepositorioAsignacionesTerritoriales } from '../../dominio/repositorios/repositorio-asignaciones-territoriales';
 import { RepositorioCuentasEmpresa } from '../../dominio/repositorios/repositorio-cuentas-empresa';
-import { ResolvedorChacra } from '../puertos/resolvedor-chacra.puerto';
+import { ResolvedorChacra, ChacraAcceso } from '../puertos/resolvedor-chacra.puerto';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { AsignacionTerritorialLectura } from '../puertos/consulta-asignaciones-territoriales.puerto';
 import { RolCodigo } from '../../dominio/enumeraciones/rol-codigo.enum';
@@ -64,7 +64,7 @@ export class ReactivarAsignacionTerritorial {
         }
 
         // 6. Revalidar Chacra con TER (ACC-DEP-005, ACC-BR-024)
-        let chacra;
+        let chacra: ChacraAcceso | null = null;
         try {
             chacra = await this.resolvedorChacra.resolverPorId(asignacion.chacraId);
         } catch (error) {

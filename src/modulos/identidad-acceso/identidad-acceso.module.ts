@@ -132,9 +132,8 @@ import { ResolverAlcanceTerritorialVigente } from './aplicacion/consultas/resolv
                     return new ResolvedorChacraDesdeModuloTerritorio(resolvedorPublico);
                 }
                 return {
-                    resolverPorId: async () => {
-                        throw new ValidacionTerritorialNoDisponible('Resolvedor público de Territorio no disponible');
-                    },
+                    resolverPorId: () =>
+                        Promise.reject(new ValidacionTerritorialNoDisponible('Resolvedor público de Territorio no disponible')),
                 };
             },
             inject: [{ token: TOKEN_RESOLVEDOR_CHACRA_PUBLICO, optional: true }],
