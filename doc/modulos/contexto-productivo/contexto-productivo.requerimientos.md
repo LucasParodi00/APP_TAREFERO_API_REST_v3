@@ -466,70 +466,70 @@ owner: "Analista"
 - **Reglas que aplica:** `CUL-BR-003` a `CUL-BR-006`, `CUL-BR-022`, `CUL-BR-024`, `CUL-BR-025`.
 
 ### CUL-REQ-003 — Registrar una Implantación
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `CUL-Q-016`, `CUL-Q-023`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir registrar una Implantación en un Lote autorizado.
 - **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-008`, `CUL-BR-009`, `CUL-BR-023`, `CUL-BR-024`.
 
 ### CUL-REQ-004 — Finalizar una Implantación
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-001`, `CUL-Q-016`, `CUL-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir finalizar una Implantación conservando su historia.
 - **Reglas que aplica:** `CUL-BR-010`, `CUL-BR-022`.
 
 ### CUL-REQ-005 — Preparar una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `CUL-Q-002`, `CUL-Q-017`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir crear y modificar una Campaña en BORRADOR con sus datos, alcance y Ciclos productivos.
 - **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-007`, `CUL-BR-011`, `CUL-BR-013`, `CUL-BR-015`, `CUL-BR-020`, `CUL-BR-021`, `CUL-BR-024`.
 
 ### CUL-REQ-006 — Activar una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-005`, `CUL-Q-013`, `CUL-Q-014`
 - **Prioridad:** Must
 - **Requerimiento:** Cuando el Administrador activa una Campaña válida, el sistema debe fijar su alcance inicial, bloquear los Perfiles y activar sus Ciclos.
 - **Reglas que aplica:** `CUL-BR-007`, `CUL-BR-012`, `CUL-BR-014`, `CUL-BR-021`.
 
 ### CUL-REQ-007 — Ampliar una Campaña activa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-014`, `CUL-Q-018`
 - **Prioridad:** Must
 - **Requerimiento:** Mientras una Campaña esté ACTIVA, el sistema debe permitir agregar Lotes explícitamente y auditar la ampliación.
 - **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-012`, `CUL-BR-013`, `CUL-BR-024`.
 
 ### CUL-REQ-008 — Finalizar un Ciclo productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-020`, `CUL-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir finalizar explícitamente un Ciclo productivo activo.
 - **Reglas que aplica:** `CUL-BR-021`.
 
 ### CUL-REQ-009 — Cerrar y reabrir una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `CUL-Q-005`, `CUL-Q-020`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir cerrar una Campaña válida y reabrirla excepcionalmente con auditoría.
 - **Reglas que aplica:** `CUL-BR-014`, `CUL-BR-017`, `CUL-BR-018`, `CUL-BR-021`.
 
 ### CUL-REQ-010 — Consultar contexto e historia productiva
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `B-04`, `CUL-Q-003`, `CUL-Q-010`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar Campañas, Ciclos, Implantaciones y sus contextos vigentes e históricos sin mezclar resultados.
 - **Reglas que aplica:** `CUL-BR-015`, `CUL-BR-016`, `CUL-BR-018`, `CUL-BR-022`.
 
 ### CUL-REQ-011 — Resolver contexto para módulos operativos
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `CUL-Q-004`, `CUL-Q-008`, `CUL-Q-021`, `CUL-Q-027`, `LAB-Q-025`, `OBS-Q-001`, `OBS-DEP-003`
 - **Prioridad:** Must
 - **Requerimiento:** Cuando un módulo dueño registra o consulta un hecho, el sistema debe resolver el contexto productivo aplicable sin copiar el hecho en CUL. Debe poder entregar las Campañas ACTIVAS compatibles; consultar una Implantación con su Cultivo, Lote y Chacra territorial; validar la existencia, pertenencia, compatibilidad y vigencia de un Estado fenológico; y validar una lista de Cultivos habilitados para la Empresa.
 - **Reglas que aplica:** `CUL-BR-003`, `CUL-BR-015`, `CUL-BR-016`, `CUL-BR-018`, `CUL-BR-019`, `CUL-BR-026`, `CUL-BR-027`, `CUL-BR-030`, `CUL-BR-031`.
 
 ### CUL-REQ-012 — Validar disponibilidad territorial
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-BR-018`, `TER-BR-019`, `TER-DEP-003`
 - **Prioridad:** Must
 - **Requerimiento:** Cuando se registra actividad productiva, el sistema debe validar la vigencia territorial y debe informar a Territorio si existen Implantaciones activas.

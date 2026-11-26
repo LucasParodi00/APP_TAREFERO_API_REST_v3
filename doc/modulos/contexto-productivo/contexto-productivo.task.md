@@ -31,42 +31,42 @@ module: 'CUL'
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En verificación
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-003`, `CUL-UC-004`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`; contrato de `CUL-DEP-002`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Hallazgos de Fase 4 subsanados y plan en verificación.
+- **Bloqueo:** Ninguno. `PLAN-CUL-0002` verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## CUL-TASK-004 — Preparar y activar Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En verificación
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-005`, `CUL-UC-006`, `CUL-UC-007`
 - **Depende de:** `CUL-TASK-001`, `CUL-TASK-002`, `CUL-TASK-003`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Hallazgos de Fase 4 subsanados y plan en verificación.
+- **Bloqueo:** Ninguno. `PLAN-CUL-0002` verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## CUL-TASK-005 — Finalizar Ciclos y Campañas
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En verificación
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-008`, `CUL-UC-009`
 - **Depende de:** `CUL-TASK-004`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Hallazgos de Fase 4 subsanados y plan en verificación.
+- **Bloqueo:** Ninguno. `PLAN-CUL-0002` verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## CUL-TASK-006 — Consultar e integrar el contexto productivo
 
 - **Épica:** `EPIC-004`
 - **Tipo:** Implementación
-- **Estado:** En verificación
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `CUL-UC-010`, `CUL-UC-011`
 - **Depende de:** `CUL-TASK-002`, `CUL-TASK-003`, `CUL-TASK-004`; contratos de `CUL-DEP-002`, `CUL-DEP-004` a `CUL-DEP-007`
 - **Plan:** `planes/PLAN-CUL-0002-implantaciones-campanas-ciclos-y-contexto.md`
-- **Bloqueo:** Ninguno. Hallazgos de Fase 4 subsanados y plan en verificación.
+- **Bloqueo:** Ninguno. `PLAN-CUL-0002` verificado y cerrado en Fase 4 el 2026-11-26.

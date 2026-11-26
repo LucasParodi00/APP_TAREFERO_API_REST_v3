@@ -203,7 +203,7 @@ Escenario: Rechazar una Unidad sin fallback
 ```
 
 ### CUL-UC-003 — Registrar una Implantación
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Registrar qué se cultiva en un Lote.
 - **Requerimientos:** `CUL-REQ-003`, `CUL-REQ-012`.
@@ -263,7 +263,7 @@ Escenario: Rechazar un Cultivo inhabilitado
 ```
 
 ### CUL-UC-004 — Finalizar una Implantación
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Finalizar una Implantación preservando su historia.
 - **Requerimientos:** `CUL-REQ-004`.
@@ -300,7 +300,7 @@ Escenario: Rechazar actor sin permiso
 ```
 
 ### CUL-UC-005 — Preparar una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Crear o modificar una Campaña en BORRADOR.
 - **Requerimientos:** `CUL-REQ-005`.
@@ -344,7 +344,7 @@ Escenario: Rechazar un Ciclo nuevo para un Cultivo inhabilitado
 ```
 
 ### CUL-UC-006 — Activar una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Iniciar una Campaña y sus Ciclos.
 - **Requerimientos:** `CUL-REQ-006`.
@@ -382,7 +382,7 @@ Escenario: Rechazar actor sin permiso
 ```
 
 ### CUL-UC-007 — Ampliar una Campaña activa
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Incorporar explícitamente un Lote nuevo.
 - **Requerimientos:** `CUL-REQ-007`.
@@ -426,7 +426,7 @@ Escenario: Rechazar un Ciclo nuevo para un Cultivo inhabilitado
 ```
 
 ### CUL-UC-008 — Finalizar un Ciclo productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Dar por terminado un Ciclo.
 - **Requerimientos:** `CUL-REQ-008`.
@@ -463,7 +463,7 @@ Escenario: Rechazar actor sin permiso
 ```
 
 ### CUL-UC-009 — Cerrar o reabrir una Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador.
 - **Objetivo:** Cerrar una Campaña o reabrirla excepcionalmente.
 - **Requerimientos:** `CUL-REQ-009`.
@@ -501,7 +501,7 @@ Escenario: Reabrir sin reactivar Ciclos
 ```
 
 ### CUL-UC-010 — Consultar contexto productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador o Capataz.
 - **Objetivo:** Consultar contexto vigente o histórico.
 - **Requerimientos:** `CUL-REQ-010`.
@@ -538,7 +538,7 @@ Escenario: Rechazar actor sin permiso
 ```
 
 ### CUL-UC-011 — Resolver contexto para un módulo operativo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** LAB, OBS, COS, REP o TER.
 - **Objetivo:** Obtener o validar el contexto productivo correspondiente.
 - **Requerimientos:** `CUL-REQ-011`, `CUL-REQ-012`.

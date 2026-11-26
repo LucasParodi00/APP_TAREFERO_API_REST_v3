@@ -95,7 +95,7 @@ El Perfil conserva su identidad entre versiones. Sus versiones pertenecen a `CUL
 CUL no conserva una entidad ni un catálogo local de Unidades. La referencia apunta a la identidad canónica provista por la fuente vigente de `CUL-DEP-008`, sin fallback. LAB no captura campos dinámicos de Perfil en esta versión.
 
 ### CUL-ENT-005 — Implantación
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** establecimiento histórico de un Cultivo en un Lote o sector.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -120,7 +120,7 @@ CUL no conserva una entidad ni un catálogo local de Unidades. La referencia apu
 | `ACTIVA` | `FINALIZADA` | `CUL-UC-004` | `CUL-BR-010` |
 
 ### CUL-ENT-006 — Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** período de gestión productiva de una Empresa cliente.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -147,7 +147,7 @@ Las fechas de Campaña describen su período integral desde la preparación del 
 | `CERRADA` | `ACTIVA` | `CUL-UC-009` | `CUL-BR-014`, `CUL-BR-018` |
 
 ### CUL-ENT-007 — Alcance de Campaña
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** membresía histórica de Chacras y Lotes en una Campaña.
 - **Identidad:** Identificador según convenciones.md §2.
 
@@ -164,7 +164,7 @@ Las fechas de Campaña describen su período integral desde la preparación del 
 No se elimina de una Campaña ACTIVA: `CUL-BR-013`.
 
 ### CUL-ENT-008 — Ciclo productivo
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** participación productiva de una Implantación dentro de una Campaña.
 - **Identidad:** Identificador según convenciones.md §2.
 

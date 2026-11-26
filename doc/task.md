@@ -17,7 +17,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-001 | Propuesta | 4/4 tareas completadas |
 | EPIC-002 | Propuesta | 7/7 tareas completadas |
 | EPIC-003 | Propuesta | 7/7 tareas completadas |
-| EPIC-004 | Propuesta | 2/6 tareas completadas |
+| EPIC-004 | Propuesta | 6/6 tareas completadas |
 | EPIC-005 | Propuesta | 1/8 tareas completadas |
 | EPIC-006 | Propuesta | 1/7 tareas completadas |
 | EPIC-007 | Propuesta | 0/0 tareas completadas |
@@ -113,16 +113,16 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-004:inicio -->
-**2/6 tareas completadas**
+**6/6 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | CUL-TASK-001 | Especificación | Completada | No aplica | `modulos\contexto-productivo\contexto-productivo.task.md` |
 | CUL-TASK-002 | Implementación | Completada | `PLAN-CUL-0001` | `modulos\contexto-productivo\contexto-productivo.task.md` |
-| CUL-TASK-003 | Implementación | En curso | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
-| CUL-TASK-004 | Implementación | En curso | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
-| CUL-TASK-005 | Implementación | En curso | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
-| CUL-TASK-006 | Implementación | En curso | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
+| CUL-TASK-003 | Implementación | Completada | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
+| CUL-TASK-004 | Implementación | Completada | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
+| CUL-TASK-005 | Implementación | Completada | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
+| CUL-TASK-006 | Implementación | Completada | `PLAN-CUL-0002` | `modulos\contexto-productivo\contexto-productivo.task.md` |
 <!-- generado:EPIC-004:fin -->
 
 ## EPIC-005 — Personal y asistencia gestionados
