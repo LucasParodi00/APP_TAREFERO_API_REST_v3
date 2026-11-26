@@ -16,34 +16,58 @@ import {
     RestriccionOperativaTypeOrmEntity,
     IndisponibilidadTypeOrmEntity,
     CuadrillaTypeOrmEntity,
+    AsistenciaTypeOrmEntity,
+    VersionAsistenciaTypeOrmEntity,
+    ConfiguracionRemuneracionTypeOrmEntity,
+    TarifaRemuneracionTypeOrmEntity,
+    DevengoBrutoTypeOrmEntity,
     RepositorioEmpleadosTypeOrm,
     RepositorioRestriccionesOperativasTypeOrm,
     RepositorioIndisponibilidadesTypeOrm,
     RepositorioCuadrillasTypeOrm,
+    RepositorioAsistenciasTypeOrm,
+    RepositorioRemuneracionesTypeOrm,
+    RepositorioDevengosTypeOrm,
     ConsultaEmpleadosTypeOrm,
     ConsultaNovedadesTypeOrm,
     ConsultaCuadrillasTypeOrm,
+    ConsultaAsistenciasTypeOrm,
+    ConsultaRemuneracionesTypeOrm,
+    ConsultaDevengosTypeOrm,
 } from './infraestructura/persistencia';
 import {
     AdaptadorVerificadorCupo,
     AdaptadorValidadorArchivo,
     AdaptadorCoordinadorAcceso,
     AdaptadorVerificadorEmpleadoPublico,
+    AdaptadorServicioHechosLaboresSimulado,
+    AdaptadorServicioHechosCosechasSimulado,
 } from './infraestructura/adaptadores';
 import {
     REPOSITORIO_EMPLEADOS,
     REPOSITORIO_RESTRICCIONES_OPERATIVAS,
     REPOSITORIO_INDISPONIBILIDADES,
     REPOSITORIO_CUADRILLAS,
+    REPOSITORIO_ASISTENCIAS,
+    REPOSITORIO_REMUNERACIONES,
+    REPOSITORIO_DEVENGOS,
     RepositorioEmpleados,
     RepositorioRestriccionesOperativas,
     RepositorioIndisponibilidades,
     RepositorioCuadrillas,
+    RepositorioAsistencias,
+    RepositorioRemuneraciones,
+    RepositorioDevengos,
 } from './dominio/repositorios';
 import {
     CONSULTA_EMPLEADOS,
     CONSULTA_NOVEDADES,
     CONSULTA_CUADRILLAS,
+    CONSULTA_ASISTENCIAS,
+    CONSULTA_REMUNERACIONES,
+    CONSULTA_DEVENGOS,
+    SERVICIO_HECHOS_LABORES,
+    SERVICIO_HECHOS_COSECHAS,
     VERIFICADOR_CUPO_EMPLEADOS,
     VALIDADOR_ARCHIVO_PRIVADO,
     COORDINADOR_ACCESO_EMPLEADO,
@@ -51,6 +75,9 @@ import {
     ConsultaEmpleados,
     ConsultaNovedades,
     ConsultaCuadrillas,
+    ConsultaAsistenciasPuerto,
+    ServicioHechosLaboresPuerto,
+    ServicioHechosCosechasPuerto,
     VerificadorCupoEmpleados,
     ValidadorArchivoPrivado,
     CoordinadorAccesoEmpleado,
@@ -77,6 +104,13 @@ import {
     DesignarLiderCuadrillaCasoDeUso,
     RetirarLiderCuadrillaCasoDeUso,
     ReasignarResponsableCuadrillaCasoDeUso,
+    ConfigurarModalidadBaseCasoDeUso,
+    RegistrarAsistenciaCasoDeUso,
+    ConfirmarAsistenciaCasoDeUso,
+    CorregirAsistenciaCasoDeUso,
+    ConfigurarTarifaVariableCasoDeUso,
+    CalcularDevengoBrutoCasoDeUso,
+    RecalcularDevengoBrutoCasoDeUso,
 } from './aplicacion/comandos';
 import {
     ConsultarEmpleadoCasoDeUso,
@@ -85,11 +119,29 @@ import {
     ListarCuadrillasCasoDeUso,
     ConsultarCuadrillaCasoDeUso,
     ConsultarComposicionCuadrillaCasoDeUso,
+    ConsultarInformacionPropiaCasoDeUso,
+    ResolverContextoPersonalCasoDeUso,
 } from './aplicacion/consultas';
-import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrillas } from './presentacion/controladores';
+import {
+    ControladorEmpleados,
+    ControladorNovedadesPersonal,
+    ControladorCuadrillas,
+    ControladorAsistencias,
+    ControladorRemuneraciones,
+    ControladorDevengos,
+    ControladorPersonalContextoYPropio,
+} from './presentacion/controladores';
 
 @Module({
-    controllers: [ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrillas],
+    controllers: [
+        ControladorEmpleados,
+        ControladorNovedadesPersonal,
+        ControladorCuadrillas,
+        ControladorAsistencias,
+        ControladorRemuneraciones,
+        ControladorDevengos,
+        ControladorPersonalContextoYPropio,
+    ],
     providers: [
         // Común / Utilidades
         {
@@ -127,6 +179,29 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
             inject: [DataSource],
         },
         {
+            provide: REPOSITORIO_ASISTENCIAS,
+            useFactory: (dataSource: DataSource) =>
+                new RepositorioAsistenciasTypeOrm(dataSource.getRepository(AsistenciaTypeOrmEntity)),
+            inject: [DataSource],
+        },
+        {
+            provide: REPOSITORIO_REMUNERACIONES,
+            useFactory: (dataSource: DataSource) =>
+                new RepositorioRemuneracionesTypeOrm(
+                    dataSource.getRepository(ConfiguracionRemuneracionTypeOrmEntity),
+                    dataSource.getRepository(TarifaRemuneracionTypeOrmEntity),
+                ),
+            inject: [DataSource],
+        },
+        {
+            provide: REPOSITORIO_DEVENGOS,
+            useFactory: (dataSource: DataSource) =>
+                new RepositorioDevengosTypeOrm(dataSource.getRepository(DevengoBrutoTypeOrmEntity)),
+            inject: [DataSource],
+        },
+
+        // Consultas
+        {
             provide: CONSULTA_EMPLEADOS,
             useFactory: (dataSource: DataSource) => new ConsultaEmpleadosTypeOrm(dataSource.getRepository(EmpleadoTypeOrmEntity)),
             inject: [DataSource],
@@ -149,6 +224,30 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
                 ),
             inject: [DataSource],
         },
+        {
+            provide: CONSULTA_ASISTENCIAS,
+            useFactory: (dataSource: DataSource) =>
+                new ConsultaAsistenciasTypeOrm(
+                    dataSource.getRepository(AsistenciaTypeOrmEntity),
+                    dataSource.getRepository(VersionAsistenciaTypeOrmEntity),
+                ),
+            inject: [DataSource],
+        },
+        {
+            provide: CONSULTA_REMUNERACIONES,
+            useFactory: (dataSource: DataSource) =>
+                new ConsultaRemuneracionesTypeOrm(
+                    dataSource.getRepository(ConfiguracionRemuneracionTypeOrmEntity),
+                    dataSource.getRepository(TarifaRemuneracionTypeOrmEntity),
+                ),
+            inject: [DataSource],
+        },
+        {
+            provide: CONSULTA_DEVENGOS,
+            useFactory: (dataSource: DataSource) =>
+                new ConsultaDevengosTypeOrm(dataSource.getRepository(DevengoBrutoTypeOrmEntity)),
+            inject: [DataSource],
+        },
 
         // Adaptadores
         {
@@ -167,6 +266,14 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
             provide: VERIFICADOR_EMPLEADO_PUBLICO,
             useFactory: (repo: RepositorioEmpleados) => new AdaptadorVerificadorEmpleadoPublico(repo),
             inject: [REPOSITORIO_EMPLEADOS],
+        },
+        {
+            provide: SERVICIO_HECHOS_LABORES,
+            useClass: AdaptadorServicioHechosLaboresSimulado,
+        },
+        {
+            provide: SERVICIO_HECHOS_COSECHAS,
+            useClass: AdaptadorServicioHechosCosechasSimulado,
         },
 
         // Casos de uso de Comandos - Empleados
@@ -209,6 +316,8 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
                 new RevocarAccesoEmpleadoCasoDeUso(repo, coord),
             inject: [REPOSITORIO_EMPLEADOS, COORDINADOR_ACCESO_EMPLEADO],
         },
+
+        // Casos de uso de Comandos - Novedades
         {
             provide: RegistrarRestriccionCasoDeUso,
             useFactory: (
@@ -304,6 +413,97 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
             inject: [REPOSITORIO_CUADRILLAS, REPOSITORIO_EMPLEADOS],
         },
 
+        // Casos de uso de Comandos - Asistencias y Remuneraciones
+        {
+            provide: ConfigurarModalidadBaseCasoDeUso,
+            useFactory: (
+                repoRem: RepositorioRemuneraciones,
+                repoEmp: RepositorioEmpleados,
+                gen: GeneradorIdentificadores,
+                ejecutor?: EjecutorIdempotente,
+            ) => new ConfigurarModalidadBaseCasoDeUso(repoRem, repoEmp, gen, ejecutor),
+            inject: [
+                REPOSITORIO_REMUNERACIONES,
+                REPOSITORIO_EMPLEADOS,
+                GENERADOR_IDENTIFICADORES,
+                { token: EJECUTOR_IDEMPOTENTE, optional: true },
+            ],
+        },
+        {
+            provide: RegistrarAsistenciaCasoDeUso,
+            useFactory: (
+                repoAsist: RepositorioAsistencias,
+                repoRem: RepositorioRemuneraciones,
+                repoEmp: RepositorioEmpleados,
+                gen: GeneradorIdentificadores,
+                reloj: Reloj,
+                ejecutor?: EjecutorIdempotente,
+            ) => new RegistrarAsistenciaCasoDeUso(repoAsist, repoRem, repoEmp, gen, reloj, ejecutor),
+            inject: [
+                REPOSITORIO_ASISTENCIAS,
+                REPOSITORIO_REMUNERACIONES,
+                REPOSITORIO_EMPLEADOS,
+                GENERADOR_IDENTIFICADORES,
+                RELOJ,
+                { token: EJECUTOR_IDEMPOTENTE, optional: true },
+            ],
+        },
+        {
+            provide: ConfirmarAsistenciaCasoDeUso,
+            useFactory: (
+                repoAsist: RepositorioAsistencias,
+                repoRem: RepositorioRemuneraciones,
+                reloj: Reloj,
+                ejecutor?: EjecutorIdempotente,
+            ) => new ConfirmarAsistenciaCasoDeUso(repoAsist, repoRem, reloj, ejecutor),
+            inject: [REPOSITORIO_ASISTENCIAS, REPOSITORIO_REMUNERACIONES, RELOJ, { token: EJECUTOR_IDEMPOTENTE, optional: true }],
+        },
+        {
+            provide: CorregirAsistenciaCasoDeUso,
+            useFactory: (
+                repoAsist: RepositorioAsistencias,
+                repoRem: RepositorioRemuneraciones,
+                reloj: Reloj,
+                ejecutor?: EjecutorIdempotente,
+            ) => new CorregirAsistenciaCasoDeUso(repoAsist, repoRem, reloj, ejecutor),
+            inject: [REPOSITORIO_ASISTENCIAS, REPOSITORIO_REMUNERACIONES, RELOJ, { token: EJECUTOR_IDEMPOTENTE, optional: true }],
+        },
+        {
+            provide: ConfigurarTarifaVariableCasoDeUso,
+            useFactory: (repoRem: RepositorioRemuneraciones, gen: GeneradorIdentificadores, ejecutor?: EjecutorIdempotente) =>
+                new ConfigurarTarifaVariableCasoDeUso(repoRem, gen, ejecutor),
+            inject: [REPOSITORIO_REMUNERACIONES, GENERADOR_IDENTIFICADORES, { token: EJECUTOR_IDEMPOTENTE, optional: true }],
+        },
+        {
+            provide: CalcularDevengoBrutoCasoDeUso,
+            useFactory: (
+                repoDev: RepositorioDevengos,
+                repoRem: RepositorioRemuneraciones,
+                consAsist: ConsultaAsistenciasPuerto,
+                servLab: ServicioHechosLaboresPuerto,
+                servCos: ServicioHechosCosechasPuerto,
+                gen: GeneradorIdentificadores,
+                reloj: Reloj,
+                ejecutor?: EjecutorIdempotente,
+            ) => new CalcularDevengoBrutoCasoDeUso(repoDev, repoRem, consAsist, servLab, servCos, gen, reloj, ejecutor),
+            inject: [
+                REPOSITORIO_DEVENGOS,
+                REPOSITORIO_REMUNERACIONES,
+                CONSULTA_ASISTENCIAS,
+                SERVICIO_HECHOS_LABORES,
+                SERVICIO_HECHOS_COSECHAS,
+                GENERADOR_IDENTIFICADORES,
+                RELOJ,
+                { token: EJECUTOR_IDEMPOTENTE, optional: true },
+            ],
+        },
+        {
+            provide: RecalcularDevengoBrutoCasoDeUso,
+            useFactory: (repoDev: RepositorioDevengos, calcDev: CalcularDevengoBrutoCasoDeUso, ejecutor?: EjecutorIdempotente) =>
+                new RecalcularDevengoBrutoCasoDeUso(repoDev, calcDev, ejecutor),
+            inject: [REPOSITORIO_DEVENGOS, CalcularDevengoBrutoCasoDeUso, { token: EJECUTOR_IDEMPOTENTE, optional: true }],
+        },
+
         // Casos de uso de Consultas
         {
             provide: ConsultarEmpleadoCasoDeUso,
@@ -336,6 +536,22 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
             useFactory: (consulta: ConsultaCuadrillas) => new ConsultarComposicionCuadrillaCasoDeUso(consulta),
             inject: [CONSULTA_CUADRILLAS],
         },
+        {
+            provide: ConsultarInformacionPropiaCasoDeUso,
+            useFactory: (
+                repoEmp: RepositorioEmpleados,
+                consAsist: ConsultaAsistenciasPuerto,
+                repoRem: RepositorioRemuneraciones,
+                repoDev: RepositorioDevengos,
+            ) => new ConsultarInformacionPropiaCasoDeUso(repoEmp, consAsist, repoRem, repoDev),
+            inject: [REPOSITORIO_EMPLEADOS, CONSULTA_ASISTENCIAS, REPOSITORIO_REMUNERACIONES, REPOSITORIO_DEVENGOS],
+        },
+        {
+            provide: ResolverContextoPersonalCasoDeUso,
+            useFactory: (repoEmp: RepositorioEmpleados, repoRem: RepositorioRemuneraciones, consNov: ConsultaNovedades) =>
+                new ResolverContextoPersonalCasoDeUso(repoEmp, repoRem, consNov),
+            inject: [REPOSITORIO_EMPLEADOS, REPOSITORIO_REMUNERACIONES, CONSULTA_NOVEDADES],
+        },
     ],
     exports: [
         VERIFICADOR_EMPLEADO_PUBLICO,
@@ -357,6 +573,21 @@ import { ControladorEmpleados, ControladorNovedadesPersonal, ControladorCuadrill
         ListarCuadrillasCasoDeUso,
         ConsultarCuadrillaCasoDeUso,
         ConsultarComposicionCuadrillaCasoDeUso,
+        ConfigurarModalidadBaseCasoDeUso,
+        RegistrarAsistenciaCasoDeUso,
+        ConfirmarAsistenciaCasoDeUso,
+        CorregirAsistenciaCasoDeUso,
+        ConfigurarTarifaVariableCasoDeUso,
+        CalcularDevengoBrutoCasoDeUso,
+        RecalcularDevengoBrutoCasoDeUso,
+        ConsultarInformacionPropiaCasoDeUso,
+        ResolverContextoPersonalCasoDeUso,
+        CONSULTA_ASISTENCIAS,
+        CONSULTA_REMUNERACIONES,
+        CONSULTA_DEVENGOS,
+        REPOSITORIO_ASISTENCIAS,
+        REPOSITORIO_REMUNERACIONES,
+        REPOSITORIO_DEVENGOS,
     ],
 })
 export class PersonalModule {}

@@ -61,6 +61,12 @@ export class ObservacionTypeOrmEntity {
     @Column('varchar', { name: 'estado', length: 20 })
     estado!: string;
 
+    @Column('jsonb', { name: 'detalle_sanitario', nullable: true })
+    detalleSanitario!: Record<string, unknown> | null;
+
+    @Column('text', { name: 'motivo_resolucion', nullable: true })
+    motivoResolucion!: string | null;
+
     @VersionColumn({ name: 'version', default: 1 })
     version!: number;
 

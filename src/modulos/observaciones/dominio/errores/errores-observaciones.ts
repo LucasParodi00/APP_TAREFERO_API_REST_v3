@@ -187,3 +187,54 @@ export class ErrorPuntoGeograficoInvalido extends ErrorDominioObservacion {
         super(mensaje, CategoriaError.VALIDACION);
     }
 }
+
+export class ErrorPeriodoFenologicoSuperpuesto extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_PERIODO_FENOLOGICO_SUPERPUESTO';
+    constructor(mensaje = 'La implantación ya tiene un período fenológico vigente o se superponen períodos.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorEstadoFenologicoInvalido extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_ESTADO_FENOLOGICO_INVALIDO';
+    constructor(mensaje = 'El estado fenológico utilizado no es válido, no pertenece a la empresa o no aplica al cultivo.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorTransicionFenologicaNoCronologica extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_TRANSICION_FENOLOGICA_NO_CRONOLOGICA';
+    constructor(mensaje = 'La fecha de transición fenológica debe ser posterior o igual al inicio del período vigente.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorEvaluacionFenologicaInvalida extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_EVALUACION_FENOLOGICA_INVALIDA';
+    constructor(mensaje = 'La evaluación fenológica debe ser MUY_MALA, MALA, ESPERADA, BUENA o MUY_BUENA.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorCorreccionFenologicaInvalida extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_CORRECCION_FENOLOGICA_INVALIDA';
+    constructor(
+        mensaje = 'La corrección fenológica requiere un motivo válido y no puede producir inconsistencias cronológicas.',
+    ) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorPeriodoFenologicoNoEncontrado extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_PERIODO_FENOLOGICO_NO_ENCONTRADO';
+    constructor(id: string) {
+        super(`No se encontró el período fenológico con ID "${id}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorProblemaSanitarioNoEncontrado extends ErrorDominioObservacion {
+    readonly codigo = 'OBS_PROBLEMA_SANITARIO_NO_ENCONTRADO';
+    constructor(id: string) {
+        super(`No se encontró el problema sanitario con ID "${id}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}

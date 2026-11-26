@@ -1,5 +1,10 @@
 import { Module } from '@nestjs/common';
-import { ControladorTiposObservacion, ControladorObservaciones } from './presentacion/controladores';
+import {
+    ControladorTiposObservacion,
+    ControladorObservaciones,
+    ControladorFenologico,
+    ControladorProblemasSanitarios,
+} from './presentacion/controladores';
 import {
     CrearTipoObservacionCasoDeUso,
     ModificarTipoObservacionCasoDeUso,
@@ -12,6 +17,20 @@ import {
     ConsultarTipoObservacionCasoDeUso,
     ListarObservacionesCasoDeUso,
     ConsultarObservacionCasoDeUso,
+    IniciarHistorialFenologicoCasoDeUso,
+    RegistrarTransicionFenologicaCasoDeUso,
+    CorregirHistorialFenologicoCasoDeUso,
+    ConsultarEvolucionFenologicaCasoDeUso,
+    CrearProblemaSanitarioCasoDeUso,
+    ModificarProblemaSanitarioCasoDeUso,
+    InactivarProblemaSanitarioCasoDeUso,
+    ListarProblemasSanitariosCasoDeUso,
+    ConsultarProblemaSanitarioCasoDeUso,
+    RegistrarDetalleSanitarioCasoDeUso,
+    VincularSeguimientoSanitarioCasoDeUso,
+    ListarSeguimientosSanitariosCasoDeUso,
+    GenerarOrdenLaborDesdeObservacionCasoDeUso,
+    ResolverObservacionCasoDeUso,
 } from './aplicacion';
 import {
     TOKEN_REPOSITORIO_TIPOS_OBSERVACION,
@@ -21,19 +40,33 @@ import {
     TOKEN_SERVICIO_TERRITORIO_OBSERVACIONES,
     TOKEN_SERVICIO_ARCHIVOS_OBSERVACIONES,
     TOKEN_VERIFICADOR_EMPLEADO_OBSERVACIONES,
+    TOKEN_REPOSITORIO_PERIODOS_FENOLOGICOS,
+    TOKEN_CONSULTA_HISTORIAL_FENOLOGICO,
+    TOKEN_REPOSITORIO_PROBLEMAS_SANITARIOS,
+    TOKEN_CONSULTA_PROBLEMAS_SANITARIOS,
+    TOKEN_CONSULTA_SEGUIMIENTOS_SANITARIOS,
+    TOKEN_PROVEEDOR_CONTEXTO_PRODUCTIVO,
+    TOKEN_PROVEEDOR_LABORES,
 } from './aplicacion/puertos';
 import {
     RepositorioTiposObservacionTypeOrm,
     ConsultaTiposObservacionTypeOrm,
     RepositorioObservacionesTypeOrm,
     ConsultaObservacionesTypeOrm,
+    RepositorioPeriodosFenologicosTypeOrm,
+    ConsultaHistorialFenologicoTypeOrm,
+    RepositorioProblemasSanitariosTypeOrm,
+    ConsultaProblemasSanitariosTypeOrm,
+    ConsultaSeguimientosSanitariosTypeOrm,
     AdaptadorServicioTerritorioObservaciones,
     AdaptadorServicioArchivosObservaciones,
     AdaptadorVerificadorEmpleadoObservador,
+    AdaptadorContextoProductivo,
+    AdaptadorLabores,
 } from './infraestructura';
 
 @Module({
-    controllers: [ControladorTiposObservacion, ControladorObservaciones],
+    controllers: [ControladorTiposObservacion, ControladorObservaciones, ControladorFenologico, ControladorProblemasSanitarios],
     providers: [
         {
             provide: TOKEN_REPOSITORIO_TIPOS_OBSERVACION,
@@ -63,6 +96,35 @@ import {
             provide: TOKEN_VERIFICADOR_EMPLEADO_OBSERVACIONES,
             useClass: AdaptadorVerificadorEmpleadoObservador,
         },
+        {
+            provide: TOKEN_REPOSITORIO_PERIODOS_FENOLOGICOS,
+            useClass: RepositorioPeriodosFenologicosTypeOrm,
+        },
+        {
+            provide: TOKEN_CONSULTA_HISTORIAL_FENOLOGICO,
+            useClass: ConsultaHistorialFenologicoTypeOrm,
+        },
+        {
+            provide: TOKEN_REPOSITORIO_PROBLEMAS_SANITARIOS,
+            useClass: RepositorioProblemasSanitariosTypeOrm,
+        },
+        {
+            provide: TOKEN_CONSULTA_PROBLEMAS_SANITARIOS,
+            useClass: ConsultaProblemasSanitariosTypeOrm,
+        },
+        {
+            provide: TOKEN_CONSULTA_SEGUIMIENTOS_SANITARIOS,
+            useClass: ConsultaSeguimientosSanitariosTypeOrm,
+        },
+        {
+            provide: TOKEN_PROVEEDOR_CONTEXTO_PRODUCTIVO,
+            useClass: AdaptadorContextoProductivo,
+        },
+        {
+            provide: TOKEN_PROVEEDOR_LABORES,
+            useClass: AdaptadorLabores,
+        },
+        // Casos de uso existentes
         CrearTipoObservacionCasoDeUso,
         ModificarTipoObservacionCasoDeUso,
         InactivarTipoObservacionCasoDeUso,
@@ -74,8 +136,28 @@ import {
         AnularObservacionCasoDeUso,
         ListarObservacionesCasoDeUso,
         ConsultarObservacionCasoDeUso,
+        // Nuevos casos de uso PLAN-OBS-0002
+        IniciarHistorialFenologicoCasoDeUso,
+        RegistrarTransicionFenologicaCasoDeUso,
+        CorregirHistorialFenologicoCasoDeUso,
+        ConsultarEvolucionFenologicaCasoDeUso,
+        CrearProblemaSanitarioCasoDeUso,
+        ModificarProblemaSanitarioCasoDeUso,
+        InactivarProblemaSanitarioCasoDeUso,
+        ListarProblemasSanitariosCasoDeUso,
+        ConsultarProblemaSanitarioCasoDeUso,
+        RegistrarDetalleSanitarioCasoDeUso,
+        VincularSeguimientoSanitarioCasoDeUso,
+        ListarSeguimientosSanitariosCasoDeUso,
+        GenerarOrdenLaborDesdeObservacionCasoDeUso,
+        ResolverObservacionCasoDeUso,
     ],
     exports: [
+        TOKEN_CONSULTA_OBSERVACIONES,
+        TOKEN_CONSULTA_TIPOS_OBSERVACION,
+        TOKEN_CONSULTA_HISTORIAL_FENOLOGICO,
+        TOKEN_CONSULTA_PROBLEMAS_SANITARIOS,
+        TOKEN_CONSULTA_SEGUIMIENTOS_SANITARIOS,
         CrearTipoObservacionCasoDeUso,
         ModificarTipoObservacionCasoDeUso,
         InactivarTipoObservacionCasoDeUso,
@@ -87,8 +169,20 @@ import {
         AnularObservacionCasoDeUso,
         ListarObservacionesCasoDeUso,
         ConsultarObservacionCasoDeUso,
-        TOKEN_CONSULTA_OBSERVACIONES,
-        TOKEN_CONSULTA_TIPOS_OBSERVACION,
+        IniciarHistorialFenologicoCasoDeUso,
+        RegistrarTransicionFenologicaCasoDeUso,
+        CorregirHistorialFenologicoCasoDeUso,
+        ConsultarEvolucionFenologicaCasoDeUso,
+        CrearProblemaSanitarioCasoDeUso,
+        ModificarProblemaSanitarioCasoDeUso,
+        InactivarProblemaSanitarioCasoDeUso,
+        ListarProblemasSanitariosCasoDeUso,
+        ConsultarProblemaSanitarioCasoDeUso,
+        RegistrarDetalleSanitarioCasoDeUso,
+        VincularSeguimientoSanitarioCasoDeUso,
+        ListarSeguimientosSanitariosCasoDeUso,
+        GenerarOrdenLaborDesdeObservacionCasoDeUso,
+        ResolverObservacionCasoDeUso,
     ],
 })
 export class ObservacionesModule {}

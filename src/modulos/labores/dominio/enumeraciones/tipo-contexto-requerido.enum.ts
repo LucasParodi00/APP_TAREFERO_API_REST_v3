@@ -1,0 +1,7 @@
+export enum TipoContextoRequerido {
+    CHACRA = 'CHACRA',
+    LOTE = 'LOTE',
+    IMPLANTACION = 'IMPLANTACION',
+    CICLO = 'CICLO',
+    UBICACION_OPERATIVA = 'UBICACION_OPERATIVA',
+}

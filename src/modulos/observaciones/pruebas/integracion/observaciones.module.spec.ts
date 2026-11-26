@@ -3,8 +3,20 @@ import { Module, Global } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { ObservacionesModule } from '../../observaciones.module';
 import { GENERADOR_IDENTIFICADORES, RELOJ } from '../../../../comun/aplicacion';
-import { ControladorTiposObservacion, ControladorObservaciones } from '../../presentacion/controladores';
-import { CrearTipoObservacionCasoDeUso, RegistrarObservacionCasoDeUso } from '../../aplicacion';
+import {
+    ControladorTiposObservacion,
+    ControladorObservaciones,
+    ControladorFenologico,
+    ControladorProblemasSanitarios,
+} from '../../presentacion/controladores';
+import {
+    CrearTipoObservacionCasoDeUso,
+    RegistrarObservacionCasoDeUso,
+    IniciarHistorialFenologicoCasoDeUso,
+    RegistrarDetalleSanitarioCasoDeUso,
+    GenerarOrdenLaborDesdeObservacionCasoDeUso,
+    ResolverObservacionCasoDeUso,
+} from '../../aplicacion';
 
 describe('T11 — Composición e Integración: ObservacionesModule', () => {
     let moduleRef: TestingModule;
@@ -76,8 +88,33 @@ describe('T11 — Composición e Integración: ObservacionesModule', () => {
         expect(useCase).toBeDefined();
     });
 
-    it('debe resolver RegistrarObservacionCasoDeUso', () => {
-        const useCase = moduleRef.get<RegistrarObservacionCasoDeUso>(RegistrarObservacionCasoDeUso);
+    it('debe resolver ControladorFenologico', () => {
+        const controller = moduleRef.get<ControladorFenologico>(ControladorFenologico);
+        expect(controller).toBeDefined();
+    });
+
+    it('debe resolver ControladorProblemasSanitarios', () => {
+        const controller = moduleRef.get<ControladorProblemasSanitarios>(ControladorProblemasSanitarios);
+        expect(controller).toBeDefined();
+    });
+
+    it('debe resolver IniciarHistorialFenologicoCasoDeUso', () => {
+        const useCase = moduleRef.get<IniciarHistorialFenologicoCasoDeUso>(IniciarHistorialFenologicoCasoDeUso);
+        expect(useCase).toBeDefined();
+    });
+
+    it('debe resolver RegistrarDetalleSanitarioCasoDeUso', () => {
+        const useCase = moduleRef.get<RegistrarDetalleSanitarioCasoDeUso>(RegistrarDetalleSanitarioCasoDeUso);
+        expect(useCase).toBeDefined();
+    });
+
+    it('debe resolver GenerarOrdenLaborDesdeObservacionCasoDeUso', () => {
+        const useCase = moduleRef.get<GenerarOrdenLaborDesdeObservacionCasoDeUso>(GenerarOrdenLaborDesdeObservacionCasoDeUso);
+        expect(useCase).toBeDefined();
+    });
+
+    it('debe resolver ResolverObservacionCasoDeUso', () => {
+        const useCase = moduleRef.get<ResolverObservacionCasoDeUso>(ResolverObservacionCasoDeUso);
         expect(useCase).toBeDefined();
     });
 });

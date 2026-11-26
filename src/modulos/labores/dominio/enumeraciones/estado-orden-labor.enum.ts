@@ -1,0 +1,7 @@
+export enum EstadoOrdenLabor {
+    BORRADOR = 'BORRADOR',
+    PLANIFICADA = 'PLANIFICADA',
+    EN_EJECUCION = 'EN_EJECUCION',
+    COMPLETADA = 'COMPLETADA',
+    CANCELADA = 'CANCELADA',
+}

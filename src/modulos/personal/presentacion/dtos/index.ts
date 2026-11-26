@@ -6,3 +6,4 @@ export * from './reactivar-empleado.dto';
 export * from './habilitar-acceso-empleado.dto';
 export * from './novedades.dtos';
 export * from './cuadrillas.dtos';
+export * from './asistencia-y-remuneraciones.dtos';

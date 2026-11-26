@@ -5,3 +5,8 @@ export * from './validador-archivo-privado.puerto';
 export * from './consulta-empleados.puerto';
 export * from './consulta-novedades.puerto';
 export * from './consulta-cuadrillas.puerto';
+export * from './consulta-asistencias.puerto';
+export * from './consulta-remuneraciones.puerto';
+export * from './consulta-devengos.puerto';
+export * from './servicio-hechos-labores.puerto';
+export * from './servicio-hechos-cosechas.puerto';

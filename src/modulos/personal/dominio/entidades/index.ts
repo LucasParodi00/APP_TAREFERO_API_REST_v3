@@ -4,3 +4,6 @@ export * from './licencia-empleado';
 export * from './periodo-responsabilidad-cuadrilla';
 export * from './membresia-cuadrilla';
 export * from './periodo-liderazgo-cuadrilla';
+export * from './intervalo-asistencia';
+export * from './version-asistencia';
+export * from './componente-devengo';

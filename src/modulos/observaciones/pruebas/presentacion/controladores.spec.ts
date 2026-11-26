@@ -114,6 +114,11 @@ describe('Controladores HTTP de Observaciones (T10 - OBS-UC-001 a OBS-UC-011)', 
                 anularObsCasoDeUso,
                 listarObsCasoDeUso,
                 consultarObsCasoDeUso,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
             );
         });
 

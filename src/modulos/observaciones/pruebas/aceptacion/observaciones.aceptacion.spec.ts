@@ -27,7 +27,7 @@ import {
     ServicioArchivosObservacionesPuerto,
     VerificadorEmpleadoObservadorPuerto,
     FiltroListarObservaciones,
-    ResultadoPaginado,
+    RespuestaPaginada,
 } from '../../aplicacion/puertos';
 import { ObservacionResumenLectura, ObservacionDetalleLectura } from '../../aplicacion/modelos-lectura';
 
@@ -171,7 +171,7 @@ class ConsultaObservacionesAceptacion implements ConsultaObservacionesPuerto {
                 motivoCambio: h.motivoCambio,
                 modificadoPorCuentaId: h.modificadoPorCuentaId,
                 modificadoEn: h.modificadoEn,
-                snapshot: h.snapshot as Record<string, unknown>,
+                snapshot: h.snapshot as unknown as Record<string, unknown>,
             })),
         };
     }

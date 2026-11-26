@@ -10,3 +10,7 @@ export * from './motivo-anulacion-novedad.vo';
 export * from './motivo-fin-periodo.vo';
 export * from './codigo-cuadrilla.vo';
 export * from './nombre-cuadrilla.vo';
+export * from './intervalo-horario.vo';
+export * from './motivo-correccion-asistencia.vo';
+export * from './vigencia-tarifa.vo';
+export * from './origen-versionado.vo';

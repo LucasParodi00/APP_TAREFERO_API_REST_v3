@@ -172,3 +172,122 @@ export class ErrorCuadrillaNoEncontrada extends ErrorDominioPersonal {
         super(`No se encontró la Cuadrilla con id "${id}".`, CategoriaError.NO_ENCONTRADO);
     }
 }
+
+export class ErrorIntervaloAsistenciaInvalido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_INTERVALO_ASISTENCIA_INVALIDO';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorMotivoCorreccionRequerido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_MOTIVO_CORRECCION_REQUERIDO';
+    constructor(mensaje = 'El motivo de corrección de asistencia es obligatorio y debe tener entre 1 y 1000 caracteres.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorVigenciaTarifaInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_VIGENCIA_TARIFA_INVALIDA';
+    constructor(mensaje = 'La fecha de fin de vigencia no puede ser anterior a la fecha de inicio.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorAsistenciaInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_ASISTENCIA_INVALIDA';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorAsistenciaYaConfirmada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_ASISTENCIA_YA_CONFIRMADA';
+    constructor(
+        mensaje = 'La asistencia ya ha sido confirmada y no puede modificarse directamente sin registrar una corrección.',
+    ) {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorAsistenciaNoEncontrada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_ASISTENCIA_NO_ENCONTRADA';
+    constructor(id: string) {
+        super(`No se encontró el registro de Asistencia con id "${id}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorFechaAsistenciaFutura extends ErrorDominioPersonal {
+    readonly codigo = 'PER_FECHA_ASISTENCIA_FUTURA';
+    constructor(mensaje = 'No se puede registrar ni confirmar una asistencia con fecha futura a la fecha de operación.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorAsistenciaDuplicada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_ASISTENCIA_DUPLICADA';
+    constructor(empleadoId: string, fecha: string) {
+        super(
+            `Ya existe un registro de asistencia para el empleado "${empleadoId}" en la fecha "${fecha}".`,
+            CategoriaError.CONFLICTO,
+        );
+    }
+}
+
+export class ErrorIntervalosSuperpuestos extends ErrorDominioPersonal {
+    readonly codigo = 'PER_INTERVALOS_SUPERPUESTOS';
+    constructor(mensaje = 'Existen intervalos horarios de asistencia superpuestos para el mismo empleado en la jornada.') {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorIntervalosObligatoriosPorHora extends ErrorDominioPersonal {
+    readonly codigo = 'PER_INTERVALOS_OBLIGATORIOS_POR_HORA';
+    constructor(
+        mensaje = 'La modalidad POR_HORA requiere al menos un intervalo cerrado (ingreso y egreso) para confirmar la asistencia.',
+    ) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorModalidadRemuneracionInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_MODALIDAD_REMUNERACION_INVALIDA';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorTarifaRemuneracionInvalida extends ErrorDominioPersonal {
+    readonly codigo = 'PER_TARIFA_REMUNERACION_INVALIDA';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorDevengoBrutoInvalido extends ErrorDominioPersonal {
+    readonly codigo = 'PER_DEVENGO_BRUTO_INVALIDO';
+    constructor(mensaje: string) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorDevengoNoEncontrado extends ErrorDominioPersonal {
+    readonly codigo = 'PER_DEVENGO_NO_ENCONTRADO';
+    constructor(id: string) {
+        super(`No se encontró el devengo bruto con id "${id}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorConfiguracionRemuneracionNoEncontrada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_CONFIGURACION_REMUNERACION_NO_ENCONTRADA';
+    constructor(empleadoId: string) {
+        super(`No se encontró configuración de remuneración para el empleado "${empleadoId}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorTarifaRemuneracionNoEncontrada extends ErrorDominioPersonal {
+    readonly codigo = 'PER_TARIFA_REMUNERACION_NO_ENCONTRADA';
+    constructor(id: string) {
+        super(`No se encontró la tarifa de remuneración con id "${id}".`, CategoriaError.NO_ENCONTRADO);
+    }
+}

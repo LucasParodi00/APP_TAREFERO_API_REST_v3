@@ -1,12 +1,17 @@
 import { UrgenciaObservacion, EstadoObservacion } from '../enumeraciones';
 import { PuntoGeografico } from '../objetos-valor/punto-geografico.vo';
 import { EvidenciaObservacion } from '../entidades/evidencia-observacion';
+import { DetalleSanitario } from '../entidades/detalle-sanitario';
+import { SeguimientoSanitario } from '../entidades/seguimiento-sanitario';
 import {
     ErrorUbicacionInconsistente,
     ErrorTransicionInvalida,
     ErrorCorreccionInvalida,
     ErrorEmpresaInconsistente,
     ErrorSolicitudInvalida,
+    ErrorImplantacionRequerida,
+    ErrorSeguimientoSanitarioInvalido,
+    ErrorVersionConflicto,
 } from '../errores/errores-observaciones';
 
 export interface SnapshotObservacion {
@@ -81,6 +86,9 @@ export interface PropiedadesObservacion {
     actualizadoEn: Date;
     evidencias: EvidenciaObservacion[];
     historialVersiones: RegistroHistorialObservacion[];
+    detalleSanitario?: DetalleSanitario | null;
+    seguimientos?: SeguimientoSanitario[];
+    motivoResolucion?: string | null;
 }
 
 export class Observacion {
@@ -104,6 +112,9 @@ export class Observacion {
     private _actualizadoEn: Date;
     private readonly _evidencias: EvidenciaObservacion[];
     private readonly _historialVersiones: RegistroHistorialObservacion[];
+    private _detalleSanitario: DetalleSanitario | null;
+    private readonly _seguimientos: SeguimientoSanitario[];
+    private _motivoResolucion: string | null;
 
     private constructor(props: PropiedadesObservacion) {
         this._id = props.id;
@@ -126,6 +137,9 @@ export class Observacion {
         this._actualizadoEn = props.actualizadoEn;
         this._evidencias = [...props.evidencias];
         this._historialVersiones = [...props.historialVersiones];
+        this._detalleSanitario = props.detalleSanitario ?? null;
+        this._seguimientos = props.seguimientos ? [...props.seguimientos] : [];
+        this._motivoResolucion = props.motivoResolucion ?? null;
     }
 
     public static registrar(params: ParametrosRegistrarObservacion): Observacion {
@@ -257,6 +271,41 @@ export class Observacion {
         return [...this._historialVersiones];
     }
 
+    get detalleSanitario(): DetalleSanitario | null {
+        return this._detalleSanitario;
+    }
+
+    get seguimientos(): ReadonlyArray<SeguimientoSanitario> {
+        return [...this._seguimientos];
+    }
+
+    get motivoResolucion(): string | null {
+        return this._motivoResolucion;
+    }
+
+    public incorporarDetalleSanitario(detalle: DetalleSanitario, momento = new Date()): void {
+        if (!this._implantacionId) {
+            throw new ErrorImplantacionRequerida('Una observación sanitaria debe referenciar una implantación específica.');
+        }
+        this._detalleSanitario = detalle;
+        this._actualizadoEn = momento;
+    }
+
+    public agregarSeguimientoSanitario(seguimiento: SeguimientoSanitario, momento = new Date()): void {
+        if (!this._detalleSanitario) {
+            throw new ErrorSeguimientoSanitarioInvalido(
+                'No se puede registrar un seguimiento sanitario sobre una observación sin detalle sanitario.',
+            );
+        }
+        if (seguimiento.observacionId !== this._id) {
+            throw new ErrorSeguimientoSanitarioInvalido(
+                'El seguimiento sanitario debe referenciar el identificador de esta observación.',
+            );
+        }
+        this._seguimientos.push(seguimiento);
+        this._actualizadoEn = momento;
+    }
+
     public adjuntarEvidencia(evidencia: EvidenciaObservacion): void {
         if (evidencia.empresaId !== this._empresaId) {
             throw new ErrorEmpresaInconsistente('La evidencia no pertenece a la misma empresa cliente que la observación.');
@@ -269,6 +318,9 @@ export class Observacion {
     }
 
     public marcarEnAtencion(actualizadoEn = new Date()): void {
+        if (this._estado === EstadoObservacion.EN_ATENCION) {
+            return;
+        }
         if (this._estado !== EstadoObservacion.REGISTRADA) {
             throw new ErrorTransicionInvalida(`No se puede pasar a EN_ATENCION desde el estado ${this._estado}.`);
         }
@@ -276,12 +328,37 @@ export class Observacion {
         this._actualizadoEn = actualizadoEn;
     }
 
-    public resolver(actualizadoEn = new Date()): void {
+    public resolver(
+        paramsOFecha: { motivo: string; actorId: string; actualizadoEn?: Date; versionEsperada?: number } | Date = new Date(),
+    ): void {
+        const fecha = paramsOFecha instanceof Date ? paramsOFecha : (paramsOFecha.actualizadoEn ?? new Date());
+        let motivo: string | undefined;
+        let actorId: string | undefined;
+        let versionEsperada: number | undefined;
+
+        if (!(paramsOFecha instanceof Date)) {
+            motivo = paramsOFecha.motivo;
+            actorId = paramsOFecha.actorId;
+            versionEsperada = paramsOFecha.versionEsperada;
+        }
+
         if (this._estado !== EstadoObservacion.REGISTRADA && this._estado !== EstadoObservacion.EN_ATENCION) {
             throw new ErrorTransicionInvalida(`No se puede resolver una observación en estado ${this._estado}.`);
         }
+
+        if (versionEsperada !== undefined && versionEsperada !== this._version) {
+            throw new ErrorVersionConflicto(`Versión en conflicto. Esperada: ${versionEsperada}, actual: ${this._version}.`);
+        }
+
+        if (motivo) {
+            const motivoLimpio = Observacion.validarYNormalizarMotivo(motivo);
+            this.guardarSnapshot(motivoLimpio, actorId ?? this._registradoPorCuentaId, fecha);
+            this._version += 1;
+            this._motivoResolucion = motivoLimpio;
+        }
+
         this._estado = EstadoObservacion.RESUELTA;
-        this._actualizadoEn = actualizadoEn;
+        this._actualizadoEn = fecha;
     }
 
     public anular(motivo: string, actorId: string, actualizadoEn = new Date()): void {

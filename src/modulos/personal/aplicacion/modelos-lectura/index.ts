@@ -79,3 +79,4 @@ export interface IndisponibilidadLectura {
 }
 
 export * from './cuadrilla-lectura';
+export * from './asistencia-y-remuneracion-lectura';

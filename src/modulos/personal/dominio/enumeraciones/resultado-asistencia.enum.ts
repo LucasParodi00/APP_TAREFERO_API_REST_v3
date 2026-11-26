@@ -1,0 +1,5 @@
+export enum ResultadoAsistencia {
+    PRESENTE = 'PRESENTE',
+    AUSENTE = 'AUSENTE',
+    AUSENCIA_JUSTIFICADA = 'AUSENCIA_JUSTIFICADA',
+}

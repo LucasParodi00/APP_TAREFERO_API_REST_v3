@@ -8,10 +8,17 @@ import { CorregirObservacionCasoDeUso } from '../../aplicacion/comandos/corregir
 import { AnularObservacionCasoDeUso } from '../../aplicacion/comandos/anular-observacion.caso-de-uso';
 import { ListarObservacionesCasoDeUso } from '../../aplicacion/consultas/listar-observaciones.caso-de-uso';
 import { ConsultarObservacionCasoDeUso } from '../../aplicacion/consultas/consultar-observacion.caso-de-uso';
+import { RegistrarDetalleSanitarioCasoDeUso } from '../../aplicacion/comandos/registrar-detalle-sanitario.caso-de-uso';
+import { VincularSeguimientoSanitarioCasoDeUso } from '../../aplicacion/comandos/vincular-seguimiento-sanitario.caso-de-uso';
+import { ListarSeguimientosSanitariosCasoDeUso } from '../../aplicacion/consultas/listar-seguimientos-sanitarios.caso-de-uso';
+import { GenerarOrdenLaborDesdeObservacionCasoDeUso } from '../../aplicacion/comandos/generar-orden-labor.caso-de-uso';
+import { ResolverObservacionCasoDeUso } from '../../aplicacion/comandos/resolver-observacion.caso-de-uso';
 import type {
     ObservacionResumenLectura,
     ObservacionDetalleLectura,
     EvidenciaObservacionLectura,
+    SeguimientoSanitarioLectura,
+    OrdenLaborGeneradaLectura,
 } from '../../aplicacion/modelos-lectura';
 import type { RespuestaPaginada } from '../../aplicacion/puertos';
 import {
@@ -20,6 +27,10 @@ import {
     SolicitudAnularObservacionDto,
     SolicitudAdjuntarEvidenciaDto,
     ListarObservacionesDto,
+    SolicitudRegistrarDetalleSanitarioDto,
+    SolicitudVincularSeguimientoSanitarioDto,
+    SolicitudGenerarOrdenLaborDto,
+    SolicitudResolverObservacionDto,
 } from '../dtos';
 
 @Controller('observaciones')
@@ -31,6 +42,11 @@ export class ControladorObservaciones {
         private readonly anularObsCasoDeUso: AnularObservacionCasoDeUso,
         private readonly listarObsCasoDeUso: ListarObservacionesCasoDeUso,
         private readonly consultarObsCasoDeUso: ConsultarObservacionCasoDeUso,
+        private readonly registrarDetalleSanitarioCasoDeUso: RegistrarDetalleSanitarioCasoDeUso,
+        private readonly vincularSeguimientoSanitarioCasoDeUso: VincularSeguimientoSanitarioCasoDeUso,
+        private readonly listarSeguimientosSanitariosCasoDeUso: ListarSeguimientosSanitariosCasoDeUso,
+        private readonly generarOrdenLaborCasoDeUso: GenerarOrdenLaborDesdeObservacionCasoDeUso,
+        private readonly resolverObsCasoDeUso: ResolverObservacionCasoDeUso,
     ) {}
 
     @Get()
@@ -165,5 +181,104 @@ export class ControladorObservaciones {
             },
             contexto,
         );
+    }
+
+    @Post(':id/sanitaria')
+    @HttpCode(HttpStatus.OK)
+    @RequierePermiso('OBS-UC-006')
+    async registrarDetalleSanitario(
+        @Param('id') id: string,
+        @Body() dto: SolicitudRegistrarDetalleSanitarioDto,
+        @ContextoUsuario() contexto: ContextoSolicitud,
+        @Res({ passthrough: true }) res: Response,
+    ): Promise<ObservacionDetalleLectura> {
+        const resultado = await this.registrarDetalleSanitarioCasoDeUso.ejecutar(
+            {
+                observacionId: id,
+                sintomas: dto.sintomas,
+                problemaSanitarioId: dto.problemaSanitarioId,
+                severidad: dto.severidad,
+                nivelCerteza: dto.nivelCerteza,
+                cantidadPlantasAfectadas: dto.cantidadPlantasAfectadas,
+                porcentajeAfectado: dto.porcentajeAfectado,
+                superficieAfectadaHectareas: dto.superficieAfectadaHectareas,
+            },
+            contexto,
+        );
+
+        res.setHeader('ETag', `W/"${resultado.version}"`);
+        return resultado;
+    }
+
+    @Post(':id/seguimientos')
+    @HttpCode(HttpStatus.CREATED)
+    @RequierePermiso('OBS-UC-009')
+    async vincularSeguimientoSanitario(
+        @Param('id') id: string,
+        @Body() dto: SolicitudVincularSeguimientoSanitarioDto,
+        @ContextoUsuario() contexto: ContextoSolicitud,
+    ): Promise<SeguimientoSanitarioLectura> {
+        return this.vincularSeguimientoSanitarioCasoDeUso.ejecutar(
+            {
+                observacionId: id,
+                evaluacion: dto.evaluacion,
+                evolucion: dto.evolucion,
+                archivoIds: dto.archivoIds,
+            },
+            contexto,
+        );
+    }
+
+    @Get(':id/seguimientos')
+    @HttpCode(HttpStatus.OK)
+    @RequierePermiso('OBS-UC-009')
+    async listarSeguimientosSanitarios(
+        @Param('id') id: string,
+        @ContextoUsuario() contexto: ContextoSolicitud,
+    ): Promise<SeguimientoSanitarioLectura[]> {
+        return this.listarSeguimientosSanitariosCasoDeUso.ejecutar(id, contexto);
+    }
+
+    @Post(':id/generar-orden-labor')
+    @HttpCode(HttpStatus.CREATED)
+    @RequierePermiso('OBS-UC-012')
+    async generarOrdenLabor(
+        @Param('id') id: string,
+        @Body() dto: SolicitudGenerarOrdenLaborDto,
+        @ContextoUsuario() contexto: ContextoSolicitud,
+    ): Promise<OrdenLaborGeneradaLectura> {
+        return this.generarOrdenLaborCasoDeUso.ejecutar(
+            {
+                observacionId: id,
+                tipoLaborId: dto.tipoLaborId,
+                descripcion: dto.descripcion,
+                fechaTentativaInicio: dto.fechaTentativaInicio,
+                campaniaIdSeleccionada: dto.campaniaIdSeleccionada,
+            },
+            contexto,
+        );
+    }
+
+    @Post(':id/resolver')
+    @HttpCode(HttpStatus.OK)
+    @RequierePermiso('OBS-UC-013')
+    async resolver(
+        @Param('id') id: string,
+        @Body() dto: SolicitudResolverObservacionDto,
+        @VersionIfMatch() ifMatchVersion: number | null,
+        @ContextoUsuario() contexto: ContextoSolicitud,
+        @Res({ passthrough: true }) res: Response,
+    ): Promise<ObservacionDetalleLectura> {
+        const resultado = await this.resolverObsCasoDeUso.ejecutar(
+            {
+                observacionId: id,
+                motivo: dto.motivo,
+                versionEsperada: ifMatchVersion ?? dto.versionEsperada,
+            },
+            contexto,
+        );
+
+        res.setHeader('ETag', `W/"${resultado.version}"`);
+        return resultado;
     }
 }

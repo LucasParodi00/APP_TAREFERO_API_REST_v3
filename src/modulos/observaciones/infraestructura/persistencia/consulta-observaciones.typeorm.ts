@@ -6,6 +6,8 @@ import type { UrgenciaObservacion, EstadoObservacion } from '../../dominio/enume
 import { ObservacionTypeOrmEntity } from './observacion.typeorm-entity';
 import { TipoObservacionTypeOrmEntity } from './tipo-observacion.typeorm-entity';
 import { EvidenciaObservacionTypeOrmEntity } from './evidencia-observacion.typeorm-entity';
+import { SeguimientoSanitarioTypeOrmEntity } from './seguimiento-sanitario.typeorm-entity';
+import { ProblemaSanitarioTypeOrmEntity } from './problema-sanitario.typeorm-entity';
 
 interface FilaObservacionRaw {
     id: string;
@@ -145,6 +147,38 @@ export class ConsultaObservacionesTypeOrm implements ConsultaObservacionesPuerto
             punto = { latitud: lat, longitud: lon };
         }
 
+        const seguimientosEntities = await this.dataSource.getRepository(SeguimientoSanitarioTypeOrmEntity).find({
+            where: { observacionId: id, empresaId },
+            order: { fechaHora: 'ASC' },
+        });
+
+        let detalleSanitario = null;
+        if (obsEntity.detalleSanitario) {
+            const raw = obsEntity.detalleSanitario;
+            let problemaNombre: string | null = null;
+            if (raw.problemaSanitarioId && typeof raw.problemaSanitarioId === 'string') {
+                const probId = raw.problemaSanitarioId;
+                const prob = await this.dataSource.getRepository(ProblemaSanitarioTypeOrmEntity).findOne({
+                    where: { id: probId, empresaId },
+                });
+                problemaNombre = prob?.nombre ?? null;
+            }
+
+            detalleSanitario = {
+                sintomas: typeof raw.sintomas === 'string' ? raw.sintomas : '',
+                problemaSanitarioId: typeof raw.problemaSanitarioId === 'string' ? raw.problemaSanitarioId : null,
+                problemaSanitarioNombre: problemaNombre,
+                severidad: typeof raw.severidad === 'string' ? raw.severidad : null,
+                nivelCerteza: typeof raw.nivelCerteza === 'string' ? raw.nivelCerteza : 'SOLO_HALLAZGO',
+                cantidadPlantasAfectadas: typeof raw.cantidadPlantasAfectadas === 'number' ? raw.cantidadPlantasAfectadas : null,
+                porcentajeAfectado: typeof raw.porcentajeAfectado === 'number' ? raw.porcentajeAfectado : null,
+                superficieAfectadaHectareas:
+                    typeof raw.superficieAfectadaHectareas === 'number' ? raw.superficieAfectadaHectareas : null,
+                confirmadoPorCuentaId: typeof raw.confirmadoPorCuentaId === 'string' ? raw.confirmadoPorCuentaId : null,
+                confirmadoEn: raw.confirmadoEn ? new Date(raw.confirmadoEn as string | number | Date) : null,
+            };
+        }
+
         return {
             id: obsEntity.id,
             empresaId: obsEntity.empresaId,
@@ -165,6 +199,18 @@ export class ConsultaObservacionesTypeOrm implements ConsultaObservacionesPuerto
             version: obsEntity.version,
             creadoEn: obsEntity.creadoEn,
             actualizadoEn: obsEntity.actualizadoEn,
+            motivoResolucion: obsEntity.motivoResolucion,
+            detalleSanitario,
+            seguimientos: seguimientosEntities.map((s) => ({
+                id: s.id,
+                observacionId: s.observacionId,
+                fechaHora: s.fechaHora,
+                evaluacion: s.evaluacion,
+                evolucion: s.evolucion,
+                registradoPorCuentaId: s.registradoPorCuentaId,
+                archivoIds: s.archivoIds || [],
+                creadoEn: s.creadoEn,
+            })),
             evidencias: evidencias.map((e) => ({
                 id: e.id,
                 empresaId: e.empresaId,

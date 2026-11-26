@@ -1,0 +1,6 @@
+export enum EstadoVersionEjecucion {
+    EN_PREPARACION = 'EN_PREPARACION',
+    CONFIRMADA = 'CONFIRMADA',
+    SUSTITUIDA = 'SUSTITUIDA',
+    ANULADA = 'ANULADA',
+}

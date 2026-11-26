@@ -31,3 +31,8 @@ export enum TipoIndisponibilidad {
 }
 
 export * from './estado-cuadrilla.enum';
+export * from './estado-asistencia.enum';
+export * from './resultado-asistencia.enum';
+export * from './modalidad-remuneracion.enum';
+export * from './tipo-componente-devengo.enum';
+export * from './estado-devengo.enum';
