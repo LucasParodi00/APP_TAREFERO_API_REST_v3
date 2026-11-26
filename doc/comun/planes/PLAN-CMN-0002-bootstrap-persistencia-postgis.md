@@ -4,7 +4,7 @@ id: PLAN-CMN-0002
 title: "Implementar bootstrap compartido de persistencia y PostGIS"
 module: "CMN"
 task: CMN-TASK-002
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-13
 updated: 2026-11-13
@@ -114,6 +114,9 @@ No hay cambios funcionales. El plan materializa decisiones técnicas globales ya
 
 ## 9. Cierre
 
-- **Conformidad:** Completada Fase 3 con todas las tareas T01 a T07 finalizadas y controles en verde. Estado del plan: `En verificación`.
-- **Tarea asociada:** `CMN-TASK-002`.
-- **Revisor:** Pendiente de Fase 4 en sesión independiente.
+- **Conformidad:** Conforme. Verificación integral de Fase 4 ejecutada sin desviaciones; bootstrap de persistencia con `synchronize: false` inmutable y extensión PostGIS verificados.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `CMN-TASK-002`.
+- **Tarea que pasa a Completada:** `CMN-TASK-002`.
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado.

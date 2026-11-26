@@ -4,7 +4,7 @@ id: PLAN-CMN-0001
 title: "Implementar núcleo común transversal hexagonal bajo src/comun"
 module: "CMN"
 task: CMN-TASK-001
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-11
 approved_by: "Ingeniero — 2026-11-12"
@@ -229,9 +229,9 @@ Secciones 1–7: las escribe el planificador. 8: el implementador. 9–10: el re
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente
-- **Desviaciones:** Pendiente
+- **Conformidad:** Conforme. Verificación integral de Fase 4 ejecutada sin desviaciones; 20 suites y 148 pruebas unitarias/integración de `src/comun/` en verde.
+- **Desviaciones:** Ninguna.
 - **Ítems que pasan a Implementado:** `CMN-TASK-001`
 - **Tarea que pasa a Completada:** `CMN-TASK-001`
-- **Revisor:** Pendiente
-- **Estado final:** Aprobado
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado

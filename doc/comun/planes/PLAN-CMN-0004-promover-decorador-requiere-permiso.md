@@ -4,7 +4,7 @@ id: PLAN-CMN-0004
 title: "Promover el decorador @RequierePermiso a src/comun/presentacion"
 module: "CMN"
 task: CMN-TASK-004
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-19
 updated: 2026-11-19
@@ -107,13 +107,17 @@ Secciones 1–7: las escribe el planificador. 8: el implementador. 9–10: el re
 
 | Control | Resultado | Comando ejecutado | Observado |
 |---|---|---|---|
-| | | | |
+| Unitarias común | PASS | `yarn test src/comun/pruebas/presentacion/requiere-permiso.decorador.spec.ts src/comun/pruebas/indices.spec.ts --runInBand` | 2 suites pasadas, 7 tests pasados |
+| Pruebas completas de común | PASS | `yarn test src/comun/pruebas/ --runInBand` | 20 suites pasadas, 148 tests pasados |
+| Arquitectura | PASS | `yarn test:arquitectura` | 0 violaciones detectadas (832 módulos analizados) |
+| Linter ESLint | PASS | `yarn eslint "src/comun/**/*.ts"` | 0 errores, 0 advertencias |
+| Formato Prettier | PASS | `yarn prettier --check "src/comun/**/*.ts"` | Todos los archivos cumplen con el estilo de formato |
 
 ## 10. Cierre
 
-- **Conformidad:** Pendiente
-- **Desviaciones:** Pendiente
+- **Conformidad:** Conforme. Verificación integral de Fase 4 ejecutada sin desviaciones; decorador `@RequierePermiso` promovido a `src/comun/presentacion/` y verificado en suite común y consumidores.
+- **Desviaciones:** Ninguna.
 - **Ítems que pasan a Implementado:** `CMN-TASK-004`
 - **Tarea que pasa a Completada:** `CMN-TASK-004`
-- **Revisor:** Pendiente
-- **Estado final:** Borrador
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado

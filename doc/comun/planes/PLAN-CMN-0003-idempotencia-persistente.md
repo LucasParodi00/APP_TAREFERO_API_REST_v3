@@ -4,7 +4,7 @@ id: PLAN-CMN-0003
 title: "Implementar idempotencia persistente transversal"
 module: "CMN"
 task: CMN-TASK-003
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-13
 updated: 2026-11-18
@@ -143,6 +143,9 @@ No hay cambios funcionales. El plan implementa la convención global aprobada y 
 
 ## 10. Cierre
 
-- **Conformidad:** Completada Fase 3 con todas las tareas T01 a T08 finalizadas y controles en verde. Estado del plan: `En verificación`.
-- **Tarea asociada:** `CMN-TASK-003`.
-- **Revisor:** Pendiente de Fase 4 en sesión independiente.
+- **Conformidad:** Conforme. Verificación integral de Fase 4 ejecutada sin desviaciones; contratos de idempotencia, bloqueo pesimista y retención verificados.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `CMN-TASK-003`.
+- **Tarea que pasa a Completada:** `CMN-TASK-003`.
+- **Revisor:** Revisor de código / QA senior (Fase 4 - sesión independiente de implementación).
+- **Estado final:** Cerrado.
