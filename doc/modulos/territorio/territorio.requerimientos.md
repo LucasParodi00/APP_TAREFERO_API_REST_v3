@@ -15,7 +15,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-001 — Nombre obligatorio
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-002`
 - **Tipo:** Invariante
 - **Regla:** Una Chacra debe tener un nombre informado con al menos un carácter distinto de espacio.
@@ -30,7 +30,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-002 — Nombre corto obligatorio
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-002`
 - **Tipo:** Invariante
 - **Regla:** Una Chacra debe tener un nombre corto informado con al menos un carácter distinto de espacio.
@@ -45,7 +45,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-003 — Empresa propietaria de Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`
 - **Tipo:** Invariante
 - **Regla:** Cada Chacra pertenece a una única Empresa cliente.
@@ -60,7 +60,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-004 — Consulta de Chacras asignadas al Capataz
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`
 - **Tipo:** Autorización de dominio
 - **Regla:** El Capataz solo puede consultar Chacras incluidas en su alcance de asignación vigente.
@@ -75,7 +75,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-005 — Ciclo inicial de Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-006`
 - **Tipo:** Transición
 - **Regla:** La Chacra se crea ACTIVA y en esta entrega solo admite pasar de ACTIVA a INACTIVA.
@@ -90,7 +90,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-006 — Conservación de Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-006`
 - **Tipo:** Invariante
 - **Regla:** Una Chacra no se elimina físicamente y su inactivación conserva su identidad e historial.
@@ -105,7 +105,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-007 — Nombre corto único por Empresa
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-005`, `TER-Q-007`, `TER-Q-010`
 - **Tipo:** Invariante
 - **Regla:** El nombre corto de una Chacra no puede repetirse en otra Chacra activa o inactiva de la misma Empresa. Para comparar se ignoran mayúsculas, tildes y diferencias producidas por espacios exteriores o espacios consecutivos.
@@ -121,7 +121,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-008 — Corrección descriptiva de Chacra inactiva
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-010`
 - **Tipo:** Invariante
 - **Regla:** Una Chacra inactiva puede consultarse y modificar sus datos descriptivos sin cambiar su estado; conserva su identidad, historial y nombre corto reservado por `TER-BR-007`.
@@ -136,7 +136,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-009 — Chacra propietaria del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-11`, `TER-Q-013`
 - **Tipo:** Invariante
 - **Regla:** Cada Lote pertenece a una única Chacra de su misma Empresa y esa pertenencia no puede cambiar después de registrarlo.
@@ -151,7 +151,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-010 — Nombre obligatorio del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `TER-Q-013`
 - **Tipo:** Invariante
 - **Regla:** Un Lote debe tener un nombre informado con al menos un carácter distinto de espacio y una longitud máxima de 150 caracteres.
@@ -166,7 +166,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-011 — Código de Lote único por Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-11`, `TER-Q-012`, `TER-Q-013`
 - **Tipo:** Invariante
 - **Regla:** El código del Lote es obligatorio, admite hasta 30 caracteres y no puede repetirse entre Lotes activos o inactivos de la misma Chacra. Para comparar se ignoran mayúsculas, tildes y diferencias producidas por espacios exteriores o consecutivos.
@@ -182,7 +182,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-012 — Estabilidad del código de Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-012`
 - **Tipo:** Invariante
 - **Regla:** El código de un Lote no cambia después de registrarlo y puede formar parte de códigos legibles generados por otros módulos sin reemplazar su identificador técnico.
@@ -197,7 +197,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-013 — Delimitación geográfica opcional y válida
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `B-05`, `B-07`, `TER-Q-017`
 - **Tipo:** Invariante
 - **Regla:** Un Lote puede existir sin delimitación; cuando se delimita, la geometría debe ser un GeoJSON Polygon continuo, válido y no vacío, en SRID 4326 con coordenadas `[longitud, latitud]`. Puede contener huecos, pero las áreas separadas se registran como Lotes diferentes.
@@ -212,7 +212,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-014 — Lotes activos sin superposición
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `B-08`, `TER-Q-017`
 - **Tipo:** Invariante
 - **Regla:** Las geometrías vigentes de dos Lotes activos de una misma Empresa no pueden superponer superficie; sus límites pueden tocarse y las versiones históricas no participan de esta validación.
@@ -227,7 +227,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-015 — Superficie cartográfica oficial
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-05`, `B-09`, `TER-Q-013`, `TER-Q-017`
 - **Tipo:** Cálculo
 - **Regla:** La superficie cartográfica oficial del Lote se calcula en hectáreas desde su geometría vigente mediante geodesia o una proyección apropiada; sin geometría permanece sin calcular y no se reemplaza por un valor manual.
@@ -242,7 +242,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-016 — Versiones geométricas inmutables
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-016`
 - **Tipo:** Invariante
 - **Regla:** La delimitación inicial y cada cambio posterior crean una versión geométrica inmutable con geometría, superficie calculada, vigencia, actor y motivo; solo una versión puede permanecer vigente por Lote.
@@ -257,7 +257,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-017 — Ciclo administrativo del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `TER-Q-019`
 - **Tipo:** Transición
 - **Regla:** El Lote se crea ACTIVO y admite transiciones de ACTIVO a INACTIVO y de INACTIVO a ACTIVO. La condición SIN_DELIMITAR o DELIMITADO deriva de la existencia de una versión geométrica vigente y no reemplaza el estado administrativo.
@@ -272,7 +272,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-018 — Restricción operativa del Lote inactivo
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-019`, `TER-Q-021`
 - **Tipo:** Autorización de dominio
 - **Regla:** Un Lote INACTIVO conserva identidad, geometrías e historial; puede consultarse y corregir sus datos descriptivos o geometría sin cambiar de estado, pero no admite nuevas implantaciones, labores, observaciones ni cosechas mientras permanezca inactivo.
@@ -288,7 +288,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-019 — Procesos activos antes de inactivar
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-019`
 - **Tipo:** Validación
 - **Regla:** Un Lote no puede inactivarse mientras conserve implantaciones activas u operaciones funcionales pendientes que requieran ese Lote; los módulos dueños deben informar que fueron finalizadas o canceladas.
@@ -303,7 +303,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-020 — Catálogo inicial de tipo de suelo
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `TER-Q-014`, `TER-Q-023`
 - **Tipo:** Validación
 - **Regla:** El tipo de suelo opcional utiliza uno de los valores `ARCILLOSO`, `ARENOSO`, `LIMOSO`, `FRANCO`, `MIXTO` u `OTRO`; la ausencia significa no informado y puede complementarse con notas sin convertir mediciones o análisis históricos en atributos del Lote.
@@ -318,7 +318,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-021 — Sistema de riego principal
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `TER-Q-014`, `TER-Q-023`
 - **Tipo:** Validación
 - **Regla:** El sistema de riego principal opcional utiliza uno de los valores `SIN_RIEGO`, `GOTEO`, `ASPERSION`, `MICROASPERSION`, `GRAVEDAD` u `OTRO`; la ausencia significa no informado, esta entrega registra uno vigente por Lote y admite notas complementarias.
@@ -333,7 +333,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-022 — Consulta de Lotes asignados al Capataz
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-12`, `TER-Q-008`, `TER-Q-019`
 - **Tipo:** Autorización de dominio
 - **Regla:** El Capataz puede consultar un Lote y su historial geométrico únicamente cuando la Chacra propietaria está incluida en el alcance vigente que administra `ACC`; esa asignación alcanza a todos los Lotes de la Chacra y no le permite administrar sus geometrías.
@@ -348,7 +348,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-BR-023 — Coherencia de estado entre Chacra y Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-022`
 - **Tipo:** Invariante
 - **Regla:** Una Chacra INACTIVA no puede contener Lotes ACTIVOS. Por ello, solo se registra o reactiva un Lote dentro de una Chacra ACTIVA y, sin aplicar cascadas automáticas, todos los Lotes deben estar INACTIVOS antes de inactivar su Chacra.
@@ -366,7 +366,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-001 — Registrar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `TER-Q-002`, `TER-Q-003`, `TER-Q-004`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir registrar una Chacra asociada a la Empresa del contexto autorizado sin exigir la creación de Lotes.
@@ -374,7 +374,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-002 — Consultar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`, `TER-Q-010`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar una Chacra dentro del alcance autorizado.
@@ -382,7 +382,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-003 — Listar Chacras
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`, `TER-Q-009`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir listar Chacras activas e inactivas dentro del alcance autorizado y filtrar opcionalmente por estado, aplicando la paginación y el orden de convenciones.md §3.2 y §3.3.
@@ -390,7 +390,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-004 — Modificar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`, `TER-Q-010`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir modificar los datos descriptivos de una Chacra dentro del alcance autorizado, con control de versión según convenciones.md §3.5.
@@ -398,7 +398,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-005 — Inactivar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`, `TER-Q-006`, `TER-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir inactivar una Chacra siempre que no contenga Lotes activos (`TER-BR-023`), conservando los registros que la referencian.
@@ -406,7 +406,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-006 — Registrar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-07`, `B-11`, `TER-Q-013`, `TER-Q-019`, `TER-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir registrar un Lote ACTIVO, con o sin geometría, dentro de una Chacra de la Empresa autorizada.
@@ -414,7 +414,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-007 — Consultar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `B-12`, `TER-Q-015`, `TER-Q-019`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar la ficha territorial de un Lote dentro del alcance autorizado, incluida su Chacra, estado, condición geométrica, superficie vigente y referencias necesarias para navegar su historial funcional.
@@ -422,7 +422,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-008 — Listar Lotes
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-12`, `TER-Q-019`, `TER-Q-020`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir listar Lotes activos e inactivos dentro del alcance autorizado, incluir ambos estados cuando no se informa filtro y permitir filtrar opcionalmente por estado, con paginación y orden conforme a convenciones.md §3.2 y §3.3.
@@ -430,7 +430,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-009 — Modificar datos descriptivos del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `TER-Q-013`, `TER-Q-014`, `TER-Q-021`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir modificar nombre, descripción, notas, tipo de suelo y sistema de riego de un Lote ACTIVO o INACTIVO, conservando código, Chacra y estado, con control de versión según convenciones.md §3.5.
@@ -438,7 +438,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-010 — Delimitar o corregir geometría de Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-04`, `B-05`, `B-07` a `B-10`, `TER-Q-016`, `TER-Q-017`, `TER-Q-021`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir establecer o corregir la delimitación de un Lote ACTIVO o INACTIVO autorizado, calcular su superficie oficial y conservar cada versión geométrica; una corrección no cambia su estado administrativo.
@@ -446,7 +446,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-011 — Inactivar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-019`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir inactivar un Lote sin procesos activos, conservando su identidad, código, geometrías e historial.
@@ -454,7 +454,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-012 — Reactivar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-019`, `TER-Q-022`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir reactivar un Lote INACTIVO cuando su Chacra esté ACTIVA, sin alterar su geometría ni su historial.
@@ -462,7 +462,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-REQ-013 — Consultar historial geométrico
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-016`
 - **Prioridad:** Must
 - **Requerimiento:** El sistema debe permitir consultar las versiones geométricas de un Lote dentro del alcance autorizado, distinguiendo la vigente de las históricas.
@@ -472,7 +472,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-001 — Empresas — Contexto de Empresa propietaria
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-01`, `TER-Q-003`; arquitectura.md §13.4
 - **Módulo:** `EMP` (Empresas)
 - **Dirección:** Este módulo consume
@@ -481,7 +481,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-002 — Identidad y acceso — Actor, permisos y asignaciones
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `TER-Q-003`, `TER-Q-008`; arquitectura.md §13
 - **Módulo:** `ACC` (Identidad y acceso)
 - **Dirección:** Este módulo consume
@@ -490,7 +490,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-003 — Contexto productivo — Implantaciones del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `TER-Q-011`, `TER-Q-019`
 - **Módulo:** `CUL` (Contexto productivo)
 - **Dirección:** Este módulo provee identidad y estado; consume validación de procesos activos al inactivar
@@ -499,7 +499,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-004 — Labores — Actividades realizadas en el Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-03`, `TER-Q-015`, `TER-Q-019`
 - **Módulo:** `LAB` (Labores)
 - **Dirección:** Este módulo provee identidad y estado; consume validación de procesos activos al inactivar
@@ -508,7 +508,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-005 — Observaciones — Seguimiento del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `TER-Q-012`, `TER-Q-015`
 - **Módulo:** `OBS` (Observaciones)
 - **Dirección:** Este módulo provee identidad y estado
@@ -517,7 +517,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-006 — Cosechas — Producción originada en el Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `TER-Q-012`, `TER-Q-015`
 - **Módulo:** `COS` (Cosechas)
 - **Dirección:** Este módulo provee identidad y estado
@@ -526,7 +526,7 @@ La primera entrega de Chacras, derivada de `B-01` y `TER-Q-001` a `TER-Q-010`, y
 
 ### TER-DEP-007 — Reportes — Línea temporal y códigos legibles
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Origen:** `B-02`, `B-03`, `TER-Q-012`, `TER-Q-015`
 - **Módulo:** `REP` (Reportes)
 - **Dirección:** Este módulo provee

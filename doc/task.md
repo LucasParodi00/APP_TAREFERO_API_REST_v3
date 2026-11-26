@@ -16,7 +16,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 |---|---|---|
 | EPIC-001 | Propuesta | 4/4 tareas completadas |
 | EPIC-002 | Propuesta | 6/7 tareas completadas |
-| EPIC-003 | Propuesta | 2/7 tareas completadas |
+| EPIC-003 | Propuesta | 7/7 tareas completadas |
 | EPIC-004 | Propuesta | 1/6 tareas completadas |
 | EPIC-005 | Propuesta | 1/8 tareas completadas |
 | EPIC-006 | Propuesta | 1/7 tareas completadas |
@@ -89,17 +89,17 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-003:inicio -->
-**2/7 tareas completadas**
+**7/7 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | TER-TASK-001 | Especificación | Completada | No aplica | `modulos\territorio\territorio.task.md` |
-| TER-TASK-002 | Implementación | Lista | No aplica | `modulos\territorio\territorio.task.md` |
-| TER-TASK-003 | Implementación | Lista | No aplica | `modulos\territorio\territorio.task.md` |
+| TER-TASK-002 | Implementación | Completada | `PLAN-TER-0001` | `modulos\territorio\territorio.task.md` |
+| TER-TASK-003 | Implementación | Completada | `PLAN-TER-0001` | `modulos\territorio\territorio.task.md` |
 | TER-TASK-004 | Especificación | Completada | No aplica | `modulos\territorio\territorio.task.md` |
-| TER-TASK-005 | Implementación | Lista | No aplica | `modulos\territorio\territorio.task.md` |
-| TER-TASK-006 | Implementación | Lista | No aplica | `modulos\territorio\territorio.task.md` |
-| TER-TASK-007 | Implementación | Lista | No aplica | `modulos\territorio\territorio.task.md` |
+| TER-TASK-005 | Implementación | Completada | `PLAN-TER-0002` | `modulos\territorio\territorio.task.md` |
+| TER-TASK-006 | Implementación | Completada | `PLAN-TER-0002` | `modulos\territorio\territorio.task.md` |
+| TER-TASK-007 | Implementación | Completada | `PLAN-TER-0002` | `modulos\territorio\territorio.task.md` |
 <!-- generado:EPIC-003:fin -->
 
 ## EPIC-004 — Contexto productivo planificado

@@ -41,7 +41,7 @@ Los roles no incluidos no reciben permisos de Chacras ni Lotes por esta especifi
 
 ### TER-UC-001 — Registrar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Registrar Chacra dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-001`.
@@ -147,7 +147,7 @@ Escenario: Registrar Chacra con ubicación de referencia válida
 
 ### TER-UC-002 — Consultar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; Capataz; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Consultar Chacra dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-002`.
@@ -233,7 +233,7 @@ Escenario: Exigir contexto explícito de soporte
 
 ### TER-UC-003 — Listar Chacras
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; Capataz; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Listar Chacras dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-003`.
@@ -318,7 +318,7 @@ Escenario: Filtrar el listado por estado
 
 ### TER-UC-004 — Modificar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Modificar Chacra dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-004`.
@@ -432,7 +432,7 @@ Escenario: Limpiar ubicación de referencia
 
 ### TER-UC-005 — Inactivar Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Inactivar Chacra dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-005`.
@@ -525,7 +525,7 @@ Escenario: Rechazar inactivación si la Chacra contiene Lotes activos
 
 ### TER-UC-006 — Registrar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Registrar un Lote dentro de una Chacra autorizada.
 - **Requerimientos:** `TER-REQ-006`.
@@ -609,7 +609,7 @@ Escenario: Rechazar registro dentro de una Chacra inactiva
 
 ### TER-UC-007 — Consultar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; Capataz; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Consultar la ficha territorial de un Lote autorizado.
 - **Requerimientos:** `TER-REQ-007`.
@@ -664,7 +664,7 @@ Escenario: Denegar Lote fuera del alcance del Capataz
 
 ### TER-UC-008 — Listar Lotes
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; Capataz; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Listar Lotes dentro del alcance autorizado.
 - **Requerimientos:** `TER-REQ-008`.
@@ -718,7 +718,7 @@ Escenario: Denegar consulta inválida o sin permiso
 
 ### TER-UC-009 — Modificar datos descriptivos del Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Corregir los datos descriptivos de un Lote sin cambiar su identidad territorial.
 - **Requerimientos:** `TER-REQ-009`.
@@ -781,7 +781,7 @@ Escenario: Corregir datos de un Lote inactivo
 
 ### TER-UC-010 — Delimitar o corregir geometría de Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Establecer una nueva versión de la delimitación del Lote.
 - **Requerimientos:** `TER-REQ-010`.
@@ -852,7 +852,7 @@ Escenario: Corregir geometría de un Lote inactivo
 
 ### TER-UC-011 — Inactivar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Inactivar un Lote sin borrar su historia.
 - **Requerimientos:** `TER-REQ-011`.
@@ -908,7 +908,7 @@ Escenario: Denegar inactivación al Capataz
 
 ### TER-UC-012 — Reactivar Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Reactivar un Lote conservando su historia.
 - **Requerimientos:** `TER-REQ-012`.
@@ -971,7 +971,7 @@ Escenario: Rechazar reactivación dentro de una Chacra inactiva
 
 ### TER-UC-013 — Consultar historial geométrico
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Actor:** Administrador; Capataz; SuperAdministrador mediante soporte auditado.
 - **Objetivo:** Consultar las versiones geométricas de un Lote autorizado.
 - **Requerimientos:** `TER-REQ-013`.

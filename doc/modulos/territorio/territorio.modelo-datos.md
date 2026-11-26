@@ -24,7 +24,7 @@ Empresa es externa a TER. Una Chacra puede existir sin Lotes según `TER-Q-004`;
 
 ### TER-ENT-001 — Chacra
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** lugar físico de una Empresa cliente, conforme al término Chacra del glosario. Esta entrega conserva su identidad, datos descriptivos y ubicación de referencia opcional; no exige geometría para registrarlo ni la convierte en una delimitación territorial.
 - **Identidad:** identificador según convenciones.md §2.
 
@@ -66,7 +66,7 @@ La modificación descriptiva de `TER-UC-004` no cambia el estado y también se a
 
 ### TER-ENT-002 — Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** unidad territorial estable perteneciente a una Chacra. Conserva su identidad, sus datos descriptivos y su ciclo administrativo; los hechos productivos y operativos pertenecen a sus módulos dueños.
 - **Identidad:** identificador según convenciones.md §2.
 
@@ -111,7 +111,7 @@ Según `TER-Q-021`, un Lote INACTIVO admite correcciones descriptivas y geométr
 
 ### TER-ENT-003 — Versión geométrica de Lote
 
-- **Estado:** Aprobado
+- **Estado:** Implementado
 - **Descripción:** representación inmutable de una delimitación del Lote y de la superficie cartográfica calculada para esa delimitación.
 - **Identidad:** identificador según convenciones.md §2.
 
