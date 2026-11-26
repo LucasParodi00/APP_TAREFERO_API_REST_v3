@@ -19,7 +19,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-003 | Propuesta | 7/7 tareas completadas |
 | EPIC-004 | Propuesta | 6/6 tareas completadas |
 | EPIC-005 | Propuesta | 8/8 tareas completadas |
-| EPIC-006 | Propuesta | 1/7 tareas completadas |
+| EPIC-006 | Propuesta | 4/7 tareas completadas |
 | EPIC-007 | Propuesta | 0/0 tareas completadas |
 | EPIC-008 | Propuesta | 0/0 tareas completadas |
 | EPIC-009 | Propuesta | 0/0 tareas completadas |
@@ -162,14 +162,14 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-006:inicio -->
-**1/7 tareas completadas**
+**4/7 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | LAB-TASK-001 | Especificación | Completada | No aplica | `modulos\labores\labores.task.md` |
-| LAB-TASK-002 | Implementación | En verificación | `PLAN-LAB-0001` | `modulos\labores\labores.task.md` |
-| LAB-TASK-003 | Implementación | En verificación | `PLAN-LAB-0002` | `modulos\labores\labores.task.md` |
-| LAB-TASK-004 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
+| LAB-TASK-002 | Implementación | Completada | `PLAN-LAB-0001` | `modulos\labores\labores.task.md` |
+| LAB-TASK-003 | Implementación | Completada | `PLAN-LAB-0002` | `modulos\labores\labores.task.md` |
+| LAB-TASK-004 | Implementación | Completada | `PLAN-LAB-0003` | `modulos\labores\labores.task.md` |
 | LAB-TASK-005 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
 | LAB-TASK-006 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
 | LAB-TASK-007 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |

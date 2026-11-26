@@ -1,0 +1,1922 @@
+openapi: 3.1.0
+info:
+  title: Tarefero — Labores
+  version: 0.3.0
+  description: Contrato HTTP de LAB para PLAN-LAB-0001 (Administrar Tipos de Labor), PLAN-LAB-0002 (Órdenes de Labor) y PLAN-LAB-0003 (Registrar y operar ejecuciones de Labor).
+  contact:
+    name: Equipo Tarefero
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: Tipos de Labor
+  - name: Órdenes de Labor
+  - name: Ejecuciones de Labor
+
+paths:
+  /labores/tipos-labor:
+    post:
+      tags: [Tipos de Labor]
+      summary: Crear un Tipo de Labor
+      description: Crea un Tipo de Labor configurable y reutilizable para la Empresa conforme a LAB-UC-001.
+      operationId: crearTipoLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-001, LAB-BR-002, LAB-BR-003, LAB-BR-006, LAB-BR-019, LAB-BR-020]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearTipoLabor'
+      responses:
+        '201':
+          description: Tipo de Labor creado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTipoLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          description: Código o nombre ya existente en la Empresa (`LAB_TIPO_LABOR_INVALIDO`) o conflicto de idempotencia
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: Contexto o magnitudes inválidos (`LAB_CONTEXTO_INVALIDO` o `LAB_MAGNITUD_REQUERIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Tipos de Labor]
+      summary: Listar Tipos de Labor
+      description: Consulta los Tipos de Labor de la Empresa autenticada conforme a LAB-UC-001.
+      operationId: listarTiposLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-001, LAB-BR-003]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: estado
+          in: query
+          description: Filtrar por estado del Tipo de Labor
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoTipoLabor'
+        - name: texto
+          in: query
+          description: Búsqueda por texto en código o nombre
+          required: false
+          schema:
+            type: string
+            maxLength: 150
+      responses:
+        '200':
+          description: Lista paginada de Tipos de Labor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoTiposLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /labores/tipos-labor/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TipoLaborId'
+    get:
+      tags: [Tipos de Labor]
+      summary: Consultar un Tipo de Labor
+      description: Obtiene el detalle de un Tipo de Labor por su identificador conforme a LAB-UC-001.
+      operationId: consultarTipoLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-001]
+      responses:
+        '200':
+          description: Tipo de Labor encontrado
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTipoLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Tipo de Labor inexistente en la Empresa (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    put:
+      tags: [Tipos de Labor]
+      summary: Modificar un Tipo de Labor
+      description: Modifica la configuración no identificatoria (nombre, descripción, magnitudes, contextos) conforme a LAB-UC-001.
+      operationId: modificarTipoLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-001, LAB-BR-002, LAB-BR-006, LAB-BR-019]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarTipoLabor'
+      responses:
+        '200':
+          description: Tipo de Labor modificado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTipoLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Tipo de Labor inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '409':
+          description: Nombre ya utilizado en otro Tipo de Labor (`LAB_TIPO_LABOR_INVALIDO`) o conflicto de concurrencia
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Contexto o magnitudes inválidos (`LAB_CONTEXTO_INVALIDO` o `LAB_MAGNITUD_REQUERIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/tipos-labor/{id}/inactivar:
+    parameters:
+      - $ref: '#/components/parameters/TipoLaborId'
+    post:
+      tags: [Tipos de Labor]
+      summary: Inactivar un Tipo de Labor
+      description: Inactiva el Tipo de Labor impidiendo su uso en nuevas Órdenes y preservando su historial conforme a LAB-UC-001.
+      operationId: inactivarTipoLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-002, LAB-BR-003]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Tipo de Labor inactivado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTipoLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Tipo de Labor inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /labores/tipos-labor/{id}/activar:
+    parameters:
+      - $ref: '#/components/parameters/TipoLaborId'
+    post:
+      tags: [Tipos de Labor]
+      summary: Activar un Tipo de Labor
+      description: Reactiva un Tipo de Labor inactivo conforme a LAB-UC-001.
+      operationId: activarTipoLabor
+      x-use-case: LAB-UC-001
+      x-business-rules: [LAB-BR-002]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Tipo de Labor activado exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTipoLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Tipo de Labor inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+
+  /labores/ordenes:
+    post:
+      tags: [Órdenes de Labor]
+      summary: Crear y programar una Orden de Labor
+      description: Crea una Orden de Labor resolviendo su Campaña inmutable conforme a LAB-UC-003.
+      operationId: crearOrdenLabor
+      x-use-case: LAB-UC-003
+      x-business-rules: [LAB-BR-001, LAB-BR-004, LAB-BR-006, LAB-BR-007, LAB-BR-009, LAB-BR-028, LAB-BR-030, LAB-BR-031, LAB-BR-033]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearOrdenLabor'
+      responses:
+        '201':
+          description: Orden de Labor creada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Actor sin permiso o fuera del alcance territorial (`LAB_ACCESO_DENEGADO` o `LAB_ALCANCE_TERRITORIAL_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '409':
+          description: Conflicto de idempotencia (`CMN_IDEMPOTENCIA_CONFLICTO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: Contexto inválido, Lote inactivo, o Campaña no resuelta / ambigua (`LAB_CONTEXTO_INVALIDO`, `LAB_LOTE_INACTIVO`, `LAB_CAMPANIA_NO_RESUELTA`, `LAB_CAMPANIA_AMBIGUA`, `LAB_ORIGEN_OBSERVACION_INVALIDO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Órdenes de Labor]
+      summary: Listar Órdenes de Labor
+      description: Consulta las Órdenes de Labor de la Empresa con filtros conforme a LAB-UC-003 y LAB-UC-004.
+      operationId: listarOrdenesLabor
+      x-use-case: LAB-UC-003
+      x-business-rules: [LAB-BR-001, LAB-BR-004, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: campaniaId
+          in: query
+          description: Filtrar por Campaña obligatoria
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          description: Filtrar por estado de la Orden
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoOrdenLabor'
+        - name: tipoLaborId
+          in: query
+          description: Filtrar por Tipo de Labor
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: chacraId
+          in: query
+          description: Filtrar por Chacra
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: loteId
+          in: query
+          description: Filtrar por Lote
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lista paginada de Órdenes de Labor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoOrdenesLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /labores/ordenes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/OrdenLaborId'
+    get:
+      tags: [Órdenes de Labor]
+      summary: Consultar una Orden de Labor
+      description: Obtiene el detalle de una Orden de Labor con sus asignaciones, evidencias y procedencia conforme a LAB-UC-003 y LAB-UC-004.
+      operationId: consultarOrdenLabor
+      x-use-case: LAB-UC-003
+      x-business-rules: [LAB-BR-001, LAB-BR-030]
+      responses:
+        '200':
+          description: Orden de Labor encontrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Orden inexistente dentro de la Empresa (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    put:
+      tags: [Órdenes de Labor]
+      summary: Modificar una Orden de Labor
+      description: Modifica fechas previstas, alcance, notas o asignaciones de una Orden no terminal conforme a LAB-UC-004.
+      operationId: modificarOrdenLabor
+      x-use-case: LAB-UC-004
+      x-business-rules: [LAB-BR-001, LAB-BR-007, LAB-BR-009, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarOrdenLabor'
+      responses:
+        '200':
+          description: Orden modificada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Orden inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida o estado no editable (`LAB_TRANSICION_ORDEN_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ordenes/{id}/planificar:
+    parameters:
+      - $ref: '#/components/parameters/OrdenLaborId'
+    post:
+      tags: [Órdenes de Labor]
+      summary: Planificar una Orden en Borrador
+      description: Pasa una Orden de estado BORRADOR a PLANIFICADA haciéndola disponible para ejecución conforme a LAB-UC-003.
+      operationId: planificarOrdenLabor
+      x-use-case: LAB-UC-003
+      x-business-rules: [LAB-BR-009, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Orden planificada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Orden inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida (`LAB_TRANSICION_ORDEN_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ordenes/{id}/completar:
+    parameters:
+      - $ref: '#/components/parameters/OrdenLaborId'
+    post:
+      tags: [Órdenes de Labor]
+      summary: Declarar completada una Orden de Labor
+      description: Declara cumplido el objetivo de la Orden conservando intactas todas sus ejecuciones reales conforme a LAB-UC-004.
+      operationId: completarOrdenLabor
+      x-use-case: LAB-UC-004
+      x-business-rules: [LAB-BR-007, LAB-BR-009, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Orden completada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Orden inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida (`LAB_TRANSICION_ORDEN_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ordenes/{id}/cancelar:
+    parameters:
+      - $ref: '#/components/parameters/OrdenLaborId'
+    post:
+      tags: [Órdenes de Labor]
+      summary: Cancelar una Orden de Labor
+      description: Cancela la Orden de Labor con motivo obligatorio sin alterar ni eliminar ejecuciones existentes conforme a LAB-UC-004.
+      operationId: cancelarOrdenLabor
+      x-use-case: LAB-UC-004
+      x-business-rules: [LAB-BR-007, LAB-BR-009, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCancelarOrdenLabor'
+      responses:
+        '200':
+          description: Orden cancelada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Orden inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida o motivo faltante (`LAB_TRANSICION_ORDEN_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones:
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Crear e iniciar una ejecución de Labor
+      description: Inicia una ejecución de labor vinculada a una Orden o directa para trabajo imprevisto conforme a LAB-UC-005.
+      operationId: crearEjecucionLabor
+      x-use-case: LAB-UC-005
+      x-business-rules: [LAB-BR-001, LAB-BR-004, LAB-BR-006, LAB-BR-007, LAB-BR-008, LAB-BR-009, LAB-BR-010, LAB-BR-028, LAB-BR-030, LAB-BR-031]
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearEjecucionLabor'
+      responses:
+        '201':
+          description: Ejecución creada e iniciada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Actor sin permiso operativo o fuera de su alcance territorial (`LAB_ACCESO_DENEGADO` o `LAB_ALCANCE_TERRITORIAL_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '409':
+          description: Conflicto de idempotencia (`CMN_IDEMPOTENCIA_CONFLICTO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: Contexto inválido, Lote inactivo, o Campaña no resuelta / ambigua (`LAB_CONTEXTO_INVALIDO`, `LAB_LOTE_INACTIVO`, `LAB_CAMPANIA_NO_RESUELTA`, `LAB_CAMPANIA_AMBIGUA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+    get:
+      tags: [Ejecuciones de Labor]
+      summary: Listar ejecuciones de Labor
+      description: Consulta las ejecuciones de labor con filtros conforme a LAB-UC-005.
+      operationId: listarEjecucionesLabor
+      x-use-case: LAB-UC-005
+      x-business-rules: [LAB-BR-001, LAB-BR-004, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: campaniaId
+          in: query
+          description: Filtrar por Campaña obligatoria
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: ordenLaborId
+          in: query
+          description: Filtrar por Orden de Labor
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          description: Filtrar por estado operativo
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoEjecucionLabor'
+        - name: chacraId
+          in: query
+          description: Filtrar por Chacra
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Lista paginada de ejecuciones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListadoEjecucionesLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /labores/ejecuciones/{id}:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    get:
+      tags: [Ejecuciones de Labor]
+      summary: Consultar una ejecución de Labor
+      description: Obtiene el detalle de la ejecución con su versión operativa, participantes, consumos y eventos conforme a LAB-UC-005.
+      operationId: consultarEjecucionLabor
+      x-use-case: LAB-UC-005
+      x-business-rules: [LAB-BR-001, LAB-BR-030]
+      responses:
+        '200':
+          description: Ejecución de Labor encontrada
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución inexistente dentro de la Empresa (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/participaciones:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Registrar participación real de Empleados
+      description: Registra los Empleados participantes, sus intervalos trabajados y cantidades/porcentajes individuales conforme a LAB-UC-006.
+      operationId: registrarParticipacionLabor
+      x-use-case: LAB-UC-006
+      x-business-rules: [LAB-BR-001, LAB-BR-012, LAB-BR-013, LAB-BR-014, LAB-BR-015, LAB-BR-016, LAB-BR-017, LAB-BR-029, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarParticipacionLabor'
+      responses:
+        '200':
+          description: Participación registrada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Denegado por rol o alcance territorial (`LAB_ACCESO_DENEGADO` o `LAB_ALCANCE_TERRITORIAL_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '404':
+          description: Ejecución no encontrada (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Intervalo superpuesto, unidad inválida o valor incorrecto (`LAB_INTERVALO_SUPERPUESTO`, `LAB_UNIDAD_HECHO_INVALIDA`, `LAB_APORTE_INDIVIDUAL_INVALIDO`, `LAB_REMUNERACION_FUERA_DE_MODULO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/consumos:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Declarar consumos de insumos y evidencias
+      description: Declara los insumos utilizados con su Almacén de origen y notas/evidencias conforme a LAB-UC-007.
+      operationId: declararConsumosLabor
+      x-use-case: LAB-UC-007
+      x-business-rules: [LAB-BR-001, LAB-BR-021, LAB-BR-023, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudDeclararConsumosLabor'
+      responses:
+        '200':
+          description: Consumos y notas declarados exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Denegado al Administrador o fuera del alcance territorial (`LAB_ACCESO_DENEGADO` o `LAB_ALCANCE_TERRITORIAL_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '404':
+          description: Ejecución no encontrada (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Consumo o almacén inválido (`LAB_CONSUMO_INVALIDO` o `LAB_EVIDENCIA_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/pausar:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Pausar una ejecución de Labor
+      description: Pasa una ejecución EN_CURSO al estado PAUSADA registrando el evento de auditoría conforme a LAB-UC-008.
+      operationId: pausarEjecucionLabor
+      x-use-case: LAB-UC-008
+      x-business-rules: [LAB-BR-010, LAB-BR-024, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ejecución pausada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida (`LAB_TRANSICION_EJECUCION_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/reanudar:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Reanudar una ejecución de Labor
+      description: Pasa una ejecución PAUSADA al estado EN_CURSO registrando el evento conforme a LAB-UC-008.
+      operationId: reanudarEjecucionLabor
+      x-use-case: LAB-UC-008
+      x-business-rules: [LAB-BR-010, LAB-BR-024, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ejecución reanudada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida (`LAB_TRANSICION_EJECUCION_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/finalizar:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Finalizar una ejecución de Labor
+      description: Concluye el trabajo en campo dejándolo en estado FINALIZADA para revisión y confirmación del Administrador conforme a LAB-UC-008.
+      operationId: finalizarEjecucionLabor
+      x-use-case: LAB-UC-008
+      x-business-rules: [LAB-BR-010, LAB-BR-024, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ejecución finalizada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida (`LAB_TRANSICION_EJECUCION_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/cancelar:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Ejecuciones de Labor]
+      summary: Cancelar una ejecución de Labor
+      description: Cancela la ejecución con motivo justificado, conservando los hechos y consumos parciales conforme a LAB-UC-008.
+      operationId: cancelarEjecucionLabor
+      x-use-case: LAB-UC-008
+      x-business-rules: [LAB-BR-010, LAB-BR-011, LAB-BR-024, LAB-BR-030]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCambiarEstadoOperativo'
+      responses:
+        '200':
+          description: Ejecución cancelada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución inexistente (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Transición inválida o motivo ausente (`LAB_CANCELACION_INVALIDA` o `LAB_TRANSICION_EJECUCION_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  headers:
+    ETag:
+      description: Identificador de versión para control de concurrencia optimista
+      schema:
+        type: string
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      description: Clave UUID v7 para garantizar ejecución única
+      schema:
+        type: string
+        format: uuid
+    IfMatch:
+      name: If-Match
+      in: header
+      required: true
+      description: ETag previo del recurso para evitar colisiones
+      schema:
+        type: string
+    TipoLaborId:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID v7 del Tipo de Labor
+      schema:
+        type: string
+        format: uuid
+    OrdenLaborId:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID v7 de la Orden de Labor
+      schema:
+        type: string
+        format: uuid
+    EjecucionLaborId:
+      name: id
+      in: path
+      required: true
+      description: Identificador UUID v7 de la Ejecución de Labor
+      schema:
+        type: string
+        format: uuid
+    Limite:
+      name: limite
+      in: query
+      required: false
+      description: Cantidad máxima de registros por página (máx. 100)
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Desplazamiento:
+      name: desplazamiento
+      in: query
+      required: false
+      description: Cantidad de registros a omitir
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+
+  schemas:
+    EstadoTipoLabor:
+      type: string
+      enum: [ACTIVO, INACTIVO]
+
+    TipoContextoRequerido:
+      type: string
+      enum: [CHACRA, LOTE, IMPLANTACION, CICLO, UBICACION_OPERATIVA]
+
+    TipoMagnitud:
+      type: string
+      enum: [TIEMPO, SUPERFICIE, CANTIDAD]
+
+    SolicitudMagnitudTipoLabor:
+      type: object
+      additionalProperties: false
+      required: [magnitud, requeridaParaConfirmar, permiteAtribucionIndividual]
+      properties:
+        magnitud:
+          $ref: '#/components/schemas/TipoMagnitud'
+        unidadId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Obligatorio si magnitud es CANTIDAD o SUPERFICIE. No aplica para TIEMPO.
+        requeridaParaConfirmar:
+          type: boolean
+          description: Si es obligatoria para confirmar la ejecución (LAB-BR-019)
+        permiteAtribucionIndividual:
+          type: boolean
+          description: Si habilita registrar la cantidad por participante individual (LAB-BR-016)
+
+    RespuestaMagnitudTipoLabor:
+      type: object
+      additionalProperties: false
+      required: [id, magnitud, requeridaParaConfirmar, permiteAtribucionIndividual]
+      properties:
+        id:
+          type: string
+          format: uuid
+        magnitud:
+          $ref: '#/components/schemas/TipoMagnitud'
+        unidadId:
+          type: string
+          format: uuid
+          nullable: true
+        requeridaParaConfirmar:
+          type: boolean
+        permiteAtribucionIndividual:
+          type: boolean
+
+    SolicitudCrearTipoLabor:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, contextosRequeridos, magnitudes]
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+          maxLength: 50
+          description: Código identificatorio inmutable, único por Empresa
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+          description: Nombre del tipo de trabajo, único por Empresa
+        descripcion:
+          type: string
+          maxLength: 1000
+          nullable: true
+        contextosRequeridos:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoContextoRequerido'
+        magnitudes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudMagnitudTipoLabor'
+
+    SolicitudModificarTipoLabor:
+      type: object
+      additionalProperties: false
+      required: [nombre, contextosRequeridos, magnitudes]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 150
+        descripcion:
+          type: string
+          maxLength: 1000
+          nullable: true
+        contextosRequeridos:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoContextoRequerido'
+        magnitudes:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudMagnitudTipoLabor'
+
+    RespuestaTipoLabor:
+      type: object
+      additionalProperties: false
+      required: [id, empresaId, codigo, nombre, contextosRequeridos, magnitudes, estado, version, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        contextosRequeridos:
+          type: array
+          items:
+            $ref: '#/components/schemas/TipoContextoRequerido'
+        magnitudes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaMagnitudTipoLabor'
+        estado:
+          $ref: '#/components/schemas/EstadoTipoLabor'
+        version:
+          type: integer
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListadoTiposLabor:
+      type: object
+      additionalProperties: false
+      required: [items, total, limite, desplazamiento]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaTipoLabor'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    EstadoOrdenLabor:
+      type: string
+      enum: [BORRADOR, PLANIFICADA, EN_EJECUCION, COMPLETADA, CANCELADA]
+
+    PrioridadOrdenLabor:
+      type: string
+      enum: [BAJA, MEDIA, ALTA, URGENTE]
+
+    TipoEvidenciaLabor:
+      type: string
+      enum: [IMAGEN, INFORME]
+
+    SolicitudAsignacionOrden:
+      type: object
+      additionalProperties: false
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+          nullable: true
+        cuadrillaId:
+          type: string
+          format: uuid
+          nullable: true
+
+    RespuestaAsignacionOrden:
+      type: object
+      additionalProperties: false
+      required: [id, ordenLaborId]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ordenLaborId:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+          nullable: true
+        cuadrillaId:
+          type: string
+          format: uuid
+          nullable: true
+
+    SolicitudEvidenciaLabor:
+      type: object
+      additionalProperties: false
+      required: [archivoId, tipo]
+      properties:
+        archivoId:
+          type: string
+          format: uuid
+        tipo:
+          $ref: '#/components/schemas/TipoEvidenciaLabor'
+        descripcion:
+          type: string
+          maxLength: 1000
+          nullable: true
+
+    RespuestaEvidenciaLabor:
+      type: object
+      additionalProperties: false
+      required: [id, archivoId, tipo, incorporadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        archivoId:
+          type: string
+          format: uuid
+        tipo:
+          $ref: '#/components/schemas/TipoEvidenciaLabor'
+        descripcion:
+          type: string
+          nullable: true
+        incorporadoEn:
+          type: string
+          format: date-time
+
+    SolicitudCrearOrdenLabor:
+      type: object
+      additionalProperties: false
+      required: [tipoLaborId, inicioPrevisto]
+      properties:
+        tipoLaborId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        cicloId:
+          type: string
+          format: uuid
+          nullable: true
+        campaniaIdExcepcional:
+          type: string
+          format: uuid
+          nullable: true
+          description: Solo requerida para desambiguar excepcionalmente labores generales compatibles con varias Campañas (LAB-BR-028/A3)
+        ubicacionOperativa:
+          type: string
+          maxLength: 500
+          nullable: true
+        inicioPrevisto:
+          type: string
+          format: date-time
+        finPrevisto:
+          type: string
+          format: date-time
+          nullable: true
+        alcancePrevisto:
+          type: number
+          format: double
+          nullable: true
+        unidadAlcanceId:
+          type: string
+          format: uuid
+          nullable: true
+        prioridad:
+          $ref: '#/components/schemas/PrioridadOrdenLabor'
+        observacionOrigenId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Origen inmutable si fue generada desde una Observación (LAB-BR-033)
+        notas:
+          type: string
+          maxLength: 4000
+          nullable: true
+        asignaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudAsignacionOrden'
+          default: []
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudEvidenciaLabor'
+          default: []
+        planificarInmediatamente:
+          type: boolean
+          default: true
+          description: Si es true pasa a PLANIFICADA; si es false permanece en BORRADOR
+
+    SolicitudModificarOrdenLabor:
+      type: object
+      additionalProperties: false
+      properties:
+        inicioPrevisto:
+          type: string
+          format: date-time
+        finPrevisto:
+          type: string
+          format: date-time
+          nullable: true
+        alcancePrevisto:
+          type: number
+          format: double
+          nullable: true
+        unidadAlcanceId:
+          type: string
+          format: uuid
+          nullable: true
+        prioridad:
+          $ref: '#/components/schemas/PrioridadOrdenLabor'
+        notas:
+          type: string
+          maxLength: 4000
+          nullable: true
+        asignaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudAsignacionOrden'
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudEvidenciaLabor'
+
+    SolicitudCancelarOrdenLabor:
+      type: object
+      additionalProperties: false
+      required: [motivoCancelacion]
+      properties:
+        motivoCancelacion:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Motivo justificado de la cancelación (LAB-BR-009)
+
+    RespuestaOrdenLabor:
+      type: object
+      additionalProperties: false
+      required: [id, empresaId, campaniaId, tipoLaborId, inicioPrevisto, prioridad, estado, version, creadoPorId, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        campaniaId:
+          type: string
+          format: uuid
+          description: Campaña resuelta automáticamente por LAB de forma inmutable
+        tipoLaborId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        cicloId:
+          type: string
+          format: uuid
+          nullable: true
+        ubicacionOperativa:
+          type: string
+          nullable: true
+        inicioPrevisto:
+          type: string
+          format: date-time
+        finPrevisto:
+          type: string
+          format: date-time
+          nullable: true
+        alcancePrevisto:
+          type: number
+          format: double
+          nullable: true
+        unidadAlcanceId:
+          type: string
+          format: uuid
+          nullable: true
+        prioridad:
+          $ref: '#/components/schemas/PrioridadOrdenLabor'
+        estado:
+          $ref: '#/components/schemas/EstadoOrdenLabor'
+        motivoCancelacion:
+          type: string
+          nullable: true
+        notas:
+          type: string
+          nullable: true
+        observacionOrigenId:
+          type: string
+          format: uuid
+          nullable: true
+        creadoPorId:
+          type: string
+          format: uuid
+        asignaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaAsignacionOrden'
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEvidenciaLabor'
+        version:
+          type: integer
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListadoOrdenesLabor:
+      type: object
+      additionalProperties: false
+      required: [items, total, limite, desplazamiento]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaOrdenLabor'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    EstadoEjecucionLabor:
+      type: string
+      enum: [BORRADOR, EN_CURSO, PAUSADA, FINALIZADA, CONFIRMADA, CANCELADA, ANULADA]
+
+    TipoEventoEjecucion:
+      type: string
+      enum: [CREADA, INICIADA, PAUSADA, REANUDADA, FINALIZADA, CANCELADA, CONFIRMADA, CORREGIDA, ANULADA]
+
+    EstadoConsumoLabor:
+      type: string
+      enum: [DECLARADO, CONFIRMADO, RECHAZADO]
+
+    SolicitudIntervaloParticipacion:
+      type: object
+      additionalProperties: false
+      required: [inicio]
+      properties:
+        inicio:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+          nullable: true
+
+    SolicitudItemParticipacion:
+      type: object
+      additionalProperties: false
+      required: [empleadoId]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: number
+          format: double
+          nullable: true
+          description: Cantidad positiva en la unidad canónica exigida (LAB-BR-015, LAB-BR-029)
+        unidadId:
+          type: string
+          format: uuid
+          nullable: true
+        porcentajeOperativo:
+          type: number
+          format: double
+          minimum: 0.01
+          maximum: 100.0
+          nullable: true
+          description: Porcentaje estrictamente operativo, nunca distribución monetaria (LAB-BR-016, LAB-BR-017)
+        intervalos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudIntervaloParticipacion'
+          default: []
+
+    SolicitudRegistrarParticipacionLabor:
+      type: object
+      additionalProperties: false
+      required: [participaciones]
+      properties:
+        participaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudItemParticipacion'
+
+    SolicitudItemConsumoLabor:
+      type: object
+      additionalProperties: false
+      required: [articuloId, almacenId, cantidad, unidadId]
+      properties:
+        articuloId:
+          type: string
+          format: uuid
+        almacenId:
+          type: string
+          format: uuid
+        partidaId:
+          type: string
+          format: uuid
+          nullable: true
+        cantidad:
+          type: number
+          format: double
+          minimum: 0.0001
+        unidadId:
+          type: string
+          format: uuid
+
+    SolicitudDeclararConsumosLabor:
+      type: object
+      additionalProperties: false
+      properties:
+        consumos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudItemConsumoLabor'
+          default: []
+        notas:
+          type: string
+          maxLength: 4000
+          nullable: true
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/SolicitudEvidenciaLabor'
+          default: []
+
+    SolicitudCambiarEstadoOperativo:
+      type: object
+      additionalProperties: false
+      properties:
+        motivo:
+          type: string
+          maxLength: 1000
+          nullable: true
+          description: Obligatorio si la acción es cancelar (LAB-BR-011)
+
+    SolicitudCrearEjecucionLabor:
+      type: object
+      additionalProperties: false
+      required: [tipoLaborId, fechaInicio]
+      properties:
+        ordenLaborId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Opcional si es ejecución directa por imprevisto (LAB-BR-008)
+        tipoLaborId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        cicloId:
+          type: string
+          format: uuid
+          nullable: true
+        campaniaIdExcepcional:
+          type: string
+          format: uuid
+          nullable: true
+        ubicacionOperativa:
+          type: string
+          maxLength: 500
+          nullable: true
+        fechaInicio:
+          type: string
+          format: date-time
+        notas:
+          type: string
+          maxLength: 4000
+          nullable: true
+
+    RespuestaIntervaloParticipacion:
+      type: object
+      additionalProperties: false
+      required: [id, inicio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        inicio:
+          type: string
+          format: date-time
+        fin:
+          type: string
+          format: date-time
+          nullable: true
+
+    RespuestaParticipacionLabor:
+      type: object
+      additionalProperties: false
+      required: [id, empleadoId, intervalos]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empleadoId:
+          type: string
+          format: uuid
+        cantidad:
+          type: number
+          format: double
+          nullable: true
+        unidadId:
+          type: string
+          format: uuid
+          nullable: true
+        porcentajeOperativo:
+          type: number
+          format: double
+          nullable: true
+        intervalos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaIntervaloParticipacion'
+
+    RespuestaConsumoLabor:
+      type: object
+      additionalProperties: false
+      required: [id, articuloId, almacenId, cantidad, unidadId, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        articuloId:
+          type: string
+          format: uuid
+        almacenId:
+          type: string
+          format: uuid
+        partidaId:
+          type: string
+          format: uuid
+          nullable: true
+        cantidad:
+          type: number
+          format: double
+        unidadId:
+          type: string
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoConsumoLabor'
+        motivoRechazo:
+          type: string
+          nullable: true
+
+    RespuestaVersionEjecucion:
+      type: object
+      additionalProperties: false
+      required: [id, numeroVersion, esVigente, participaciones, consumos, creadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        numeroVersion:
+          type: integer
+        esVigente:
+          type: boolean
+        participaciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaParticipacionLabor'
+        consumos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaConsumoLabor'
+        notas:
+          type: string
+          nullable: true
+        creadoEn:
+          type: string
+          format: date-time
+
+    RespuestaEventoEjecucion:
+      type: object
+      additionalProperties: false
+      required: [id, tipoEvento, actorId, registradoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tipoEvento:
+          $ref: '#/components/schemas/TipoEventoEjecucion'
+        actorId:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          nullable: true
+        registradoEn:
+          type: string
+          format: date-time
+
+    RespuestaEjecucionLabor:
+      type: object
+      additionalProperties: false
+      required: [id, empresaId, campaniaId, tipoLaborId, estado, versionActiva, version, creadoPorId, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        campaniaId:
+          type: string
+          format: uuid
+        ordenLaborId:
+          type: string
+          format: uuid
+          nullable: true
+        tipoLaborId:
+          type: string
+          format: uuid
+        chacraId:
+          type: string
+          format: uuid
+          nullable: true
+        loteId:
+          type: string
+          format: uuid
+          nullable: true
+        implantacionId:
+          type: string
+          format: uuid
+          nullable: true
+        cicloId:
+          type: string
+          format: uuid
+          nullable: true
+        ubicacionOperativa:
+          type: string
+          nullable: true
+        estado:
+          $ref: '#/components/schemas/EstadoEjecucionLabor'
+        motivoCancelacion:
+          type: string
+          nullable: true
+        versionActiva:
+          $ref: '#/components/schemas/RespuestaVersionEjecucion'
+        eventos:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEventoEjecucion'
+        version:
+          type: integer
+        creadoPorId:
+          type: string
+          format: uuid
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListadoEjecucionesLabor:
+      type: object
+      additionalProperties: false
+      required: [items, total, limite, desplazamiento]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    DetalleErrorValidacion:
+      type: object
+      required: [campo, code, mensaje]
+      properties:
+        campo:
+          type: string
+        code:
+          type: string
+        mensaje:
+          type: string
+
+    ProblemaDetalle:
+      type: object
+      required: [type, title, status, code, detail, instance, solicitudId]
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        detail:
+          type: string
+        instance:
+          type: string
+        solicitudId:
+          type: string
+          format: uuid
+        errores:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetalleErrorValidacion'
+
+  responses:
+    ErrorSolicitudInvalida:
+      description: Solicitud, parámetro o encabezado inválido
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorAutenticacion:
+      description: Autenticación ausente, inválida o expirada
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorAccesoDenegado:
+      description: Actor sin permiso o recurso fuera de su Empresa (`LAB_ACCESO_DENEGADO`)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
+    ErrorPrecondicionRequerida:
+      description: Falta la cabecera `If-Match` o no coincide con la versión actual
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemaDetalle'
