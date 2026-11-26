@@ -15,7 +15,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | Épica | Estado | Avance |
 |---|---|---|
 | EPIC-001 | Propuesta | 4/4 tareas completadas |
-| EPIC-002 | Propuesta | 6/7 tareas completadas |
+| EPIC-002 | Propuesta | 7/7 tareas completadas |
 | EPIC-003 | Propuesta | 7/7 tareas completadas |
 | EPIC-004 | Propuesta | 2/6 tareas completadas |
 | EPIC-005 | Propuesta | 1/8 tareas completadas |
@@ -23,7 +23,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-007 | Propuesta | 0/0 tareas completadas |
 | EPIC-008 | Propuesta | 0/0 tareas completadas |
 | EPIC-009 | Propuesta | 0/0 tareas completadas |
-| EPIC-010 | Propuesta | 0/5 tareas completadas |
+| EPIC-010 | Propuesta | 1/5 tareas completadas |
 | EPIC-011 | Propuesta | 0/0 tareas completadas |
 | EPIC-012 | Propuesta | 0/0 tareas completadas |
 | EPIC-013 | Propuesta | 0/0 tareas completadas |
@@ -65,7 +65,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 ### Avance
 
 <!-- generado:EPIC-002:inicio -->
-**6/7 tareas completadas**
+**7/7 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | ACC-TASK-003 | Implementación | Completada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
 | ACC-TASK-004 | Implementación | Completada | `PLAN-ACC-0001` | `modulos\identidad-acceso\identidad-acceso.task.md` |
 | ACC-TASK-005 | Especificación | Completada | No aplica | `modulos\identidad-acceso\identidad-acceso.task.md` |
-| ACC-TASK-006 | Implementación | En curso | `PLAN-ACC-0002` | `modulos\identidad-acceso\identidad-acceso.task.md` |
+| ACC-TASK-006 | Implementación | Completada | `PLAN-ACC-0002` | `modulos\identidad-acceso\identidad-acceso.task.md` |
 | ACC-TASK-007 | Implementación | Completada | `PLAN-ACC-0003` | `modulos\identidad-acceso\identidad-acceso.task.md` |
 <!-- generado:EPIC-002:fin -->
 
@@ -166,8 +166,8 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | LAB-TASK-001 | Especificación | Completada | No aplica | `modulos\labores\labores.task.md` |
-| LAB-TASK-002 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
-| LAB-TASK-003 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
+| LAB-TASK-002 | Implementación | En verificación | `PLAN-LAB-0001` | `modulos\labores\labores.task.md` |
+| LAB-TASK-003 | Implementación | En verificación | `PLAN-LAB-0002` | `modulos\labores\labores.task.md` |
 | LAB-TASK-004 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
 | LAB-TASK-005 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
 | LAB-TASK-006 | Implementación | Lista | No aplica | `modulos\labores\labores.task.md` |
@@ -233,15 +233,15 @@ Sin tareas asociadas.
 ### Avance
 
 <!-- generado:EPIC-010:inicio -->
-**0/5 tareas completadas**
+**1/5 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
-| OBS-TASK-001 | Especificación | En curso | No aplica | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-002 | Implementación | Bloqueada | Pendiente | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-003 | Implementación | Bloqueada | Pendiente | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-004 | Implementación | Bloqueada | Pendiente | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-005 | Implementación | Bloqueada | Pendiente | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-001 | Especificación | Completada | No aplica | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-002 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-003 | Implementación | En curso | `planes/PLAN-OBS-0001-catalogo-y-registro-observaciones.md` | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-004 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-005 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
 <!-- generado:EPIC-010:fin -->
 
 ## EPIC-011 — Cosechas y entregas trazables

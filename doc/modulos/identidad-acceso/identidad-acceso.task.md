@@ -64,12 +64,12 @@ module: 'ACC'
 
 - **Épica:** `EPIC-002`
 - **Tipo:** Implementación
-- **Estado:** En verificación
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `ACC-UC-013` a `ACC-UC-017`; `ACC-BR-023` a `ACC-BR-029`; `ACC-ENT-006`; `ACC-DEP-005`.
 - **Depende de:** `ACC-TASK-005`; contrato público de validación de Chacras de `TER`; `ACC-DEP-004`; `TER-DEP-002`; `CMN-TASK-002`; `CMN-TASK-003`.
 - **Plan:** `planes/PLAN-ACC-0002-asignar-capataz-a-chacras.md`
-- **Bloqueo:** Ninguno. Hallazgos de calidad estática subsanados y validados.
+- **Bloqueo:** Ninguno. Verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## ACC-TASK-007 — Emitir permisos de Contexto productivo en el contexto autorizado
 

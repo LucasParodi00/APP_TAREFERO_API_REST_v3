@@ -5,7 +5,7 @@ title: 'Asignar Capataz a Chacras'
 module: 'ACC'
 task:
     - ACC-TASK-006
-status: En verificación
+status: Cerrado
 mode: estandar
 created: 2026-11-12
 updated: 2026-11-26
@@ -237,11 +237,9 @@ No se requieren cambios en brief, preguntas, reglas, requerimientos, casos de us
 
 ## 10. Cierre
 
-- **Estado final:** En verificación.
-- **Tarea asociada:** `ACC-TASK-006` en verificación.
-- **Subsanación de hallazgos de Fase 4 completada:**
-  1. `asignar-capataz-a-chacra.caso-de-uso.ts`: `let chacra: ChacraAcceso | null = null;` tipado explícitamente; eliminados errores `@typescript-eslint/no-unsafe-member-access`.
-  2. `reactivar-asignacion-territorial.caso-de-uso.ts`: `let chacra: ChacraAcceso | null = null;` tipado explícitamente; eliminados errores `@typescript-eslint/no-unsafe-member-access`.
-  3. `identidad-acceso.module.ts`: método `resolverPorId` adaptado con `Promise.reject` sin `async`, eliminando `@typescript-eslint/require-await`.
-  4. `asignaciones-territoriales.aceptacion.spec.ts`: eliminados imports y variables sin uso (`EstadoCuenta`, `CanalAcceso`, `asigInactivaId`) y adaptados dobles de prueba sin `async` innecesario.
-- **Condición para Fase 4:** ejecutar la revisión/verificación del plan en una nueva sesión conforme al procedimiento `doc/proceso/04-verificar.md`.
+- **Conformidad:** Verificación formal en Fase 4 completada con éxito. Implementación conforme a las especificaciones y reglas para ACC-UC-013 a ACC-UC-017. Pruebas unitarias, de integración y de aceptación aprobadas (289 tests), Spectral OpenAPI limpio, código del plan conforme a ESLint/Prettier y arquitectura depcruise sin violaciones.
+- **Desviaciones:** Ninguna.
+- **Ítems que pasan a Implementado:** `ACC-UC-013`, `ACC-UC-014`, `ACC-UC-015`, `ACC-UC-016`, `ACC-UC-017`, `ACC-ENT-006`, `ACC-BR-023` a `ACC-BR-029`.
+- **Tarea que pasa a Completada:** `ACC-TASK-006`.
+- **Revisor:** Revisor de código / QA Senior (Fase 4 formal).
+- **Estado final:** Cerrado.
