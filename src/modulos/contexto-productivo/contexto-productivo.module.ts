@@ -612,10 +612,8 @@ import {
         },
         {
             provide: ConsultarCampanaCasoDeUso,
-            useFactory: (
-                consCamp: ConsultaCampanas,
-                consCiclos: ConsultaCiclosProductivos,
-            ): ConsultarCampanaCasoDeUso => new ConsultarCampanaCasoDeUso(consCamp, consCiclos),
+            useFactory: (consCamp: ConsultaCampanas, consCiclos: ConsultaCiclosProductivos): ConsultarCampanaCasoDeUso =>
+                new ConsultarCampanaCasoDeUso(consCamp, consCiclos),
             inject: [TOKEN_CONSULTA_CAMPANAS, TOKEN_CONSULTA_CICLOS_PRODUCTIVOS],
         },
         {
@@ -625,10 +623,7 @@ import {
         },
         {
             provide: ConsultarCicloProductivoCasoDeUso,
-            useFactory: (
-                consCiclos: ConsultaCiclosProductivos,
-                consCamp: ConsultaCampanas,
-            ): ConsultarCicloProductivoCasoDeUso =>
+            useFactory: (consCiclos: ConsultaCiclosProductivos, consCamp: ConsultaCampanas): ConsultarCicloProductivoCasoDeUso =>
                 new ConsultarCicloProductivoCasoDeUso(consCiclos, consCamp),
             inject: [TOKEN_CONSULTA_CICLOS_PRODUCTIVOS, TOKEN_CONSULTA_CAMPANAS],
         },

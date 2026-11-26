@@ -8,9 +8,7 @@ export interface FiltrosListarImplantaciones {
 }
 
 export class ListarImplantacionesCasoDeUso {
-    constructor(
-        private readonly consultaImplantaciones: ConsultaImplantaciones,
-    ) {}
+    constructor(private readonly consultaImplantaciones: ConsultaImplantaciones) {}
 
     public async ejecutar(filtros: FiltrosListarImplantaciones, contexto: ContextoSolicitud): Promise<ImplantacionLectura[]> {
         const empresaId = contexto.empresaId ?? '';

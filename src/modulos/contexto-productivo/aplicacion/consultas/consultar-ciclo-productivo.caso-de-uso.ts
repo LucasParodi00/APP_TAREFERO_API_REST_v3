@@ -1,10 +1,6 @@
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorCicloNoEncontrado } from '../../dominio/errores';
-import type {
-    ConsultaCiclosProductivos,
-    ConsultaCampanas,
-    CicloProductivoLectura,
-} from '../../aplicacion/puertos';
+import type { ConsultaCiclosProductivos, ConsultaCampanas, CicloProductivoLectura } from '../../aplicacion/puertos';
 
 export class ConsultarCicloProductivoCasoDeUso {
     constructor(

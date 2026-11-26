@@ -107,29 +107,30 @@ export class ResolverContextoProductivoCasoDeUso implements ResolvedorContextoPr
         const camposPerfil: CampoPerfilPublico[] = [];
         if (params.destinoPerfil && this.consultaPerfiles) {
             // Buscar perfil publicado del cultivo para la empresa
-            const paginado = await this.consultaPerfiles.listar(
-                CriteriosPaginacion.crear({ limite: 1, desplazamiento: 0 }),
-                { cultivoId: implantacion.cultivoId, empresaId },
-            );
+            const paginado = await this.consultaPerfiles.listar(CriteriosPaginacion.crear({ limite: 1, desplazamiento: 0 }), {
+                cultivoId: implantacion.cultivoId,
+                empresaId,
+            });
             if (paginado.datos.length > 0) {
                 const perfilDetalle = await this.consultaPerfiles.consultarPorId(paginado.datos[0].id);
                 if (perfilDetalle && perfilDetalle.versiones) {
-                    const versionPublicada = perfilDetalle.versiones.find(
-                        (v) => v.estado === EstadoVersionPerfil.PUBLICADA,
-                    );
+                    const versionPublicada = perfilDetalle.versiones.find((v) => v.estado === EstadoVersionPerfil.PUBLICADA);
                     if (versionPublicada) {
-                        const camposCoincidentes = versionPublicada.campos.filter(
-                            (c) => c.destino === params.destinoPerfil,
-                        );
+                        const camposCoincidentes = versionPublicada.campos.filter((c) => c.destino === params.destinoPerfil);
                         for (const c of camposCoincidentes) {
+                            const validaciones = c.validaciones && typeof c.validaciones === 'object' ? c.validaciones : null;
+                            const opcionesRaw = validaciones ? validaciones['opciones'] : undefined;
+                            const opciones =
+                                Array.isArray(opcionesRaw) && opcionesRaw.every((op): op is string => typeof op === 'string')
+                                    ? opcionesRaw
+                                    : undefined;
+
                             camposPerfil.push({
                                 codigo: c.codigo,
                                 nombre: c.nombre,
                                 tipo: c.tipo,
                                 requerido: c.obligatorio,
-                                opciones: Array.isArray((c.validaciones as any)?.opciones)
-                                    ? ((c.validaciones as any).opciones as string[])
-                                    : undefined,
+                                opciones,
                             });
                         }
                     }

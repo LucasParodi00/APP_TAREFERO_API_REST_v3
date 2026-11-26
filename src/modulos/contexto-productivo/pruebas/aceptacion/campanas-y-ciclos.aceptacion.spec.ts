@@ -14,11 +14,7 @@ import {
     ConsultarCicloProductivoCasoDeUso,
     ResolverContextoProductivoCasoDeUso,
 } from '../../aplicacion/consultas';
-import {
-    RepositorioCampanas,
-    RepositorioCiclosProductivos,
-    RepositorioImplantaciones,
-} from '../../dominio/repositorios';
+import { RepositorioCampanas, RepositorioCiclosProductivos, RepositorioImplantaciones } from '../../dominio/repositorios';
 import {
     ConsultaCampanas,
     ConsultaCiclosProductivos,
@@ -36,96 +32,91 @@ import { Campana } from '../../dominio/agregados/campana';
 import { CicloProductivo } from '../../dominio/entidades/ciclo-productivo';
 import { Implantacion } from '../../dominio/agregados/implantacion';
 import { SuperficieHectareas, FechaImplantacion } from '../../dominio/objetos-valor';
-import {
-    EstadoCampana,
-    EstadoCicloProductivo,
-    EstadoImplantacion,
-    OrigenAlcanceCampana,
-} from '../../dominio/enumeraciones';
-import {
-    ErrorAccesoDenegado,
-    ErrorCampanaInvalida,
-    ErrorCampanaConCiclosActivos,
-    ErrorCicloProductivoInvalido,
-} from '../../dominio/errores';
+import { EstadoCampana, EstadoCicloProductivo, EstadoImplantacion, OrigenAlcanceCampana } from '../../dominio/enumeraciones';
+import { ErrorAccesoDenegado, ErrorCampanaInvalida, ErrorCicloProductivoInvalido } from '../../dominio/errores';
 
 class DobleRepositorioCampanas implements RepositorioCampanas {
     public campanas = new Map<string, Campana>();
 
-    async guardar(campana: Campana): Promise<void> {
+    guardar(campana: Campana): Promise<void> {
         this.campanas.set(campana.id.valor, campana);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<Campana | null> {
-        return this.campanas.get(id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<Campana | null> {
+        return Promise.resolve(this.campanas.get(id.valor) ?? null);
     }
 
-    async buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Campana | null> {
+    buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Campana | null> {
         const c = this.campanas.get(id.valor);
-        return c && c.empresaId.valor === empresaId.valor ? c : null;
+        return Promise.resolve(c && c.empresaId.valor === empresaId.valor ? c : null);
     }
 
-    async existeNombreEnEmpresa(nombreNormalizado: string, empresaId: IdentificadorUuid): Promise<boolean> {
+    existeNombreEnEmpresa(nombreNormalizado: string, empresaId: IdentificadorUuid): Promise<boolean> {
         for (const c of this.campanas.values()) {
             if (c.empresaId.valor === empresaId.valor && c.nombre.normalizado === nombreNormalizado) {
-                return true;
+                return Promise.resolve(true);
             }
         }
-        return false;
+        return Promise.resolve(false);
     }
 }
 
 class DobleRepositorioCiclos implements RepositorioCiclosProductivos {
     public ciclos = new Map<string, CicloProductivo>();
 
-    async guardar(ciclo: CicloProductivo): Promise<void> {
+    guardar(ciclo: CicloProductivo): Promise<void> {
         this.ciclos.set(ciclo.id.valor, ciclo);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<CicloProductivo | null> {
-        return this.ciclos.get(id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<CicloProductivo | null> {
+        return Promise.resolve(this.ciclos.get(id.valor) ?? null);
     }
 
-    async buscarActivoPorImplantacion(implantacionId: IdentificadorUuid): Promise<CicloProductivo | null> {
+    buscarActivoPorImplantacion(implantacionId: IdentificadorUuid): Promise<CicloProductivo | null> {
         for (const c of this.ciclos.values()) {
             if (c.implantacionId.valor === implantacionId.valor && c.estado === EstadoCicloProductivo.ACTIVO) {
-                return c;
+                return Promise.resolve(c);
             }
         }
-        return null;
+        return Promise.resolve(null);
     }
 
-    async listarPorCampana(campanaId: IdentificadorUuid): Promise<CicloProductivo[]> {
-        return Array.from(this.ciclos.values()).filter((c) => c.campanaId.valor === campanaId.valor);
+    listarPorCampana(campanaId: IdentificadorUuid): Promise<CicloProductivo[]> {
+        return Promise.resolve(Array.from(this.ciclos.values()).filter((c) => c.campanaId.valor === campanaId.valor));
     }
 }
 
 class DobleRepositorioImplantaciones implements RepositorioImplantaciones {
     public implantaciones = new Map<string, Implantacion>();
 
-    async guardar(implantacion: Implantacion): Promise<void> {
+    guardar(implantacion: Implantacion): Promise<void> {
         this.implantaciones.set(implantacion.id.valor, implantacion);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<Implantacion | null> {
-        return this.implantaciones.get(id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<Implantacion | null> {
+        return Promise.resolve(this.implantaciones.get(id.valor) ?? null);
     }
 
-    async buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion | null> {
+    buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion | null> {
         const imp = this.implantaciones.get(id.valor);
-        return imp && imp.empresaId.valor === empresaId.valor ? imp : null;
+        return Promise.resolve(imp && imp.empresaId.valor === empresaId.valor ? imp : null);
     }
 
-    async listarActivasPorLote(loteId: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion[]> {
-        return Array.from(this.implantaciones.values()).filter(
-            (i) =>
-                i.loteId.valor === loteId.valor &&
-                i.empresaId.valor === empresaId.valor &&
-                i.estado === EstadoImplantacion.ACTIVA,
+    listarActivasPorLote(loteId: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion[]> {
+        return Promise.resolve(
+            Array.from(this.implantaciones.values()).filter(
+                (i) =>
+                    i.loteId.valor === loteId.valor &&
+                    i.empresaId.valor === empresaId.valor &&
+                    i.estado === EstadoImplantacion.ACTIVA,
+            ),
         );
     }
 
-    async buscarActivaPorSector(
+    buscarActivaPorSector(
         loteId: IdentificadorUuid,
         sectorNormalizado: string,
         empresaId: IdentificadorUuid,
@@ -137,20 +128,20 @@ class DobleRepositorioImplantaciones implements RepositorioImplantaciones {
                 i.estado === EstadoImplantacion.ACTIVA &&
                 i.sector?.normalizado === sectorNormalizado
             ) {
-                return i;
+                return Promise.resolve(i);
             }
         }
-        return null;
+        return Promise.resolve(null);
     }
 }
 
 class DobleConsultaCampanas implements ConsultaCampanas {
     constructor(private readonly repo: DobleRepositorioCampanas) {}
 
-    async obtenerPorId(id: string, empresaId: string): Promise<CampanaLectura | null> {
+    obtenerPorId(id: string, empresaId: string): Promise<CampanaLectura | null> {
         const c = this.repo.campanas.get(id);
-        if (!c || c.empresaId.valor !== empresaId) return null;
-        return {
+        if (!c || c.empresaId.valor !== empresaId) return Promise.resolve(null);
+        return Promise.resolve({
             id: c.id.valor,
             empresaId: c.empresaId.valor,
             nombre: c.nombre.valor,
@@ -169,46 +160,48 @@ class DobleConsultaCampanas implements ConsultaCampanas {
             })),
             creadoEn: new Date(),
             actualizadoEn: new Date(),
-        };
+        });
     }
 
-    async listar(filtros: FiltrosConsultaCampanas): Promise<CampanaLectura[]> {
-        return Array.from(this.repo.campanas.values())
-            .filter((c) => {
-                if (c.empresaId.valor !== filtros.empresaId) return false;
-                if (filtros.estado && c.estado !== filtros.estado) return false;
-                return true;
-            })
-            .map((c) => ({
-                id: c.id.valor,
-                empresaId: c.empresaId.valor,
-                nombre: c.nombre.valor,
-                fechaInicio: c.periodo.fechaInicio,
-                fechaFinTentativa: c.periodo.fechaFinTentativa,
-                fechaFinReal: c.periodo.fechaFinReal ?? null,
-                estado: c.estado,
-                version: c.version,
-                alcances: c.alcances.map((a) => ({
-                    id: a.id.valor,
-                    campanaId: c.id.valor,
-                    loteId: a.loteId.valor,
-                    implantacionId: a.implantacionId?.valor ?? null,
-                    origen: a.origen,
+    listar(filtros: FiltrosConsultaCampanas): Promise<CampanaLectura[]> {
+        return Promise.resolve(
+            Array.from(this.repo.campanas.values())
+                .filter((c) => {
+                    if (c.empresaId.valor !== filtros.empresaId) return false;
+                    if (filtros.estado && (c.estado as string) !== filtros.estado) return false;
+                    return true;
+                })
+                .map((c) => ({
+                    id: c.id.valor,
+                    empresaId: c.empresaId.valor,
+                    nombre: c.nombre.valor,
+                    fechaInicio: c.periodo.fechaInicio,
+                    fechaFinTentativa: c.periodo.fechaFinTentativa,
+                    fechaFinReal: c.periodo.fechaFinReal ?? null,
+                    estado: c.estado,
+                    version: c.version,
+                    alcances: c.alcances.map((a) => ({
+                        id: a.id.valor,
+                        campanaId: c.id.valor,
+                        loteId: a.loteId.valor,
+                        implantacionId: a.implantacionId?.valor ?? null,
+                        origen: a.origen,
+                        creadoEn: new Date(),
+                    })),
                     creadoEn: new Date(),
+                    actualizadoEn: new Date(),
                 })),
-                creadoEn: new Date(),
-                actualizadoEn: new Date(),
-            }));
+        );
     }
 }
 
 class DobleConsultaCiclos implements ConsultaCiclosProductivos {
     constructor(private readonly repo: DobleRepositorioCiclos) {}
 
-    async obtenerPorId(id: string): Promise<CicloProductivoLectura | null> {
+    obtenerPorId(id: string): Promise<CicloProductivoLectura | null> {
         const c = this.repo.ciclos.get(id);
-        if (!c) return null;
-        return {
+        if (!c) return Promise.resolve(null);
+        return Promise.resolve({
             id: c.id.valor,
             campanaId: c.campanaId.valor,
             implantacionId: c.implantacionId.valor,
@@ -219,30 +212,14 @@ class DobleConsultaCiclos implements ConsultaCiclosProductivos {
             estado: c.estado,
             creadoEn: new Date(),
             actualizadoEn: new Date(),
-        };
+        });
     }
 
-    async listarPorCampana(campanaId: string): Promise<CicloProductivoLectura[]> {
-        return Array.from(this.repo.ciclos.values())
-            .filter((c) => c.campanaId.valor === campanaId)
-            .map((c) => ({
-                id: c.id.valor,
-                campanaId: c.campanaId.valor,
-                implantacionId: c.implantacionId.valor,
-                loteId: c.loteId.valor,
-                fechaInicio: c.fechaInicio,
-                fechaFin: c.fechaFin ?? null,
-                motivoFinalizacion: c.motivoFinalizacion ?? null,
-                estado: c.estado,
-                creadoEn: new Date(),
-                actualizadoEn: new Date(),
-            }));
-    }
-
-    async obtenerCicloActivoDeImplantacion(implantacionId: string): Promise<CicloProductivoLectura | null> {
-        for (const c of this.repo.ciclos.values()) {
-            if (c.implantacionId.valor === implantacionId && c.estado === EstadoCicloProductivo.ACTIVO) {
-                return {
+    listarPorCampana(campanaId: string): Promise<CicloProductivoLectura[]> {
+        return Promise.resolve(
+            Array.from(this.repo.ciclos.values())
+                .filter((c) => c.campanaId.valor === campanaId)
+                .map((c) => ({
                     id: c.id.valor,
                     campanaId: c.campanaId.valor,
                     implantacionId: c.implantacionId.valor,
@@ -253,20 +230,38 @@ class DobleConsultaCiclos implements ConsultaCiclosProductivos {
                     estado: c.estado,
                     creadoEn: new Date(),
                     actualizadoEn: new Date(),
-                };
+                })),
+        );
+    }
+
+    obtenerCicloActivoDeImplantacion(implantacionId: string): Promise<CicloProductivoLectura | null> {
+        for (const c of this.repo.ciclos.values()) {
+            if (c.implantacionId.valor === implantacionId && c.estado === EstadoCicloProductivo.ACTIVO) {
+                return Promise.resolve({
+                    id: c.id.valor,
+                    campanaId: c.campanaId.valor,
+                    implantacionId: c.implantacionId.valor,
+                    loteId: c.loteId.valor,
+                    fechaInicio: c.fechaInicio,
+                    fechaFin: c.fechaFin ?? null,
+                    motivoFinalizacion: c.motivoFinalizacion ?? null,
+                    estado: c.estado,
+                    creadoEn: new Date(),
+                    actualizadoEn: new Date(),
+                });
             }
         }
-        return null;
+        return Promise.resolve(null);
     }
 }
 
 class DobleConsultaImplantaciones implements ConsultaImplantaciones {
     constructor(private readonly repo: DobleRepositorioImplantaciones) {}
 
-    async obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
+    obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
         const imp = this.repo.implantaciones.get(id);
-        if (!imp || imp.empresaId.valor !== empresaId) return null;
-        return {
+        if (!imp || imp.empresaId.valor !== empresaId) return Promise.resolve(null);
+        return Promise.resolve({
             id: imp.id.valor,
             empresaId: imp.empresaId.valor,
             loteId: imp.loteId.valor,
@@ -281,25 +276,25 @@ class DobleConsultaImplantaciones implements ConsultaImplantaciones {
             version: imp.version,
             creadoEn: new Date(),
             actualizadoEn: new Date(),
-        };
+        });
     }
 
-    async listar(): Promise<ImplantacionLectura[]> {
-        return [];
+    listar(): Promise<ImplantacionLectura[]> {
+        return Promise.resolve([]);
     }
 
-    async obtenerSuperficieOcupadaEnLote(): Promise<number> {
-        return 0;
+    obtenerSuperficieOcupadaEnLote(): Promise<number> {
+        return Promise.resolve(0);
     }
 }
 
 class DobleServicioLotesTerritorio implements ServicioLotesTerritorio {
     public lotes = new Map<string, InformacionLoteTerritorio>();
 
-    async obtenerLote(loteId: string, empresaId: string): Promise<InformacionLoteTerritorio | null> {
+    obtenerLote(loteId: string, empresaId: string): Promise<InformacionLoteTerritorio | null> {
         const lote = this.lotes.get(loteId);
-        if (!lote || lote.empresaId !== empresaId) return null;
-        return lote;
+        if (!lote || lote.empresaId !== empresaId) return Promise.resolve(null);
+        return Promise.resolve(lote);
     }
 }
 
@@ -335,15 +330,7 @@ describe('Aceptación — Campañas y Ciclos (@CUL-UC-005 a @CUL-UC-011)', () =>
         actorId: 'admin-1',
         empresaId,
         roles: ['ADMINISTRADOR'],
-        permisos: [
-            'CUL-UC-005',
-            'CUL-UC-006',
-            'CUL-UC-007',
-            'CUL-UC-008',
-            'CUL-UC-009',
-            'CUL-UC-010',
-            'CUL-UC-011',
-        ],
+        permisos: ['CUL-UC-005', 'CUL-UC-006', 'CUL-UC-007', 'CUL-UC-008', 'CUL-UC-009', 'CUL-UC-010', 'CUL-UC-011'],
     };
 
     const contextoCapataz: ContextoSolicitud = {
@@ -404,12 +391,7 @@ describe('Aceptación — Campañas y Ciclos (@CUL-UC-005 a @CUL-UC-011)', () =>
         // Instanciar casos de uso
         casoPreparar = new PrepararCampanaCasoDeUso(repoCampanas, repoImplantaciones, servicioLotes);
         casoActivar = new ActivarCampanaCasoDeUso(repoCampanas, repoCiclos);
-        casoAmpliar = new AmpliarAlcanceCampanaCasoDeUso(
-            repoCampanas,
-            repoImplantaciones,
-            repoCiclos,
-            servicioLotes,
-        );
+        casoAmpliar = new AmpliarAlcanceCampanaCasoDeUso(repoCampanas, repoImplantaciones, repoCiclos, servicioLotes);
         casoFinalizarCiclo = new FinalizarCicloProductivoCasoDeUso(repoCampanas, repoCiclos);
         casoCerrar = new CerrarCampanaCasoDeUso(repoCampanas, repoCiclos);
         casoReabrir = new ReabrirCampanaCasoDeUso(repoCampanas);
@@ -497,9 +479,7 @@ describe('Aceptación — Campañas y Ciclos (@CUL-UC-005 a @CUL-UC-011)', () =>
         );
 
         // Rechazar si no tiene permiso CUL-UC-006
-        await expect(
-            casoActivar.ejecutar({ campanaId: prep.id }, contextoCapataz),
-        ).rejects.toThrow(ErrorAccesoDenegado);
+        await expect(casoActivar.ejecutar({ campanaId: prep.id }, contextoCapataz)).rejects.toThrow(ErrorAccesoDenegado);
 
         // Activar exitosamente
         const activada = await casoActivar.ejecutar({ campanaId: prep.id }, contextoAdmin);
@@ -540,7 +520,7 @@ describe('Aceptación — Campañas y Ciclos (@CUL-UC-005 a @CUL-UC-011)', () =>
         expect(campanaConsultada.alcances).toHaveLength(2);
         expect(
             campanaConsultada.alcances!.some(
-                (a) => a.loteId === lote2Id && a.origen === OrigenAlcanceCampana.AMPLIACION,
+                (a) => a.loteId === lote2Id && a.origen === (OrigenAlcanceCampana.AMPLIACION as string),
             ),
         ).toBe(true);
     });
@@ -592,6 +572,10 @@ describe('Aceptación — Campañas y Ciclos (@CUL-UC-005 a @CUL-UC-011)', () =>
         );
 
         expect(fin.estado).toBe(EstadoCicloProductivo.FINALIZADO);
+
+        const cicloConsultado = await casoConsultarCiclo.ejecutar(cicloId, contextoAdmin);
+        expect(cicloConsultado.id).toBe(cicloId);
+        expect(cicloConsultado.estado).toBe(EstadoCicloProductivo.FINALIZADO);
 
         // Intento 2: rechazar porque ya está finalizado
         await expect(

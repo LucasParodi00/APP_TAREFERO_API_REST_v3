@@ -1,9 +1,6 @@
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorCampanaNoEncontrada } from '../../dominio/errores';
-import type {
-    ConsultaCampanas,
-    ConsultaCiclosProductivos,
-} from '../../aplicacion/puertos';
+import type { ConsultaCampanas, ConsultaCiclosProductivos } from '../../aplicacion/puertos';
 import type { CampanaDetalleLectura } from '../../aplicacion/modelos-lectura';
 
 export class ConsultarCampanaCasoDeUso {

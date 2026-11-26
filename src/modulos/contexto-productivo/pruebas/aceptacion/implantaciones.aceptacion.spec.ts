@@ -1,14 +1,8 @@
 import { randomUUID } from 'crypto';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
-import {
-    RegistrarImplantacionCasoDeUso,
-    FinalizarImplantacionCasoDeUso,
-} from '../../aplicacion/comandos';
-import {
-    ConsultarImplantacionCasoDeUso,
-    ListarImplantacionesCasoDeUso,
-} from '../../aplicacion/consultas';
+import { RegistrarImplantacionCasoDeUso, FinalizarImplantacionCasoDeUso } from '../../aplicacion/comandos';
+import { ConsultarImplantacionCasoDeUso, ListarImplantacionesCasoDeUso } from '../../aplicacion/consultas';
 import {
     RepositorioImplantaciones,
     RepositorioHabilitacionesCultivo,
@@ -37,29 +31,32 @@ import {
 class DobleRepositorioImplantaciones implements RepositorioImplantaciones {
     public implantaciones = new Map<string, Implantacion>();
 
-    async guardar(implantacion: Implantacion): Promise<void> {
+    guardar(implantacion: Implantacion): Promise<void> {
         this.implantaciones.set(implantacion.id.valor, implantacion);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<Implantacion | null> {
-        return this.implantaciones.get(id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<Implantacion | null> {
+        return Promise.resolve(this.implantaciones.get(id.valor) ?? null);
     }
 
-    async buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion | null> {
+    buscarPorIdYEmpresa(id: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion | null> {
         const imp = this.implantaciones.get(id.valor);
-        return imp && imp.empresaId.valor === empresaId.valor ? imp : null;
+        return Promise.resolve(imp && imp.empresaId.valor === empresaId.valor ? imp : null);
     }
 
-    async listarActivasPorLote(loteId: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion[]> {
-        return Array.from(this.implantaciones.values()).filter(
-            (i) =>
-                i.loteId.valor === loteId.valor &&
-                i.empresaId.valor === empresaId.valor &&
-                i.estado === EstadoImplantacion.ACTIVA,
+    listarActivasPorLote(loteId: IdentificadorUuid, empresaId: IdentificadorUuid): Promise<Implantacion[]> {
+        return Promise.resolve(
+            Array.from(this.implantaciones.values()).filter(
+                (i) =>
+                    i.loteId.valor === loteId.valor &&
+                    i.empresaId.valor === empresaId.valor &&
+                    i.estado === EstadoImplantacion.ACTIVA,
+            ),
         );
     }
 
-    async buscarActivaPorSector(
+    buscarActivaPorSector(
         loteId: IdentificadorUuid,
         sectorNormalizado: string,
         empresaId: IdentificadorUuid,
@@ -71,20 +68,20 @@ class DobleRepositorioImplantaciones implements RepositorioImplantaciones {
                 i.estado === EstadoImplantacion.ACTIVA &&
                 i.sector?.normalizado === sectorNormalizado
             ) {
-                return i;
+                return Promise.resolve(i);
             }
         }
-        return null;
+        return Promise.resolve(null);
     }
 }
 
 class DobleConsultaImplantaciones implements ConsultaImplantaciones {
     constructor(private readonly repo: DobleRepositorioImplantaciones) {}
 
-    async obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
+    obtenerPorId(id: string, empresaId: string): Promise<ImplantacionLectura | null> {
         const imp = this.repo.implantaciones.get(id);
-        if (!imp || imp.empresaId.valor !== empresaId) return null;
-        return {
+        if (!imp || imp.empresaId.valor !== empresaId) return Promise.resolve(null);
+        return Promise.resolve({
             id: imp.id.valor,
             empresaId: imp.empresaId.valor,
             loteId: imp.loteId.valor,
@@ -99,105 +96,110 @@ class DobleConsultaImplantaciones implements ConsultaImplantaciones {
             version: imp.version,
             creadoEn: new Date(),
             actualizadoEn: new Date(),
-        };
+        });
     }
 
-    async listar(filtros: FiltrosConsultaImplantaciones): Promise<ImplantacionLectura[]> {
-        return Array.from(this.repo.implantaciones.values())
-            .filter((imp) => {
-                if (imp.empresaId.valor !== filtros.empresaId) return false;
-                if (filtros.loteId && imp.loteId.valor !== filtros.loteId) return false;
-                if (filtros.cultivoId && imp.cultivoId.valor !== filtros.cultivoId) return false;
-                if (filtros.estado && imp.estado !== filtros.estado) return false;
-                return true;
-            })
-            .map((imp) => ({
-                id: imp.id.valor,
-                empresaId: imp.empresaId.valor,
-                loteId: imp.loteId.valor,
-                cultivoId: imp.cultivoId.valor,
-                variedadId: imp.variedadId?.valor ?? null,
-                superficieHectareas: imp.superficieHectareas.valor,
-                sector: imp.sector?.valor ?? null,
-                fechaImplantacion: imp.fechaImplantacion.valor,
-                fechaFinalizacion: imp.fechaFinalizacion ?? null,
-                motivoFinalizacion: imp.motivoFinalizacion ?? null,
-                estado: imp.estado,
-                version: imp.version,
-                creadoEn: new Date(),
-                actualizadoEn: new Date(),
-            }));
+    listar(filtros: FiltrosConsultaImplantaciones): Promise<ImplantacionLectura[]> {
+        return Promise.resolve(
+            Array.from(this.repo.implantaciones.values())
+                .filter((imp) => {
+                    if (imp.empresaId.valor !== filtros.empresaId) return false;
+                    if (filtros.loteId && imp.loteId.valor !== filtros.loteId) return false;
+                    if (filtros.cultivoId && imp.cultivoId.valor !== filtros.cultivoId) return false;
+                    if (filtros.estado && (imp.estado as string) !== filtros.estado) return false;
+                    return true;
+                })
+                .map((imp) => ({
+                    id: imp.id.valor,
+                    empresaId: imp.empresaId.valor,
+                    loteId: imp.loteId.valor,
+                    cultivoId: imp.cultivoId.valor,
+                    variedadId: imp.variedadId?.valor ?? null,
+                    superficieHectareas: imp.superficieHectareas.valor,
+                    sector: imp.sector?.valor ?? null,
+                    fechaImplantacion: imp.fechaImplantacion.valor,
+                    fechaFinalizacion: imp.fechaFinalizacion ?? null,
+                    motivoFinalizacion: imp.motivoFinalizacion ?? null,
+                    estado: imp.estado,
+                    version: imp.version,
+                    creadoEn: new Date(),
+                    actualizadoEn: new Date(),
+                })),
+        );
     }
 
-    async obtenerSuperficieOcupadaEnLote(loteId: string, empresaId: string): Promise<number> {
-        return Array.from(this.repo.implantaciones.values())
-            .filter(
-                (i) =>
-                    i.loteId.valor === loteId &&
-                    i.empresaId.valor === empresaId &&
-                    i.estado === EstadoImplantacion.ACTIVA,
-            )
-            .reduce((sum, i) => sum + i.superficieHectareas.valor, 0);
+    obtenerSuperficieOcupadaEnLote(loteId: string, empresaId: string): Promise<number> {
+        return Promise.resolve(
+            Array.from(this.repo.implantaciones.values())
+                .filter(
+                    (i) => i.loteId.valor === loteId && i.empresaId.valor === empresaId && i.estado === EstadoImplantacion.ACTIVA,
+                )
+                .reduce((sum, i) => sum + i.superficieHectareas.valor, 0),
+        );
     }
 }
 
 class DobleRepositorioHabilitacionesCultivo implements RepositorioHabilitacionesCultivo {
     public habilitaciones = new Map<string, HabilitacionCultivoEmpresa>();
 
-    async guardar(hab: HabilitacionCultivoEmpresa): Promise<void> {
+    guardar(hab: HabilitacionCultivoEmpresa): Promise<void> {
         this.habilitaciones.set(`${hab.empresaId.valor}_${hab.cultivoId.valor}`, hab);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<HabilitacionCultivoEmpresa | null> {
-        return Array.from(this.habilitaciones.values()).find((h) => h.id.valor === id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<HabilitacionCultivoEmpresa | null> {
+        return Promise.resolve(Array.from(this.habilitaciones.values()).find((h) => h.id.valor === id.valor) ?? null);
     }
 
-    async buscarPorEmpresaYCultivo(
+    buscarPorEmpresaYCultivo(
         empresaId: IdentificadorUuid,
         cultivoId: IdentificadorUuid,
     ): Promise<HabilitacionCultivoEmpresa | null> {
-        return this.habilitaciones.get(`${empresaId.valor}_${cultivoId.valor}`) ?? null;
+        return Promise.resolve(this.habilitaciones.get(`${empresaId.valor}_${cultivoId.valor}`) ?? null);
     }
 
-    async buscarPorCultivoYEmpresa(
+    buscarPorCultivoYEmpresa(
         cultivoId: IdentificadorUuid,
         empresaId: IdentificadorUuid,
     ): Promise<HabilitacionCultivoEmpresa | null> {
-        return this.habilitaciones.get(`${empresaId.valor}_${cultivoId.valor}`) ?? null;
+        return Promise.resolve(this.habilitaciones.get(`${empresaId.valor}_${cultivoId.valor}`) ?? null);
     }
 }
 
 class DobleRepositorioHabilitacionesVariedad implements RepositorioHabilitacionesVariedad {
     public habilitaciones = new Map<string, HabilitacionVariedadEmpresa>();
 
-    async guardar(hab: HabilitacionVariedadEmpresa): Promise<void> {
+    guardar(hab: HabilitacionVariedadEmpresa): Promise<void> {
         this.habilitaciones.set(`${hab.empresaId.valor}_${hab.variedadId.valor}`, hab);
+        return Promise.resolve();
     }
 
-    async buscarPorId(id: IdentificadorUuid): Promise<HabilitacionVariedadEmpresa | null> {
-        return Array.from(this.habilitaciones.values()).find((h) => h.id.valor === id.valor) ?? null;
+    buscarPorId(id: IdentificadorUuid): Promise<HabilitacionVariedadEmpresa | null> {
+        return Promise.resolve(Array.from(this.habilitaciones.values()).find((h) => h.id.valor === id.valor) ?? null);
     }
 
-    async buscarPorEmpresaYVariedad(
+    buscarPorEmpresaYVariedad(
         empresaId: IdentificadorUuid,
         variedadId: IdentificadorUuid,
     ): Promise<HabilitacionVariedadEmpresa | null> {
-        return this.habilitaciones.get(`${empresaId.valor}_${variedadId.valor}`) ?? null;
+        return Promise.resolve(this.habilitaciones.get(`${empresaId.valor}_${variedadId.valor}`) ?? null);
     }
 
-    async buscarPorVariedadYEmpresa(
+    buscarPorVariedadYEmpresa(
         variedadId: IdentificadorUuid,
         empresaId: IdentificadorUuid,
     ): Promise<HabilitacionVariedadEmpresa | null> {
-        return this.habilitaciones.get(`${empresaId.valor}_${variedadId.valor}`) ?? null;
+        return Promise.resolve(this.habilitaciones.get(`${empresaId.valor}_${variedadId.valor}`) ?? null);
     }
 }
 
 class DobleServicioLotesTerritorio implements ServicioLotesTerritorio {
     public lotes = new Map<string, InformacionLoteTerritorio>();
 
-    async obtenerLote(loteId: string, _empresaId: string): Promise<InformacionLoteTerritorio | null> {
-        return this.lotes.get(loteId) ?? null;
+    obtenerLote(loteId: string, empresaId: string): Promise<InformacionLoteTerritorio | null> {
+        const lote = this.lotes.get(loteId);
+        if (!lote || lote.empresaId !== empresaId) return Promise.resolve(null);
+        return Promise.resolve(lote);
     }
 }
 
@@ -272,12 +274,7 @@ describe('Aceptación — Implantaciones (@CUL-UC-003, @CUL-UC-004)', () => {
             }),
         );
 
-        casoRegistrar = new RegistrarImplantacionCasoDeUso(
-            repoImplantaciones,
-            repoHabCultivo,
-            repoHabVariedad,
-            servicioLotes,
-        );
+        casoRegistrar = new RegistrarImplantacionCasoDeUso(repoImplantaciones, repoHabCultivo, repoHabVariedad, servicioLotes);
         casoFinalizar = new FinalizarImplantacionCasoDeUso(repoImplantaciones);
         casoConsultar = new ConsultarImplantacionCasoDeUso(consultaImplantaciones);
         casoListar = new ListarImplantacionesCasoDeUso(consultaImplantaciones);
@@ -304,6 +301,10 @@ describe('Aceptación — Implantaciones (@CUL-UC-003, @CUL-UC-004)', () => {
             const lectura = await casoConsultar.ejecutar(resultado.id, contextoAdmin);
             expect(lectura.id).toBe(resultado.id);
             expect(lectura.sector).toBe('Sector Norte');
+
+            const listadas = await casoListar.ejecutar({ loteId }, contextoAdmin);
+            expect(listadas).toHaveLength(1);
+            expect(listadas[0].id).toBe(resultado.id);
         });
 
         it('@AC-02: debe rechazar cuando se supera la superficie disponible o se duplica sector', async () => {

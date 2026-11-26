@@ -17,9 +17,7 @@ export interface CampanaReabiertaResultado {
 }
 
 export class ReabrirCampanaCasoDeUso {
-    constructor(
-        private readonly repoCampanas: RepositorioCampanas,
-    ) {}
+    constructor(private readonly repoCampanas: RepositorioCampanas) {}
 
     public async ejecutar(comando: ReabrirCampanaComando, contexto: ContextoSolicitud): Promise<CampanaReabiertaResultado> {
         if (!contexto?.permisos?.includes('CUL-UC-009')) {

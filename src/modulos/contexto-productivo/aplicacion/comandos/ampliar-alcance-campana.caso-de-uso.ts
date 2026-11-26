@@ -2,11 +2,7 @@ import { randomUUID } from 'crypto';
 import type { ContextoSolicitud, GeneradorIdentificadores } from '../../../../comun/aplicacion';
 import { IdentificadorUuid } from '../../../../comun/dominio';
 import { ErrorCampanaInvalida, ErrorCampanaNoEncontrada, ErrorAccesoDenegado } from '../../dominio/errores';
-import type {
-    RepositorioCampanas,
-    RepositorioImplantaciones,
-    RepositorioCiclosProductivos,
-} from '../../dominio/repositorios';
+import type { RepositorioCampanas, RepositorioImplantaciones, RepositorioCiclosProductivos } from '../../dominio/repositorios';
 import type { ServicioLotesTerritorio } from '../../aplicacion/puertos/servicio-lotes-territorio.puerto';
 
 export interface AmpliarAlcanceCampanaComando {

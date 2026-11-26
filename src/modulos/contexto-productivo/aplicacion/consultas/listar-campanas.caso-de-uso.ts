@@ -7,9 +7,7 @@ export interface FiltrosListarCampanas {
 }
 
 export class ListarCampanasCasoDeUso {
-    constructor(
-        private readonly consultaCampanas: ConsultaCampanas,
-    ) {}
+    constructor(private readonly consultaCampanas: ConsultaCampanas) {}
 
     public async ejecutar(filtros: FiltrosListarCampanas, contexto: ContextoSolicitud): Promise<CampanaLectura[]> {
         const empresaId = contexto.empresaId ?? '';
