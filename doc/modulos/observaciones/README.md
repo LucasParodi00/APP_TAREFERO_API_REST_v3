@@ -65,7 +65,7 @@ Los permisos anteriores fueron confirmados mediante `OBS-Q-016`.
 
 ## Estado
 
-La especificación fue aprobada integralmente por el Ingeniero el 2026-11-19 y todas sus preguntas están respondidas. `OBS-TASK-003`, `OBS-TASK-004` y `OBS-TASK-005` están listas para planificación. `OBS-TASK-002` permanece bloqueada únicamente hasta que Contexto productivo incorpore el catálogo de estados fenológicos requerido por `OBS-DEP-003`. La dependencia funcional de Labores está resuelta por `LAB-Q-025` y `LAB-Q-030`.
+La especificación fue aprobada integralmente por el Ingeniero el 2026-11-19 y todas sus preguntas están respondidas. `OBS-TASK-003` fue implementada mediante `PLAN-OBS-0001` y se encuentra en estado En verificación para Fase 4. Las tareas de implementación restantes (`OBS-TASK-002`, `OBS-TASK-004` y `OBS-TASK-005`) se encuentran `Lista` para planificación técnica en Fase 2, habiéndose resuelto el catálogo de estados fenológicos en `CUL` (`CUL-TASK-002`) y la dependencia funcional con `LAB` (`LAB-Q-025` y `LAB-Q-030`).
 
 ## Archivos
 

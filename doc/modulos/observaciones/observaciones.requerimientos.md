@@ -1,7 +1,7 @@
 ---
 type: requirements
 module: "OBS"
-status: Propuesto
+status: Aprobado
 owner: "Analista"
 ---
 

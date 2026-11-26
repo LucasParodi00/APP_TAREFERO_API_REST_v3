@@ -12,6 +12,12 @@ tags:
     description: Catálogo configurable de tipos de observación por Empresa cliente (OBS-UC-001).
   - name: Observaciones
     description: Registro, consulta, corrección, anulación y evidencias de observaciones de campo (OBS-UC-006, OBS-UC-008, OBS-UC-010, OBS-UC-011).
+  - name: Historial Fenologico
+    description: Registro, transiciones, correcciones y consultas del historial fenológico de implantaciones (OBS-UC-002, OBS-UC-003, OBS-UC-004, OBS-UC-005).
+  - name: Sanidad y Seguimientos
+    description: Administración de problemas sanitarios, detalles sanitarios de observaciones y seguimientos de evolución (OBS-UC-007, OBS-UC-009).
+  - name: Labores y Resolucion
+    description: Generación de órdenes de labor y confirmación de resolución de hallazgos (OBS-UC-012, OBS-UC-013).
 
 paths:
   /tipos-observacion:
@@ -432,6 +438,482 @@ paths:
         '404':
           $ref: '#/components/responses/ErrorRecursoNoEncontrado'
 
+  /implantaciones/{implantacionId}/historial-fenologico:
+    get:
+      tags: [Historial Fenologico]
+      summary: Consultar evolución fenológica de una Implantación
+      description: Recupera todos los períodos fenológicos históricos y el vigente de la implantación indicada (OBS-UC-005).
+      operationId: consultarEvolucionFenologica
+      x-use-case: OBS-UC-005
+      x-business-rules: [OBS-BR-001, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: implantacionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Evolución fenológica de la implantación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEvolucionFenologica'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    post:
+      tags: [Historial Fenologico]
+      summary: Iniciar el historial fenológico de una Implantación
+      description: Registra el primer período fenológico para una implantación sin historial previo (OBS-UC-002).
+      operationId: iniciarHistorialFenologico
+      x-use-case: OBS-UC-002
+      x-business-rules: [OBS-BR-001, OBS-BR-002, OBS-BR-004, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: implantacionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudIniciarHistorialFenologico'
+      responses:
+        '201':
+          description: Historial fenológico iniciado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodoFenologicoRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /implantaciones/{implantacionId}/historial-fenologico/transicion:
+    post:
+      tags: [Historial Fenologico]
+      summary: Registrar transición fenológica
+      description: Finaliza el período vigente e inicia uno nuevo de forma cronológica (OBS-UC-003).
+      operationId: registrarTransicionFenologica
+      x-use-case: OBS-UC-003
+      x-business-rules: [OBS-BR-001, OBS-BR-002, OBS-BR-003, OBS-BR-004, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: implantacionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudTransicionFenologica'
+      responses:
+        '201':
+          description: Transición fenológica registrada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodoFenologicoRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /periodos-fenologicos/{id}/corregir:
+    patch:
+      tags: [Historial Fenologico]
+      summary: Corregir un período fenológico histórico o vigente
+      description: Realiza una corrección versionada con motivo obligatorio sin reescribir silenciosamente la historia (OBS-UC-004).
+      operationId: corregirHistorialFenologico
+      x-use-case: OBS-UC-004
+      x-business-rules: [OBS-BR-005, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCorregirPeriodoFenologico'
+      responses:
+        '200':
+          description: Período fenológico corregido y versionado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeriodoFenologicoRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionFallida'
+
+  /problemas-sanitarios:
+    get:
+      tags: [Sanidad y Seguimientos]
+      summary: Listar problemas sanitarios configurables
+      description: Devuelve el catálogo de problemas sanitarios de la Empresa cliente con sus cultivos aplicables (OBS-UC-001/OBS-UC-007).
+      operationId: listarProblemasSanitarios
+      x-use-case: OBS-UC-007
+      x-business-rules: [OBS-BR-007, OBS-BR-008, OBS-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+        - name: cultivoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: estado
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/EstadoCatalogo'
+      responses:
+        '200':
+          description: Lista paginada de problemas sanitarios.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaProblemasSanitarios'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+    post:
+      tags: [Sanidad y Seguimientos]
+      summary: Crear un problema sanitario
+      description: Configura un nuevo problema sanitario aplicable a uno o varios Cultivos para la Empresa (OBS-UC-007).
+      operationId: crearProblemaSanitario
+      x-use-case: OBS-UC-007
+      x-business-rules: [OBS-BR-007, OBS-BR-008, OBS-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudCrearProblemaSanitario'
+      responses:
+        '201':
+          description: Problema sanitario creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemaSanitarioRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
+  /problemas-sanitarios/{id}:
+    get:
+      tags: [Sanidad y Seguimientos]
+      summary: Consultar detalle de un problema sanitario
+      operationId: consultarProblemaSanitario
+      x-use-case: OBS-UC-007
+      x-business-rules: [OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Detalle del problema sanitario.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemaSanitarioRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    put:
+      tags: [Sanidad y Seguimientos]
+      summary: Modificar un problema sanitario
+      operationId: modificarProblemaSanitario
+      x-use-case: OBS-UC-007
+      x-business-rules: [OBS-BR-008, OBS-BR-014]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudModificarProblemaSanitario'
+      responses:
+        '200':
+          description: Problema sanitario modificado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemaSanitarioRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /problemas-sanitarios/{id}/inactivar:
+    post:
+      tags: [Sanidad y Seguimientos]
+      summary: Inactivar un problema sanitario
+      description: Inactiva el problema sanitario impidiendo nuevos usos sin alterar registros históricos (OBS-BR-007).
+      operationId: inactivarProblemaSanitario
+      x-use-case: OBS-UC-007
+      x-business-rules: [OBS-BR-007, OBS-BR-008]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Problema sanitario inactivado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemaSanitarioRespuesta'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /observaciones/{id}/sanitaria:
+    post:
+      tags: [Sanidad y Seguimientos]
+      summary: Registrar o incorporar detalle sanitario a una Observación
+      description: Registra el síntoma, severidad, nivel de certeza y causa sospechada o confirmada sobre una Implantación (OBS-UC-007).
+      operationId: registrarDetalleSanitario
+      x-use-case: OBS-UC-007
+      x-business-rules:
+        - OBS-BR-012
+        - OBS-BR-014
+        - OBS-BR-015
+        - OBS-BR-016
+        - OBS-BR-017
+        - OBS-BR-023
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistrarDetalleSanitario'
+      responses:
+        '200':
+          description: Detalle sanitario incorporado a la observación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /observaciones/{id}/seguimientos:
+    get:
+      tags: [Sanidad y Seguimientos]
+      summary: Listar seguimientos de una observación sanitaria
+      description: Obtiene la secuencia cronológica de seguimientos vinculados al hallazgo sanitario (OBS-UC-009).
+      operationId: listarSeguimientosSanitarios
+      x-use-case: OBS-UC-009
+      x-business-rules: [OBS-BR-008, OBS-BR-018]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+      responses:
+        '200':
+          description: Lista de seguimientos sanitarios.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaListaSeguimientosSanitarios'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+    post:
+      tags: [Sanidad y Seguimientos]
+      summary: Vincular un nuevo seguimiento sanitario
+      description: Agrega una evaluación fechada de evolución sin modificar el hallazgo original (OBS-UC-009).
+      operationId: vincularSeguimientoSanitario
+      x-use-case: OBS-UC-009
+      x-business-rules: [OBS-BR-008, OBS-BR-018]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudVincularSeguimientoSanitario'
+      responses:
+        '201':
+          description: Seguimiento vinculado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SeguimientoSanitarioRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+
+  /observaciones/{id}/generar-orden-labor:
+    post:
+      tags: [Labores y Resolucion]
+      summary: Generar una Orden de Labor desde la Observación
+      description: Entrega a LAB origen, urgencia, contexto y ubicación para solicitar una Orden cuya Campaña y prioridad son resueltas por LAB (OBS-UC-012).
+      operationId: generarOrdenLaborDesdeObservacion
+      x-use-case: OBS-UC-012
+      x-business-rules:
+        - OBS-BR-008
+        - OBS-BR-019
+        - OBS-BR-020
+        - OBS-BR-021
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudGenerarOrdenLabor'
+      responses:
+        '201':
+          description: Orden de Labor solicitada exitosamente a LAB; observación pasa a EN_ATENCION.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaOrdenLaborGenerada'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '409':
+          $ref: '#/components/responses/ErrorConflicto'
+
+  /observaciones/{id}/resolver:
+    post:
+      tags: [Labores y Resolucion]
+      summary: Resolver una Observación
+      description: Confirma de forma explícita que el hallazgo fue atendido y resuelto. Completar una Orden no resuelve automáticamente (OBS-UC-013).
+      operationId: resolverObservacion
+      x-use-case: OBS-UC-013
+      x-business-rules: [OBS-BR-008, OBS-BR-019, OBS-BR-022, OBS-BR-024]
+      security:
+        - BearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PathId'
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudResolverObservacion'
+      responses:
+        '200':
+          description: Observación resuelta exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ObservacionDetalleRespuesta'
+        '400':
+          $ref: '#/components/responses/ErrorSolicitudInvalida'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacionRequerida'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          $ref: '#/components/responses/ErrorRecursoNoEncontrado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionFallida'
+
 components:
   securitySchemes:
     BearerAuth:
@@ -492,6 +974,22 @@ components:
     EstadoCatalogo:
       type: string
       enum: [ACTIVO, INACTIVO]
+
+    EvaluacionFenologica:
+      type: string
+      enum: [MUY_MALA, MALA, ESPERADA, BUENA, MUY_BUENA]
+
+    SeveridadSanitaria:
+      type: string
+      enum: [LEVE, MODERADA, GRAVE, CRITICA]
+
+    NivelCertezaSanitaria:
+      type: string
+      enum: [SOLO_HALLAZGO, CAUSA_SOSPECHADA, CAUSA_CONFIRMADA]
+
+    EvolucionSanitaria:
+      type: string
+      enum: [FAVORABLE, ESTABLE, DESFAVORABLE]
 
     UrgenciaObservacion:
       type: string
@@ -835,6 +1333,361 @@ components:
           type: integer
         desplazamiento:
           type: integer
+
+    SolicitudIniciarHistorialFenologico:
+      type: object
+      required: [estadoFenologicoId, fechaInicio]
+      properties:
+        estadoFenologicoId:
+          type: string
+          format: uuid
+        fechaInicio:
+          type: string
+          format: date
+        nota:
+          type: string
+          maxLength: 1000
+        evaluacion:
+          $ref: '#/components/schemas/EvaluacionFenologica'
+
+    SolicitudTransicionFenologica:
+      type: object
+      required: [nuevoEstadoFenologicoId, fechaTransicion]
+      properties:
+        nuevoEstadoFenologicoId:
+          type: string
+          format: uuid
+        fechaTransicion:
+          type: string
+          format: date
+        nota:
+          type: string
+          maxLength: 1000
+        evaluacion:
+          $ref: '#/components/schemas/EvaluacionFenologica'
+
+    SolicitudCorregirPeriodoFenologico:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
+        estadoFenologicoId:
+          type: string
+          format: uuid
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+          nullable: true
+        nota:
+          type: string
+          maxLength: 1000
+        evaluacion:
+          $ref: '#/components/schemas/EvaluacionFenologica'
+
+    PeriodoFenologicoRespuesta:
+      type: object
+      required: [id, implantacionId, estadoFenologicoId, fechaInicio, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        implantacionId:
+          type: string
+          format: uuid
+        estadoFenologicoId:
+          type: string
+          format: uuid
+        estadoFenologicoNombre:
+          type: string
+        fechaInicio:
+          type: string
+          format: date
+        fechaFin:
+          type: string
+          format: date
+          nullable: true
+        nota:
+          type: string
+          nullable: true
+        evaluacion:
+          $ref: '#/components/schemas/EvaluacionFenologica'
+          nullable: true
+        version:
+          type: integer
+        esVigente:
+          type: boolean
+        creadoEn:
+          type: string
+          format: date-time
+
+    RespuestaEvolucionFenologica:
+      type: object
+      required: [implantacionId, periodos]
+      properties:
+        implantacionId:
+          type: string
+          format: uuid
+        periodoVigente:
+          $ref: '#/components/schemas/PeriodoFenologicoRespuesta'
+          nullable: true
+        periodos:
+          type: array
+          items:
+            $ref: '#/components/schemas/PeriodoFenologicoRespuesta'
+
+    SolicitudCrearProblemaSanitario:
+      type: object
+      required: [nombre, cultivoIds]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          maxLength: 500
+        cultivoIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+
+    SolicitudModificarProblemaSanitario:
+      type: object
+      required: [nombre, cultivoIds]
+      properties:
+        nombre:
+          type: string
+          minLength: 1
+          maxLength: 100
+        descripcion:
+          type: string
+          maxLength: 500
+        cultivoIds:
+          type: array
+          minItems: 1
+          items:
+            type: string
+            format: uuid
+
+    ProblemaSanitarioRespuesta:
+      type: object
+      required: [id, empresaId, nombre, cultivoIds, estado, creadoEn, actualizadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        empresaId:
+          type: string
+          format: uuid
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        cultivoIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoCatalogo'
+        creadoEn:
+          type: string
+          format: date-time
+        actualizadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaProblemasSanitarios:
+      type: object
+      required: [elementos, total, limite, desplazamiento]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProblemaSanitarioRespuesta'
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+
+    SolicitudRegistrarDetalleSanitario:
+      type: object
+      required: [sintomas, nivelCerteza]
+      properties:
+        sintomas:
+          type: string
+          minLength: 3
+          maxLength: 1000
+        problemaSanitarioId:
+          type: string
+          format: uuid
+          nullable: true
+        severidad:
+          $ref: '#/components/schemas/SeveridadSanitaria'
+        nivelCerteza:
+          $ref: '#/components/schemas/NivelCertezaSanitaria'
+        cantidadPlantasAfectadas:
+          type: integer
+          minimum: 1
+          nullable: true
+        porcentajeAfectado:
+          type: number
+          minimum: 0.1
+          maximum: 100
+          nullable: true
+        superficieAfectadaHectareas:
+          type: number
+          minimum: 0.01
+          nullable: true
+
+    DetalleSanitarioRespuesta:
+      type: object
+      required: [sintomas, nivelCerteza]
+      properties:
+        sintomas:
+          type: string
+        problemaSanitarioId:
+          type: string
+          format: uuid
+          nullable: true
+        problemaSanitarioNombre:
+          type: string
+          nullable: true
+        severidad:
+          $ref: '#/components/schemas/SeveridadSanitaria'
+          nullable: true
+        nivelCerteza:
+          $ref: '#/components/schemas/NivelCertezaSanitaria'
+        cantidadPlantasAfectadas:
+          type: integer
+          nullable: true
+        porcentajeAfectado:
+          type: number
+          nullable: true
+        superficieAfectadaHectareas:
+          type: number
+          nullable: true
+        confirmadoPorCuentaId:
+          type: string
+          format: uuid
+          nullable: true
+        confirmadoEn:
+          type: string
+          format: date-time
+          nullable: true
+
+    SolicitudVincularSeguimientoSanitario:
+      type: object
+      required: [evaluacion, evolucion]
+      properties:
+        evaluacion:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        evolucion:
+          $ref: '#/components/schemas/EvolucionSanitaria'
+        archivoIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
+    SeguimientoSanitarioRespuesta:
+      type: object
+      required: [id, observacionId, fechaHora, evaluacion, evolucion, registradoPorCuentaId, creadoEn]
+      properties:
+        id:
+          type: string
+          format: uuid
+        observacionId:
+          type: string
+          format: uuid
+        fechaHora:
+          type: string
+          format: date-time
+        evaluacion:
+          type: string
+        evolucion:
+          $ref: '#/components/schemas/EvolucionSanitaria'
+        registradoPorCuentaId:
+          type: string
+          format: uuid
+        evidencias:
+          type: array
+          items:
+            $ref: '#/components/schemas/EvidenciaRespuesta'
+        creadoEn:
+          type: string
+          format: date-time
+
+    RespuestaListaSeguimientosSanitarios:
+      type: object
+      required: [elementos, total]
+      properties:
+        elementos:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeguimientoSanitarioRespuesta'
+        total:
+          type: integer
+
+    SolicitudGenerarOrdenLabor:
+      type: object
+      required: [tipoLaborId]
+      properties:
+        tipoLaborId:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+          maxLength: 1000
+        fechaTentativaInicio:
+          type: string
+          format: date
+        campaniaIdSeleccionada:
+          type: string
+          format: uuid
+          description: Opcional, solo requerida si persisten varias campañas activas compatibles.
+
+    RespuestaOrdenLaborGenerada:
+      type: object
+      required: [ordenId, numeroOrden, observacionId, prioridad, campaniaId, estado]
+      properties:
+        ordenId:
+          type: string
+          format: uuid
+        numeroOrden:
+          type: string
+        observacionId:
+          type: string
+          format: uuid
+        prioridad:
+          type: string
+        campaniaId:
+          type: string
+          format: uuid
+        estado:
+          type: string
+
+    SolicitudResolverObservacion:
+      type: object
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 5
+          maxLength: 500
 
     ProblemaRfc9457:
       type: object

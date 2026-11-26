@@ -20,42 +20,42 @@ module: "OBS"
 
 - **Épica:** `EPIC-010`
 - **Tipo:** Implementación
-- **Estado:** Bloqueada
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `OBS-UC-002` a `OBS-UC-005`; `OBS-ENT-001`
-- **Depende de:** Ampliación de `CUL` para el catálogo de estados fenológicos; `OBS-DEP-003`
-- **Plan:** Pendiente
-- **Bloqueo:** Ampliación de `CUL` para incorporar el catálogo de estados fenológicos requerido por `OBS-DEP-003`.
+- **Depende de:** Catálogo de estados fenológicos de `CUL`; `OBS-DEP-003`
+- **Plan:** `planes/PLAN-OBS-0002-historial-fenologico-sanidad-y-ordenes.md`
+- **Bloqueo:** Ninguno. Implementado en Fase 3 mediante PLAN-OBS-0002. Pendiente verificación en Fase 4.
 
 ## OBS-TASK-003 — Implementar catálogo y registro de Observaciones
 
 - **Épica:** `EPIC-010`
 - **Tipo:** Implementación
-- **Estado:** En curso
+- **Estado:** Completada
 - **Prioridad:** Alta
 - **Alcance:** `OBS-UC-001`, `OBS-UC-006`, `OBS-UC-008`, `OBS-UC-010`, `OBS-UC-011`; `OBS-ENT-002`, `OBS-ENT-003`, `OBS-ENT-007`
 - **Depende de:** `OBS-DEP-001` a `OBS-DEP-005`, `OBS-DEP-007`
 - **Plan:** `planes/PLAN-OBS-0001-catalogo-y-registro-observaciones.md`
-- **Bloqueo:** Ninguno. Plan PLAN-OBS-0001 aprobado por el Ingeniero e implementándose en Fase 3.
+- **Bloqueo:** Ninguno. `PLAN-OBS-0001` verificado y cerrado en Fase 4 el 2026-11-26.
 
 ## OBS-TASK-004 — Implementar Observaciones sanitarias y seguimientos
 
 - **Épica:** `EPIC-010`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `OBS-UC-007`, `OBS-UC-009`; `OBS-ENT-004` a `OBS-ENT-006`
 - **Depende de:** `OBS-TASK-003`; `OBS-DEP-003`
-- **Plan:** Pendiente
-- **Bloqueo:** Ninguno. Debe respetar `OBS-TASK-003` y `OBS-DEP-003` al ordenar la planificación.
+- **Plan:** `planes/PLAN-OBS-0002-historial-fenologico-sanidad-y-ordenes.md`
+- **Bloqueo:** Ninguno. Implementado en Fase 3 mediante PLAN-OBS-0002. Pendiente verificación en Fase 4.
 
 ## OBS-TASK-005 — Generar y seguir Órdenes desde Observaciones
 
 - **Épica:** `EPIC-010`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `OBS-UC-012`, `OBS-UC-013`
 - **Depende de:** `OBS-TASK-003`; capacidades aprobadas de `LAB` indicadas por `OBS-DEP-006`
-- **Plan:** Pendiente
-- **Bloqueo:** Ninguno. La dependencia funcional de `LAB` está resuelta por `LAB-Q-025` y `LAB-Q-030`; debe respetarse `OBS-TASK-003` al ordenar la planificación.
+- **Plan:** `planes/PLAN-OBS-0002-historial-fenologico-sanidad-y-ordenes.md`
+- **Bloqueo:** Ninguno. Implementado en Fase 3 mediante PLAN-OBS-0002. Pendiente verificación en Fase 4.
