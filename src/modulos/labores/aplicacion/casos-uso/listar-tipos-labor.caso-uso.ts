@@ -1,8 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
-import { TOKEN_TIPO_LABOR_REPOSITORIO, TipoLaborRepositorioPuerto } from '../puertos/tipo-labor-repositorio.puerto';
+import { TOKEN_TIPO_LABOR_REPOSITORIO } from '../puertos/tipo-labor-repositorio.puerto';
+import type { TipoLaborRepositorioPuerto } from '../puertos/tipo-labor-repositorio.puerto';
 import {
     RESOLVEDOR_EMPRESA_PUBLICO,
+} from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
+import type {
     ResolvedorEmpresaPublico,
 } from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
 import { FiltroListarTiposLaborDto } from '../dtos/filtro-listar-tipos-labor.dto';

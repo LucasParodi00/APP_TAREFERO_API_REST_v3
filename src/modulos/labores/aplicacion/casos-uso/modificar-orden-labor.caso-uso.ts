@@ -1,10 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
-import { TOKEN_ORDEN_LABOR_REPOSITORIO, OrdenLaborRepositorioPuerto } from '../puertos/orden-labor-repositorio.puerto';
-import { TOKEN_PROVEEDOR_TERRITORIO, ProveedorTerritorioPuerto } from '../puertos/proveedor-territorio.puerto';
-import { TOKEN_PROVEEDOR_PERSONAL, ProveedorPersonalPuerto } from '../puertos/proveedor-personal.puerto';
+import { TOKEN_ORDEN_LABOR_REPOSITORIO } from '../puertos/orden-labor-repositorio.puerto';
+import type { OrdenLaborRepositorioPuerto } from '../puertos/orden-labor-repositorio.puerto';
+import { TOKEN_PROVEEDOR_TERRITORIO } from '../puertos/proveedor-territorio.puerto';
+import type { ProveedorTerritorioPuerto } from '../puertos/proveedor-territorio.puerto';
+import { TOKEN_PROVEEDOR_PERSONAL } from '../puertos/proveedor-personal.puerto';
+import type { ProveedorPersonalPuerto } from '../puertos/proveedor-personal.puerto';
 import {
     RESOLVEDOR_EMPRESA_PUBLICO,
+} from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
+import type {
     ResolvedorEmpresaPublico,
 } from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
 import { SolicitudModificarOrdenLaborDto } from '../dtos/solicitud-orden-labor.dto';
@@ -118,8 +123,8 @@ export class ModificarOrdenLaborCasoUso {
         ) {
             alcanceVo = new AlcanceCuantificado({
                 superficieEstimadaHectareas: comando.superficieEstimadaHectareas ?? undefined,
-                cantidadEstimada: comando.cantidadEstimada ?? undefined,
-                unidadMedidaId: comando.unidadMedidaId ?? undefined,
+                cantidad: comando.cantidadEstimada ?? undefined,
+                unidadId: comando.unidadMedidaId ?? undefined,
             });
         }
 

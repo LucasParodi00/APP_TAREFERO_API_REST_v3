@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import type {
     ConsultaProblemasSanitariosPuerto,
-    FiltroListarProblemasSanitarios,
     RespuestaPaginada,
 } from '../../aplicacion/puertos';
+import type { FiltroListarProblemasSanitarios } from '../../dominio';
 import type { ProblemaSanitarioLectura } from '../../aplicacion/modelos-lectura';
 import { ProblemaSanitarioTypeOrmEntity } from './problema-sanitario.typeorm-entity';
 

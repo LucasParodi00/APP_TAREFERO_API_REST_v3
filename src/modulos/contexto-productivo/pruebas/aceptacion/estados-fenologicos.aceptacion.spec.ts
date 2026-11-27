@@ -40,6 +40,14 @@ class DobleRepoEstados implements RepositorioEstadosFenologicos {
         return Promise.resolve(this.estados.get(id.valor) ?? null);
     }
 
+    buscarPorEmpresaYCultivo(empresaId: IdentificadorUuid, cultivoId: IdentificadorUuid): Promise<EstadoFenologico[]> {
+        return Promise.resolve(
+            Array.from(this.estados.values()).filter(
+                (e) => e.empresaId.valor === empresaId.valor && e.cultivoId.valor === cultivoId.valor,
+            ),
+        );
+    }
+
     buscarPorCodigo(
         empresaId: IdentificadorUuid,
         cultivoId: IdentificadorUuid,
@@ -106,7 +114,8 @@ describe('Aceptación @CUL-UC-013 — Catálogo de Estados Fenológicos', () => 
     const cultivoId = '018f0a00-0000-7000-8000-000000000020';
 
     const contextoAdminEmpresa: ContextoSolicitud = {
-        usuarioId: '018f0a00-0000-7000-8000-000000000001',
+        solicitudId: 'sol-admin',
+        actorId: '018f0a00-0000-7000-8000-000000000001',
         empresaId,
         roles: ['ADMINISTRADOR_EMPRESA'],
         permisos: ['CUL-UC-013'],
@@ -123,7 +132,6 @@ describe('Aceptación @CUL-UC-013 — Catálogo de Estados Fenológicos', () => 
                 estaHabilitada: () => true,
             }),
             buscarPorId: jest.fn().mockResolvedValue(null),
-            listarPorEmpresa: jest.fn().mockResolvedValue([]),
         };
         verificadorEmpresa = {
             verificarEmpresaActiva: jest.fn().mockResolvedValue(true),

@@ -35,7 +35,7 @@ export class OrdenLaborTypeOrmRepositorio implements OrdenLaborRepositorioPuerto
     async obtenerPorId(empresaId: string, id: string): Promise<OrdenLabor | null> {
         const entity = await this.repo.findOne({
             where: { id, empresaId },
-            relations: ['asignaciones', 'evidencias'],
+            relations: { asignaciones: true, evidencias: true },
         });
         if (!entity) {
             return null;

@@ -104,13 +104,15 @@ describe('Aceptación @CUL-UC-001 — Catálogo Global de Cultivos y Variedades'
     let casoInactivarVariedad: InactivarVariedadCasoDeUso;
 
     const contextoSuperAdmin: ContextoSolicitud = {
-        usuarioId: '018f0a00-0000-7000-8000-000000000099',
+        solicitudId: 'sol-super-admin',
+        actorId: '018f0a00-0000-7000-8000-000000000099',
         roles: ['SUPER_ADMINISTRADOR'],
         permisos: ['CUL-UC-001'],
     };
 
     const contextoSinPermisos: ContextoSolicitud = {
-        usuarioId: '018f0a00-0000-7000-8000-000000000088',
+        solicitudId: 'sol-sin-permisos',
+        actorId: '018f0a00-0000-7000-8000-000000000088',
         roles: ['OPERARIO'],
         permisos: [],
     };

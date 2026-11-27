@@ -13,10 +13,14 @@ import { ListarHabilitacionesProductivasCasoDeUso } from '../../aplicacion/consu
 import type { HabilitacionCultivoLectura, HabilitacionVariedadLectura } from '../../aplicacion/modelos-lectura';
 import {
     TOKEN_REPOSITORIO_HABILITACIONES_CULTIVO,
+} from '../../dominio/repositorios/repositorio-habilitaciones-cultivo';
+import type {
     RepositorioHabilitacionesCultivo,
 } from '../../dominio/repositorios/repositorio-habilitaciones-cultivo';
 import {
     TOKEN_REPOSITORIO_HABILITACIONES_VARIEDAD,
+} from '../../dominio/repositorios/repositorio-habilitaciones-variedad';
+import type {
     RepositorioHabilitacionesVariedad,
 } from '../../dominio/repositorios/repositorio-habilitaciones-variedad';
 import { HabilitarCultivoDto, HabilitarVariedadDto, ListarHabilitacionesDto } from '../dtos';
@@ -47,11 +51,10 @@ export class ControladorHabilitaciones {
         return this.listarHabilitacionesCasoDeUso.ejecutar({
             contexto,
             empresaId,
-            criterios,
-            filtros: {
-                cultivoId: query.cultivoId,
-                estado: query.estado,
-            },
+            tipo: 'CULTIVO',
+            cultivoId: query.cultivoId,
+            estado: query.estado,
+            paginacion: criterios,
         });
     }
 

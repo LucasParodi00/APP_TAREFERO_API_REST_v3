@@ -9,6 +9,7 @@ import type {
     OrdenLaborGeneradaLectura,
 } from '../modelos-lectura';
 import type { UrgenciaObservacion } from '../../dominio/enumeraciones';
+import type { FiltroListarProblemasSanitarios } from '../../dominio';
 
 export interface FiltroListarTiposObservacion {
     estado?: string;
@@ -32,13 +33,6 @@ export interface FiltroListarObservaciones {
     implantacionId?: string;
     fechaDesde?: Date;
     fechaHasta?: Date;
-    limite?: number;
-    desplazamiento?: number;
-}
-
-export interface FiltroListarProblemasSanitarios {
-    cultivoId?: string;
-    estado?: string;
     limite?: number;
     desplazamiento?: number;
 }

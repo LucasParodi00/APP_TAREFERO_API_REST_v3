@@ -34,7 +34,7 @@ export class ControladorProblemasSanitarios {
         return this.listarProblemasCasoDeUso.ejecutar(
             {
                 cultivoId: query.cultivoId,
-                estado: query.estado,
+                estado: query.estado as any,
                 limite: query.limite !== undefined ? Number(query.limite) : undefined,
                 desplazamiento: query.desplazamiento !== undefined ? Number(query.desplazamiento) : undefined,
             },

@@ -2,11 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import {
     TOKEN_EJECUCION_LABOR_REPOSITORIO,
+} from '../puertos/ejecucion-labor-repositorio.puerto';
+import type {
     EjecucionLaborRepositorioPuerto,
 } from '../puertos/ejecucion-labor-repositorio.puerto';
-import { TOKEN_PROVEEDOR_PERSONAL, ProveedorPersonalPuerto } from '../puertos/proveedor-personal.puerto';
+import { TOKEN_PROVEEDOR_PERSONAL } from '../puertos/proveedor-personal.puerto';
+import type { ProveedorPersonalPuerto } from '../puertos/proveedor-personal.puerto';
 import {
     RESOLVEDOR_EMPRESA_PUBLICO,
+} from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
+import type {
     ResolvedorEmpresaPublico,
 } from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
 import { SolicitudModificarVersionDto } from '../dtos/solicitud-ejecucion-labor.dto';

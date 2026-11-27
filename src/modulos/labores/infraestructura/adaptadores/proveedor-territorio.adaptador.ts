@@ -2,10 +2,14 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ProveedorTerritorioPuerto, DatosLoteDto } from '../../aplicacion/puertos/proveedor-territorio.puerto';
 import {
     TOKEN_RESOLVEDOR_LOTE_PUBLICO,
+} from '../../../territorio/aplicacion/puertos/resolvedor-lote-publico.puerto';
+import type {
     ResolvedorLotePublico,
 } from '../../../territorio/aplicacion/puertos/resolvedor-lote-publico.puerto';
 import {
     TOKEN_RESOLVEDOR_CHACRA_PUBLICO,
+} from '../../../territorio/aplicacion/puertos/resolvedor-chacra-publico.puerto';
+import type {
     ResolvedorChacraPublico,
 } from '../../../territorio/aplicacion/puertos/resolvedor-chacra-publico.puerto';
 

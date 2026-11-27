@@ -48,7 +48,8 @@ import {
 
 describe('T16 — Presentación: Controladores HTTP de Contexto Productivo', () => {
     const contexto: ContextoSolicitud = {
-        usuarioId: 'usr-1',
+        solicitudId: 'sol-1',
+        actorId: 'usr-1',
         empresaId: 'emp-1',
         roles: ['ADMINISTRADOR'],
         permisos: ['CUL-UC-001', 'CUL-UC-002', 'CUL-UC-012', 'CUL-UC-013'],

@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { GENERADOR_IDENTIFICADORES, RELOJ } from '../../../../comun/aplicacion';
 import type { GeneradorIdentificadores, Reloj } from '../../../../comun/aplicacion';
 import { EntregaCosecha, ParametroLineaDespachoDto } from '../../dominio/agregados/entrega-cosecha';
+import { Cosecha } from '../../dominio/agregados/cosecha';
 import { RemitoTraslado } from '../../dominio/objetos-valor/remito-traslado.vo';
 import { TrazabilidadTransporte } from '../../dominio/objetos-valor/trazabilidad-transporte.vo';
 import { REPOSITORIO_COSECHA, REPOSITORIO_ENTREGA, CONSULTA_ENTREGA, VALIDADOR_DESTINO_TERCERO } from '../puertos';

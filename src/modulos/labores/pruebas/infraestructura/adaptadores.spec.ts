@@ -21,7 +21,7 @@ describe('T07 - Adaptadores de infraestructura para CUL, TER y PER', () => {
             };
 
             const adaptador = new ProveedorCampaniasAdaptador(consultaMock);
-            const res = await adaptador.obtenerCampaniasActivas(empresaId, new Date());
+            const res = await adaptador.obtenerCampaniasActivas(empresaId);
             expect(res).toHaveLength(1);
             expect(res[0].id).toBe('camp-1');
             expect(res[0].lotesIds).toContain('lote-1');

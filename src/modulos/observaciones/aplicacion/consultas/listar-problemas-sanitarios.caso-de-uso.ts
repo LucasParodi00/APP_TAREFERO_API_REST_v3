@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import { ErrorAccesoDenegado } from '../../dominio';
-import type { ConsultaProblemasSanitariosPuerto, FiltroListarProblemasSanitarios, RespuestaPaginada } from '../puertos';
+import type { FiltroListarProblemasSanitarios } from '../../dominio';
+import type { ConsultaProblemasSanitariosPuerto, RespuestaPaginada } from '../puertos';
 import { TOKEN_CONSULTA_PROBLEMAS_SANITARIOS } from '../puertos';
 import type { ProblemaSanitarioLectura } from '../modelos-lectura';
 

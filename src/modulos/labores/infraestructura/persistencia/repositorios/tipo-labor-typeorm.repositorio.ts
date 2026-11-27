@@ -31,7 +31,7 @@ export class TipoLaborTypeOrmRepositorio implements TipoLaborRepositorioPuerto {
     async obtenerPorId(empresaId: string, id: string): Promise<TipoLabor | null> {
         const entity = await this.repo.findOne({
             where: { id, empresaId },
-            relations: ['magnitudes'],
+            relations: { magnitudes: true },
         });
         if (!entity) {
             return null;

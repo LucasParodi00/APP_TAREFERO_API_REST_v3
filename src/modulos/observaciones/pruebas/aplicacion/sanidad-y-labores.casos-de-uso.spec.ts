@@ -47,6 +47,7 @@ describe('Casos de Uso de Sanidad, Labores y Resolución (T06, T07)', () => {
     let reloj: jest.Mocked<Reloj>;
 
     const ctxAdmin: ContextoSolicitud = {
+        solicitudId: 'sol-admin',
         empresaId,
         actorId: 'admin-1',
         roles: ['ADMINISTRADOR'],
@@ -54,6 +55,7 @@ describe('Casos de Uso de Sanidad, Labores y Resolución (T06, T07)', () => {
     };
 
     const ctxCapataz: ContextoSolicitud = {
+        solicitudId: 'sol-capataz',
         empresaId,
         actorId: 'capataz-1',
         roles: ['CAPATAZ'],
@@ -61,6 +63,7 @@ describe('Casos de Uso de Sanidad, Labores y Resolución (T06, T07)', () => {
     };
 
     const ctxSinPermiso: ContextoSolicitud = {
+        solicitudId: 'sol-sin-permiso',
         empresaId,
         actorId: 'user-sin-rol',
         roles: [],

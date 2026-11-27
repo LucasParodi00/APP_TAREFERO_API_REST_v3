@@ -27,7 +27,7 @@ import {
     ErrorPeriodoFenologicoSuperpuesto,
     ErrorTransicionFenologicaNoCronologica,
     ErrorCorreccionFenologicaInvalida,
-    ErrorConcurrenciaOptimista,
+    ErrorVersionConflicto,
     ErrorTransicionInvalida,
 } from '../../dominio';
 import {
@@ -90,7 +90,7 @@ class RepositorioPeriodosAceptacion implements RepositorioPeriodosFenologicos, C
         return {
             implantacionId,
             periodoVigente: vigente ? this.mapear(vigente) : null,
-            estadosHistoricos: historicos.map((p) => this.mapear(p)),
+            periodos: historicos.map((p) => this.mapear(p)),
         };
     }
 
@@ -102,7 +102,6 @@ class RepositorioPeriodosAceptacion implements RepositorioPeriodosFenologicos, C
     private mapear(p: PeriodoFenologico): PeriodoFenologicoLectura {
         return {
             id: p.id,
-            empresaId: p.empresaId,
             implantacionId: p.implantacionId,
             estadoFenologicoId: p.estadoFenologicoId,
             fechaInicio: p.fechaInicio,
@@ -112,7 +111,6 @@ class RepositorioPeriodosAceptacion implements RepositorioPeriodosFenologicos, C
             esVigente: p.esVigente(),
             version: p.version,
             creadoEn: p.creadoEn,
-            actualizadoEn: p.actualizadoEn,
         };
     }
 }
@@ -164,7 +162,7 @@ class RepositorioProblemasAceptacion implements RepositorioProblemasSanitarios, 
                 nombre: p.nombre,
                 descripcion: p.descripcion,
                 cultivoIds: [...p.cultivoIds],
-                estado: p.activo ? ('ACTIVO' as const) : ('INACTIVO' as const),
+                estado: p.esActivo() ? ('ACTIVO' as const) : ('INACTIVO' as const),
                 creadoEn: p.creadoEn,
                 actualizadoEn: p.actualizadoEn,
             })),
@@ -183,7 +181,7 @@ class RepositorioProblemasAceptacion implements RepositorioProblemasSanitarios, 
             nombre: p.nombre,
             descripcion: p.descripcion,
             cultivoIds: [...p.cultivoIds],
-            estado: p.activo ? 'ACTIVO' : 'INACTIVO',
+            estado: p.esActivo() ? 'ACTIVO' : 'INACTIVO',
             creadoEn: p.creadoEn,
             actualizadoEn: p.actualizadoEn,
         };
@@ -218,42 +216,53 @@ class RepositorioObservacionesAceptacion
             id: obs.id,
             empresaId: obs.empresaId,
             tipoObservacionId: obs.tipoObservacionId,
+            tipoObservacionNombre: 'Tipo Observación',
             nota: obs.nota,
             urgencia: obs.urgencia,
             estado: obs.estado,
-            momentoObservado: obs.momentoObservado,
+            momentoObservado: obs.observadoEn,
             registradoPorCuentaId: obs.registradoPorCuentaId,
-            empleadoObservadorId: obs.empleadoObservadorId,
+            empleadoObservadorId: obs.observadoPorEmpleadoId,
             chacraId: obs.chacraId,
             loteId: obs.loteId,
             implantacionId: obs.implantacionId,
             puntoGeografico: obs.puntoGeografico,
             descripcionUbicacion: obs.ubicacionDescripcion,
+            periodoFenologicoId: obs.periodoFenologicoId,
+            historialVersiones: [],
             evidencias: obs.evidencias.map((e) => ({
                 id: e.id,
+                empresaId: e.empresaId,
+                observacionId: e.observacionId,
                 archivoId: e.archivoId,
                 descripcion: e.descripcion,
-                creadoEn: e.creadoEn,
+                vinculadoPorCuentaId: e.vinculadoPorCuentaId,
+                vinculadoEn: e.vinculadoEn,
             })),
             detalleSanitario: obs.detalleSanitario
                 ? {
                       sintomas: obs.detalleSanitario.sintomas,
                       problemaSanitarioId: obs.detalleSanitario.problemaSanitarioId,
+                      problemaSanitarioNombre: null,
                       severidad: obs.detalleSanitario.severidad,
                       nivelCerteza: obs.detalleSanitario.nivelCerteza,
                       cantidadPlantasAfectadas: obs.detalleSanitario.cantidadPlantasAfectadas,
                       porcentajeAfectado: obs.detalleSanitario.porcentajeAfectado,
                       superficieAfectadaHectareas: obs.detalleSanitario.superficieAfectadaHectareas,
+                      confirmadoPorCuentaId: obs.detalleSanitario.confirmadoPorCuentaId,
+                      confirmadoEn: obs.detalleSanitario.confirmadoEn,
                   }
                 : null,
             motivoResolucion: obs.motivoResolucion,
             seguimientos: obs.seguimientos.map((s) => ({
                 id: s.id,
+                observacionId: s.observacionId,
+                fechaHora: s.fechaHora,
                 evaluacion: s.evaluacion,
                 evolucion: s.evolucion,
-                registradoPorId: s.registradoPorId,
+                registradoPorCuentaId: s.registradoPorCuentaId,
+                archivoIds: [...s.archivoIds],
                 creadoEn: s.creadoEn,
-                archivos: s.archivoIds.map((a) => ({ id: a, archivoId: a, nombre: 'archivo' })),
             })),
             version: obs.version,
             creadoEn: obs.creadoEn,
@@ -266,11 +275,13 @@ class RepositorioObservacionesAceptacion
         if (!obs) return [];
         return obs.seguimientos.map((s) => ({
             id: s.id,
+            observacionId: s.observacionId,
+            fechaHora: s.fechaHora,
             evaluacion: s.evaluacion,
             evolucion: s.evolucion,
-            registradoPorId: s.registradoPorId,
+            registradoPorCuentaId: s.registradoPorCuentaId,
+            archivoIds: [...s.archivoIds],
             creadoEn: s.creadoEn,
-            archivos: s.archivoIds.map((a) => ({ id: a, archivoId: a, nombre: 'archivo' })),
         }));
     }
 }
@@ -293,6 +304,7 @@ describe('Pruebas de Aceptación BDD — PLAN-OBS-0002 (Fenología, Sanidad y Ó
     let contadorId = 1;
 
     const contextoUsuario: ContextoSolicitud = {
+        solicitudId: 'sol-usr-1',
         empresaId,
         actorId: '019349c8-0000-7000-8000-000000000099',
         roles: ['ADMINISTRADOR'],
@@ -333,15 +345,16 @@ describe('Pruebas de Aceptación BDD — PLAN-OBS-0002 (Fenología, Sanidad y Ó
         proveedorLabores = {
             generarOrdenLabor: async (datos) => ({
                 ordenId: 'ord-gen-100',
-                tipoLaborId: datos.tipoLaborId,
-                descripcion: datos.nota,
+                numeroOrden: 'ORD-GEN-100',
                 observacionId: datos.observacionId,
-                mensaje: 'Orden de labor generada exitosamente',
+                prioridad: 'ALTA',
+                campaniaId: 'camp-1',
+                estado: 'PLANIFICADA',
             }),
         };
 
         servicioArchivos = {
-            validarArchivosExisten: async () => true,
+            validarArchivoPerteneceAEmpresa: async () => true,
         };
     });
 
@@ -436,8 +449,8 @@ describe('Pruebas de Aceptación BDD — PLAN-OBS-0002 (Fenología, Sanidad y Ó
             // Y el período anterior se cerró con fechaFin coincidente
             const evolucion = await consultarEvolucionCasoUso.ejecutar(implantacionId, contextoUsuario);
             expect(evolucion.periodoVigente?.id).toBe(nuevoPeriodo.id);
-            expect(evolucion.estadosHistoricos).toHaveLength(1);
-            expect(evolucion.estadosHistoricos[0].fechaFin).toBe('2026-11-15');
+            expect(evolucion.periodos).toHaveLength(1);
+            expect(evolucion.periodos[0].fechaFin).toBe('2026-11-15');
         });
 
         it('Escenario: Corrección de historial con motivo y control de concurrencia optimista (OBS-UC-004, OBS-BR-005)', async () => {
@@ -473,7 +486,7 @@ describe('Pruebas de Aceptación BDD — PLAN-OBS-0002 (Fenología, Sanidad y Ó
                     },
                     contextoUsuario,
                 ),
-            ).rejects.toThrow(ErrorConcurrenciaOptimista);
+            ).rejects.toThrow(ErrorVersionConflicto);
 
             // Cuando se corrige con motivo y versión válida
             const corregido = await corregirHistorialCasoUso.ejecutar(

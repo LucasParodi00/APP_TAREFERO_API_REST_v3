@@ -1,5 +1,5 @@
 import { TipoObservacion } from '../../../dominio/agregados/tipo-observacion';
-import { Observacion, RegistroHistorialObservacion } from '../../../dominio/agregados/observacion';
+import { Observacion, RegistroHistorialObservacion, SnapshotObservacion } from '../../../dominio/agregados/observacion';
 import { PeriodoFenologico } from '../../../dominio/agregados/periodo-fenologico';
 import { ProblemaSanitario } from '../../../dominio/agregados/problema-sanitario';
 import { EvidenciaObservacion } from '../../../dominio/entidades/evidencia-observacion';
@@ -261,7 +261,7 @@ export class MapeadorObservacionTypeOrm {
             motivoCambio: String(h.motivoCambio),
             modificadoPorCuentaId: String(h.modificadoPorCuentaId),
             modificadoEn: new Date(String(h.modificadoEn)),
-            snapshot: h.snapshot as Record<string, unknown>,
+            snapshot: h.snapshot as unknown as SnapshotObservacion,
         }));
 
         let detalleSanitario: DetalleSanitario | null = null;

@@ -7,7 +7,7 @@ import { EstadoFenologicoLectura } from '../modelos-lectura/estado-fenologico.le
 export interface ParametrosModificarEstadoFenologico {
     contexto: ContextoSolicitud;
     id: string;
-    nombre: string;
+    nombre?: string;
     descripcion?: string | null;
 }
 
@@ -33,7 +33,7 @@ export class ModificarEstadoFenologicoCasoDeUso {
         }
 
         estado.modificarDatos({
-            nombre,
+            nombre: nombre ?? estado.nombre,
             descripcion,
         });
 

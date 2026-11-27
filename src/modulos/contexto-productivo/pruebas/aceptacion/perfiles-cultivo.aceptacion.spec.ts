@@ -2,6 +2,7 @@ import { ContextoSolicitud, GeneradorIdentificadores } from '../../../../comun/a
 import { IdentificadorUuid } from '../../../../comun/dominio';
 import { Cultivo } from '../../dominio/agregados/cultivo';
 import { PerfilCultivo } from '../../dominio/agregados/perfil-cultivo';
+import { VersionPerfilCultivo } from '../../dominio/entidades/version-perfil-cultivo';
 import { CodigoCultivo, NombreCultivo } from '../../dominio/objetos-valor';
 import { AlcancePerfil, DestinoCampoPerfil, EstadoVersionPerfil, TipoCampoPerfil } from '../../dominio/enumeraciones';
 import { RepositorioCultivos, RepositorioHabilitacionesCultivo, RepositorioPerfilesCultivo } from '../../dominio/repositorios';
@@ -33,6 +34,18 @@ class DobleRepoPerfiles implements RepositorioPerfilesCultivo {
 
     buscarPorId(id: IdentificadorUuid): Promise<PerfilCultivo | null> {
         return Promise.resolve(this.perfiles.get(id.valor) ?? null);
+    }
+
+    buscarPorIdParaActualizar(id: IdentificadorUuid): Promise<PerfilCultivo | null> {
+        return this.buscarPorId(id);
+    }
+
+    buscarVersion(versionId: IdentificadorUuid): Promise<VersionPerfilCultivo | null> {
+        for (const p of this.perfiles.values()) {
+            const v = p.versiones.find((vers) => vers.id.valor === versionId.valor);
+            if (v) return Promise.resolve(v);
+        }
+        return Promise.resolve(null);
     }
 
     buscarPorCultivoYAlcance(
@@ -83,7 +96,8 @@ describe('Aceptación @CUL-UC-002 — Administración del Ciclo de Vida de Perfi
     let casoInactivarVersion: InactivarVersionPerfilCasoDeUso;
 
     const contextoSuperAdmin: ContextoSolicitud = {
-        usuarioId: '018f0a00-0000-7000-8000-000000000099',
+        solicitudId: 'sol-super-admin',
+        actorId: '018f0a00-0000-7000-8000-000000000099',
         roles: ['SUPER_ADMINISTRADOR'],
         permisos: ['CUL-UC-001', 'CUL-UC-002'],
     };
@@ -113,7 +127,6 @@ describe('Aceptación @CUL-UC-002 — Administración del Ciclo de Vida de Perfi
             guardar: jest.fn().mockResolvedValue(undefined),
             buscarPorEmpresaYCultivo: jest.fn().mockResolvedValue({}),
             buscarPorId: jest.fn().mockResolvedValue(null),
-            listarPorEmpresa: jest.fn().mockResolvedValue([]),
         };
 
         verificadorEmpresa = {

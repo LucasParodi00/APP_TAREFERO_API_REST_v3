@@ -150,7 +150,8 @@ describe('Aceptación @CUL-UC-012 — Administración de Habilitaciones por Empr
     const otraEmpresaId = '018f0a00-0000-7000-8000-000000000020';
 
     const contextoAdminEmpresa: ContextoSolicitud = {
-        usuarioId: '018f0a00-0000-7000-8000-000000000001',
+        solicitudId: 'sol-admin',
+        actorId: '018f0a00-0000-7000-8000-000000000001',
         empresaId: empresaActivaId,
         roles: ['ADMINISTRADOR_EMPRESA'],
         permisos: ['CUL-UC-012'],
@@ -249,7 +250,8 @@ describe('Aceptación @CUL-UC-012 — Administración de Habilitaciones por Empr
     it('debe rechazar habilitación si la empresa está inactiva', async () => {
         const empresaInactivaId = '018f0a00-0000-7000-8000-000000000099';
         const ctx: ContextoSolicitud = {
-            usuarioId: '018f0a00-0000-7000-8000-000000000002',
+            solicitudId: 'sol-super',
+            actorId: '018f0a00-0000-7000-8000-000000000002',
             roles: ['SUPER_ADMINISTRADOR'],
             permisos: ['CUL-UC-012'],
         };

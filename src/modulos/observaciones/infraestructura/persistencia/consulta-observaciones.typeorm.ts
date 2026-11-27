@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DataSource, Repository } from 'typeorm';
 import type { ConsultaObservacionesPuerto, FiltroListarObservaciones, RespuestaPaginada } from '../../aplicacion/puertos';
-import type { ObservacionResumenLectura, ObservacionDetalleLectura } from '../../aplicacion/modelos-lectura';
+import type { ObservacionResumenLectura, ObservacionDetalleLectura, DetalleSanitarioLectura } from '../../aplicacion/modelos-lectura';
 import type { UrgenciaObservacion, EstadoObservacion } from '../../dominio/enumeraciones';
 import { ObservacionTypeOrmEntity } from './observacion.typeorm-entity';
 import { TipoObservacionTypeOrmEntity } from './tipo-observacion.typeorm-entity';
@@ -152,7 +152,7 @@ export class ConsultaObservacionesTypeOrm implements ConsultaObservacionesPuerto
             order: { fechaHora: 'ASC' },
         });
 
-        let detalleSanitario = null;
+        let detalleSanitario: DetalleSanitarioLectura | null = null;
         if (obsEntity.detalleSanitario) {
             const raw = obsEntity.detalleSanitario;
             let problemaNombre: string | null = null;

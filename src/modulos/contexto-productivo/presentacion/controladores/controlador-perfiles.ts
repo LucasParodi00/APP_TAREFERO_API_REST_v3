@@ -10,7 +10,8 @@ import {
     InactivarVersionPerfilCasoDeUso,
 } from '../../aplicacion/comandos';
 import { ConsultarPerfilCasoDeUso, ListarPerfilesCasoDeUso } from '../../aplicacion/consultas';
-import { ConsultaPerfiles, TOKEN_CONSULTA_PERFILES } from '../../aplicacion/consultas/consulta-perfiles.puerto';
+import { TOKEN_CONSULTA_PERFILES } from '../../aplicacion/consultas/consulta-perfiles.puerto';
+import type { ConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
 import type { PerfilResumenLectura, PerfilDetalleLectura, VersionPerfilLectura } from '../../aplicacion/modelos-lectura';
 import { CrearPerfilDto, CrearVersionPerfilDto, ModificarBorradorDto, ListarPerfilesDto } from '../dtos';
 
@@ -42,7 +43,11 @@ export class ControladorPerfiles {
             loteId: dto.loteId,
             nombre: dto.nombre,
             descripcion: dto.descripcion,
-            campos: dto.campos,
+            campos: dto.campos?.map((c, idx) => ({
+                ...c,
+                orden: c.orden ?? idx + 1,
+                validaciones: c.validaciones as any,
+            })),
         });
     }
 
@@ -73,7 +78,7 @@ export class ControladorPerfiles {
     ): Promise<PerfilDetalleLectura> {
         return this.consultarPerfilCasoDeUso.ejecutar({
             contexto,
-            perfilId,
+            id: perfilId,
         });
     }
 
@@ -89,7 +94,11 @@ export class ControladorPerfiles {
             contexto,
             perfilId,
             versionPadreId: dto.versionPadreId,
-            campos: dto.campos,
+            campos: dto.campos?.map((c, idx) => ({
+                ...c,
+                orden: c.orden ?? idx + 1,
+                validaciones: c.validaciones as any,
+            })),
         });
     }
 
@@ -119,7 +128,11 @@ export class ControladorPerfiles {
             contexto,
             perfilId,
             versionId,
-            campos: dto.campos,
+            campos: dto.campos.map((c, idx) => ({
+                ...c,
+                orden: c.orden ?? idx + 1,
+                validaciones: c.validaciones as any,
+            })),
         });
     }
 
@@ -130,7 +143,7 @@ export class ControladorPerfiles {
         @Param('perfilId') perfilId: string,
         @Param('versionId') versionId: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
-    ): Promise<PerfilDetalleLectura> {
+    ): Promise<VersionPerfilLectura> {
         return this.publicarVersionCasoDeUso.ejecutar({
             contexto,
             perfilId,
@@ -145,7 +158,7 @@ export class ControladorPerfiles {
         @Param('perfilId') perfilId: string,
         @Param('versionId') versionId: string,
         @ContextoUsuario() contexto: ContextoSolicitud,
-    ): Promise<PerfilDetalleLectura> {
+    ): Promise<VersionPerfilLectura> {
         return this.inactivarVersionCasoDeUso.ejecutar({
             contexto,
             perfilId,

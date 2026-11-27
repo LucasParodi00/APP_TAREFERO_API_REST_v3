@@ -75,6 +75,7 @@ describe('T04 - Casos de uso de Confirmación y Corrección (LAB-UC-009 y LAB-UC
 
         empresaMock = {
             resolverPorId: jest.fn().mockResolvedValue({ id: empresaId, estado: 'ACTIVA' } as any),
+            resolverPorAlias: jest.fn().mockResolvedValue(null),
         };
 
         ucConfirmar = new ConfirmarEjecucionLaborCasoUso(ejecucionRepoMock, inventarioMock, empresaMock);

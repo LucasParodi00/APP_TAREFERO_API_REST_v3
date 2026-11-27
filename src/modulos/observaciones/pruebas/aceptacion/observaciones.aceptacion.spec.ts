@@ -90,7 +90,7 @@ class ConsultaObservacionesAceptacion implements ConsultaObservacionesPuerto {
         private readonly repoTipos: RepositorioTiposAceptacion,
     ) {}
 
-    async listar(empresaId: string, filtro: FiltroListarObservaciones): Promise<ResultadoPaginado<ObservacionResumenLectura>> {
+    async listar(empresaId: string, filtro: FiltroListarObservaciones): Promise<RespuestaPaginada<ObservacionResumenLectura>> {
         const todos: ObservacionResumenLectura[] = [];
 
         for (const obs of this.repoObs.observaciones.values()) {

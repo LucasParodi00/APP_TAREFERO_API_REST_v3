@@ -2,14 +2,22 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { ContextoSolicitud } from '../../../../comun/aplicacion';
 import {
     TOKEN_EJECUCION_LABOR_REPOSITORIO,
+} from '../puertos/ejecucion-labor-repositorio.puerto';
+import type {
     EjecucionLaborRepositorioPuerto,
 } from '../puertos/ejecucion-labor-repositorio.puerto';
-import { TOKEN_ORDEN_LABOR_REPOSITORIO, OrdenLaborRepositorioPuerto } from '../puertos/orden-labor-repositorio.puerto';
-import { TOKEN_TIPO_LABOR_REPOSITORIO, TipoLaborRepositorioPuerto } from '../puertos/tipo-labor-repositorio.puerto';
-import { TOKEN_PROVEEDOR_CAMPANIAS, ProveedorCampaniasPuerto } from '../puertos/proveedor-campanias.puerto';
-import { TOKEN_PROVEEDOR_TERRITORIO, ProveedorTerritorioPuerto } from '../puertos/proveedor-territorio.puerto';
+import { TOKEN_ORDEN_LABOR_REPOSITORIO } from '../puertos/orden-labor-repositorio.puerto';
+import type { OrdenLaborRepositorioPuerto } from '../puertos/orden-labor-repositorio.puerto';
+import { TOKEN_TIPO_LABOR_REPOSITORIO } from '../puertos/tipo-labor-repositorio.puerto';
+import type { TipoLaborRepositorioPuerto } from '../puertos/tipo-labor-repositorio.puerto';
+import { TOKEN_PROVEEDOR_CAMPANIAS } from '../puertos/proveedor-campanias.puerto';
+import type { ProveedorCampaniasPuerto } from '../puertos/proveedor-campanias.puerto';
+import { TOKEN_PROVEEDOR_TERRITORIO } from '../puertos/proveedor-territorio.puerto';
+import type { ProveedorTerritorioPuerto } from '../puertos/proveedor-territorio.puerto';
 import {
     RESOLVEDOR_EMPRESA_PUBLICO,
+} from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
+import type {
     ResolvedorEmpresaPublico,
 } from '../../../empresas/aplicacion/puertos/resolvedor-empresa-publico.puerto';
 import { ResolvedorCampaniaLabor } from '../../dominio/servicios/resolvedor-campania-labor.servicio';

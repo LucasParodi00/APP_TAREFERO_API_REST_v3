@@ -3,7 +3,8 @@ import type { ContextoSolicitud, ResultadoPaginado } from '../../../../comun/apl
 import { CriteriosPaginacion } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
 import { CrearCultivoCasoDeUso, InactivarCultivoCasoDeUso } from '../../aplicacion/comandos';
-import { ConsultaCultivos, TOKEN_CONSULTA_CULTIVOS } from '../../aplicacion/consultas/consulta-cultivos.puerto';
+import { TOKEN_CONSULTA_CULTIVOS } from '../../aplicacion/consultas/consulta-cultivos.puerto';
+import type { ConsultaCultivos } from '../../aplicacion/consultas/consulta-cultivos.puerto';
 import type { CultivoResumenLectura, CultivoDetalleLectura } from '../../aplicacion/modelos-lectura';
 import { CrearCultivoDto, ListarCultivosDto } from '../dtos';
 
@@ -59,7 +60,7 @@ export class ControladorCultivos {
     ): Promise<CultivoResumenLectura> {
         return this.inactivarCultivoCasoDeUso.ejecutar({
             contexto,
-            cultivoId,
+            id: cultivoId,
         });
     }
 }

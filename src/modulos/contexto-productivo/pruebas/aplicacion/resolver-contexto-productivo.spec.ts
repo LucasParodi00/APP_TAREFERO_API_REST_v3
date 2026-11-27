@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { ResultadoPaginado } from '../../../../comun/aplicacion';
 import { ErrorImplantacionNoEncontrada, ErrorCicloNoEncontrado } from '../../dominio/errores';
 import {
     ConsultaImplantaciones,
@@ -9,9 +10,10 @@ import {
     CicloProductivoLectura,
 } from '../../aplicacion/puertos';
 import { ConsultaCultivos } from '../../aplicacion/consultas/consulta-cultivos.puerto';
-import { ConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
+import { ConsultaEstadosFenologicos, FiltrosConsultaEstadosFenologicos } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
 import { ConsultaPerfiles } from '../../aplicacion/consultas/consulta-perfiles.puerto';
 import { ResolverContextoProductivoCasoDeUso } from '../../aplicacion/consultas/resolver-contexto-productivo.caso-de-uso';
+import type { CultivoDetalleLectura, EstadoFenologicoLectura, PerfilResumenLectura, PerfilDetalleLectura } from '../../aplicacion/modelos-lectura';
 
 class ConsultaImplantacionesMock implements Partial<ConsultaImplantaciones> {
     public implantaciones: ImplantacionLectura[] = [];
@@ -56,7 +58,7 @@ class ConsultaCiclosMock implements Partial<ConsultaCiclosProductivos> {
 class ConsultaCultivosMock implements Partial<ConsultaCultivos> {
     public cultivos: Map<string, { id: string; nombre: string }> = new Map();
 
-    consultarPorId(id: string): Promise<unknown> {
+    consultarPorId(id: string): Promise<CultivoDetalleLectura | null> {
         const c = this.cultivos.get(id);
         if (!c) return Promise.resolve(null);
         return Promise.resolve({
@@ -64,24 +66,29 @@ class ConsultaCultivosMock implements Partial<ConsultaCultivos> {
             nombre: c.nombre,
             codigo: 'COD',
             estado: 'ACTIVO',
+            descripcion: null,
             variedades: [],
-        });
+        } as CultivoDetalleLectura);
     }
 }
 
 class ConsultaEstadosFenologicosMock implements Partial<ConsultaEstadosFenologicos> {
     public estados: Array<{ id: string; codigo: string; nombre: string; orden: number; cultivoId: string }> = [];
 
-    listarPorCultivo(filtros: { cultivoId: string }): Promise<unknown[]> {
-        return Promise.resolve(this.estados.filter((e) => e.cultivoId === filtros.cultivoId).sort((a, b) => a.orden - b.orden));
+    listarPorCultivo(filtros: FiltrosConsultaEstadosFenologicos): Promise<EstadoFenologicoLectura[]> {
+        return Promise.resolve(
+            this.estados
+                .filter((e) => e.cultivoId === filtros.cultivoId)
+                .sort((a, b) => a.orden - b.orden) as EstadoFenologicoLectura[],
+        );
     }
 }
 
 class ConsultaPerfilesMock implements Partial<ConsultaPerfiles> {
-    listar(): Promise<unknown> {
-        return Promise.resolve({ datos: [], total: 0 });
+    listar(): Promise<ResultadoPaginado<PerfilResumenLectura>> {
+        return Promise.resolve(new ResultadoPaginado<PerfilResumenLectura>([], { total: 0, limite: 10, desplazamiento: 0 }));
     }
-    consultarPorId(): Promise<unknown> {
+    consultarPorId(): Promise<PerfilDetalleLectura | null> {
         return Promise.resolve(null);
     }
 }

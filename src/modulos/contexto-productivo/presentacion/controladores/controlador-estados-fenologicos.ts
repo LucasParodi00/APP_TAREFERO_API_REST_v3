@@ -9,8 +9,10 @@ import {
 } from '../../aplicacion/comandos';
 import { ListarEstadosFenologicosCasoDeUso } from '../../aplicacion/consultas';
 import {
-    ConsultaEstadosFenologicos,
     TOKEN_CONSULTA_ESTADOS_FENOLOGICOS,
+} from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
+import type {
+    ConsultaEstadosFenologicos,
 } from '../../aplicacion/consultas/consulta-estados-fenologicos.puerto';
 import type { EstadoFenologicoLectura } from '../../aplicacion/modelos-lectura';
 import { CrearEstadoFenologicoDto, ModificarEstadoFenologicoDto, ReordenarEstadosDto, ListarEstadosDto } from '../dtos';
@@ -73,7 +75,7 @@ export class ControladorEstadosFenologicos {
             contexto,
             empresaId: contexto.empresaId ?? '',
             cultivoId,
-            nuevoOrden: dto.orden,
+            items: dto.orden.map((item) => ({ id: item.id, nuevoOrden: item.orden })),
         });
     }
 
@@ -101,11 +103,9 @@ export class ControladorEstadosFenologicos {
     ): Promise<EstadoFenologicoLectura> {
         return this.modificarEstadoCasoDeUso.ejecutar({
             contexto,
-            empresaId: contexto.empresaId ?? '',
             id,
             nombre: dto.nombre,
             descripcion: dto.descripcion,
-            orden: dto.orden,
         });
     }
 
@@ -118,7 +118,6 @@ export class ControladorEstadosFenologicos {
     ): Promise<EstadoFenologicoLectura> {
         return this.inactivarEstadoCasoDeUso.ejecutar({
             contexto,
-            empresaId: contexto.empresaId ?? '',
             id,
         });
     }

@@ -64,7 +64,7 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
             evolucionCasoUso.ejecutar.mockResolvedValue({
                 implantacionId: 'imp-1',
                 periodoVigente: null,
-                estadosHistoricos: [],
+                periodos: [],
             });
 
             const res = await controller.consultarEvolucion('imp-1', contexto);
@@ -76,17 +76,15 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
             const resMock = mockResponse();
             iniciarCasoUso.ejecutar.mockResolvedValue({
                 id: 'per-1',
-                empresaId: contexto.empresaId!,
                 implantacionId: 'imp-1',
                 estadoFenologicoId: 'ef-1',
-                fechaInicio: new Date('2026-11-01'),
+                fechaInicio: '2026-11-01',
                 fechaFin: null,
                 nota: 'Inicio',
                 evaluacion: EvaluacionFenologica.BUENA,
                 esVigente: true,
                 version: 1,
                 creadoEn: new Date('2026-11-01T00:00:00.000Z'),
-                actualizadoEn: new Date('2026-11-01T00:00:00.000Z'),
             });
 
             const resultado = await controller.iniciar(
@@ -109,17 +107,15 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
             const resMock = mockResponse();
             transicionCasoUso.ejecutar.mockResolvedValue({
                 id: 'per-2',
-                empresaId: contexto.empresaId!,
                 implantacionId: 'imp-1',
                 estadoFenologicoId: 'ef-2',
-                fechaInicio: new Date('2026-11-15'),
+                fechaInicio: '2026-11-15',
                 fechaFin: null,
                 nota: 'Transición',
                 evaluacion: null,
                 esVigente: true,
                 version: 1,
                 creadoEn: new Date('2026-11-15T00:00:00.000Z'),
-                actualizadoEn: new Date('2026-11-15T00:00:00.000Z'),
             });
 
             const resultado = await controller.transicion(
@@ -141,17 +137,15 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
             const resMock = mockResponse();
             corregirCasoUso.ejecutar.mockResolvedValue({
                 id: 'per-1',
-                empresaId: contexto.empresaId!,
                 implantacionId: 'imp-1',
                 estadoFenologicoId: 'ef-1',
-                fechaInicio: new Date('2026-11-02'),
+                fechaInicio: '2026-11-02',
                 fechaFin: null,
                 nota: 'Corregido',
                 evaluacion: null,
                 esVigente: true,
                 version: 2,
                 creadoEn: new Date('2026-11-01T00:00:00.000Z'),
-                actualizadoEn: new Date('2026-11-02T00:00:00.000Z'),
             });
 
             const resultado = await controller.corregir(
@@ -315,11 +309,13 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
         it('debe vincular seguimiento sanitario', async () => {
             vincularSeguimientoSanitarioCasoDeUso.ejecutar.mockResolvedValue({
                 id: 'seg-1',
+                observacionId: 'obs-1',
+                fechaHora: new Date('2026-11-25T10:00:00.000Z'),
                 evaluacion: 'Mejoría tras aplicación',
                 evolucion: EvolucionSanitaria.FAVORABLE,
                 creadoEn: new Date('2026-11-25T10:00:00.000Z'),
-                registradoPorId: contexto.actorId,
-                archivos: [],
+                registradoPorCuentaId: contexto.actorId,
+                archivoIds: [],
             });
 
             const res = await controller.vincularSeguimientoSanitario(
@@ -337,9 +333,11 @@ describe('Controladores HTTP PLAN-OBS-0002 (Fenología, Sanidad y Órdenes)', ()
         it('debe generar orden de labor desde observación', async () => {
             generarOrdenLaborCasoDeUso.ejecutar.mockResolvedValue({
                 ordenId: 'ord-123',
-                descripcion: 'Fumigación dirigida',
+                numeroOrden: 'ORD-123',
+                prioridad: 'ALTA',
+                campaniaId: 'camp-1',
+                estado: 'PLANIFICADA',
                 observacionId: 'obs-1',
-                mensaje: 'Orden de labor creada exitosamente',
             });
 
             const res = await controller.generarOrdenLabor(

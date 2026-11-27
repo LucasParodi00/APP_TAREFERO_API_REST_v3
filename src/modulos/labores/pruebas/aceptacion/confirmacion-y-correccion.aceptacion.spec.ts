@@ -146,6 +146,7 @@ describe('Pruebas de Aceptación: Confirmación y Corrección de Ejecuciones de 
 
         empresaMock = {
             resolverPorId: jest.fn().mockResolvedValue({ id: empresaId, estado: 'ACTIVA' } as any),
+            resolverPorAlias: jest.fn().mockResolvedValue(null),
         };
 
         const tipoLaborRepoMock = {

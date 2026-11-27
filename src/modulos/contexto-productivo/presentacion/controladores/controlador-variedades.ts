@@ -3,7 +3,8 @@ import type { ContextoSolicitud, ResultadoPaginado } from '../../../../comun/apl
 import { CriteriosPaginacion } from '../../../../comun/aplicacion';
 import { ContextoUsuario, RequierePermiso } from '../../../../comun/presentacion';
 import { CrearVariedadCasoDeUso, InactivarVariedadCasoDeUso } from '../../aplicacion/comandos';
-import { ConsultaVariedades, TOKEN_CONSULTA_VARIEDADES } from '../../aplicacion/consultas/consulta-variedades.puerto';
+import { TOKEN_CONSULTA_VARIEDADES } from '../../aplicacion/consultas/consulta-variedades.puerto';
+import type { ConsultaVariedades } from '../../aplicacion/consultas/consulta-variedades.puerto';
 import type { VariedadResumenLectura, VariedadDetalleLectura } from '../../aplicacion/modelos-lectura';
 import { CrearVariedadDto, ListarVariedadesDto } from '../dtos';
 
@@ -65,7 +66,7 @@ export class ControladorVariedades {
     ): Promise<VariedadResumenLectura> {
         return this.inactivarVariedadCasoDeUso.ejecutar({
             contexto,
-            variedadId,
+            id: variedadId,
         });
     }
 }

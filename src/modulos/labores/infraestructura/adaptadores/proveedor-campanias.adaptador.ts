@@ -2,6 +2,8 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ProveedorCampaniasPuerto, CampaniaActivaDto } from '../../aplicacion/puertos/proveedor-campanias.puerto';
 import {
     TOKEN_CONSULTA_CAMPANAS,
+} from '../../../contexto-productivo/aplicacion/puertos/consulta-campanas.puerto';
+import type {
     ConsultaCampanas,
 } from '../../../contexto-productivo/aplicacion/puertos/consulta-campanas.puerto';
 

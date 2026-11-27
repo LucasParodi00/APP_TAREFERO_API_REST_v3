@@ -47,6 +47,12 @@ export class CampoPerfilEntradaDto {
     requerido!: boolean;
 
     @IsOptional()
+    @Type(() => Number)
+    @IsInt()
+    @Min(1)
+    orden?: number;
+
+    @IsOptional()
     @IsUUID()
     unidadId?: string;
 
