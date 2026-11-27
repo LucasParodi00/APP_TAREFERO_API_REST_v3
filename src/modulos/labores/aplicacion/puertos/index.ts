@@ -5,4 +5,5 @@ export * from './proveedor-campanias.puerto';
 export * from './proveedor-territorio.puerto';
 export * from './proveedor-personal.puerto';
 export * from './proveedor-observaciones.puerto';
+export * from './proveedor-inventario.puerto';
 export * from './ejecucion-labor-repositorio.puerto';

@@ -64,12 +64,12 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 
 - **Épica:** `EPIC-006`
 - **Tipo:** Implementación
-- **Estado:** Lista
+- **Estado:** En verificación
 - **Prioridad:** Alta
 - **Alcance:** `LAB-UC-009`, `LAB-UC-010`
 - **Depende de:** `LAB-TASK-004`; contratos de `LAB-DEP-005`, `LAB-DEP-008`
-- **Plan:** `PLAN-LAB-0004` (previsto)
-- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación.
+- **Plan:** `PLAN-LAB-0004`
+- **Bloqueo:** Ninguno. Implementación de Fase 3 completada con 217 tests pasando al 100%. Listo para Fase 4.
 
 ## LAB-TASK-006 — Conciliar tiempos y consultar historia
 
@@ -79,8 +79,8 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Prioridad:** Media
 - **Alcance:** `LAB-UC-012`, `LAB-UC-013`
 - **Depende de:** `LAB-TASK-004`, `LAB-TASK-005`; contratos de `LAB-DEP-002`, `LAB-DEP-004`, `LAB-DEP-008`
-- **Plan:** `PLAN-LAB-0005` (previsto)
-- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación.
+- **Plan:** `PLAN-LAB-0005`
+- **Bloqueo:** Ninguno. Formulado en Fase 2 en estado Borrador; depende de la ejecución previa de LAB-TASK-005.
 
 ## LAB-TASK-007 — Proveer hechos e integrar módulos consumidores
 
@@ -90,5 +90,5 @@ Completada exige: tarea de especificación con sus ítems Aprobado; o plan Cerra
 - **Prioridad:** Alta
 - **Alcance:** `LAB-UC-014`
 - **Depende de:** `LAB-TASK-004`, `LAB-TASK-005`; contratos de `LAB-DEP-004`, `LAB-DEP-005`, `LAB-DEP-007`, `LAB-DEP-008`, `LAB-DEP-009`
-- **Plan:** `PLAN-LAB-0005` (previsto)
-- **Bloqueo:** Ninguno. Debe respetar sus dependencias al ordenar la planificación y proveer a PER hechos individuales sin montos ni repartos monetarios.
+- **Plan:** `PLAN-LAB-0005`
+- **Bloqueo:** Ninguno. Formulado en Fase 2 en estado Borrador; depende de la ejecución previa de LAB-TASK-005.

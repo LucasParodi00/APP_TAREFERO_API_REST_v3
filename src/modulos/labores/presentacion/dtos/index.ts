@@ -10,3 +10,4 @@ export * from './registrar-participacion.dto';
 export * from './declarar-consumos.dto';
 export * from './cambiar-estado-ejecucion.dto';
 export * from './listar-ejecuciones.dto';
+export * from './confirmar-corregir-ejecucion.dto';

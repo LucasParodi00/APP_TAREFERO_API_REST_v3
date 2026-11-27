@@ -1,5 +1,6 @@
 import { v7 as uuidv7 } from 'uuid';
 import { EstadoEjecucionLabor } from '../enumeraciones/estado-ejecucion-labor.enum';
+import { EstadoVersionEjecucion } from '../enumeraciones/estado-version-ejecucion.enum';
 import { TipoEventoEjecucion } from '../enumeraciones/tipo-evento-ejecucion.enum';
 import { VersionEjecucion } from './version-ejecucion.entidad';
 import { EventoEjecucion } from './evento-ejecucion.entidad';
@@ -7,11 +8,18 @@ import { EvidenciaLabor } from './evidencia-labor.entidad';
 import { ParticipacionLabor } from './participacion-labor.entidad';
 import { ConsumoLabor } from './consumo-labor.entidad';
 import { MotivoCancelacion } from '../objetos-valor/motivo-cancelacion.vo';
+import { MotivoCorreccion } from '../objetos-valor/motivo-correccion.vo';
+import { MotivoAnulacion } from '../objetos-valor/motivo-anulacion.vo';
 import {
     ErrorTenantInvalido,
     ErrorContextoInvalido,
     ErrorTransicionEjecucionInvalida,
     ErrorCancelacionInvalida,
+    ErrorConfirmacionInvalida,
+    ErrorCorreccionInvalida,
+    ErrorAnulacionInvalida,
+    ErrorVersionInvalida,
+    ErrorVersionNoEncontrada,
 } from '../errores/errores-labores';
 
 const FORMATO_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -53,6 +61,7 @@ export interface PropsReconstituirEjecucionLabor {
     evidencias: EvidenciaLabor[];
     creadaPorCuentaId: string;
     motivoCancelacion: MotivoCancelacion | null;
+    motivoAnulacion?: MotivoAnulacion | null;
     version: number;
     creadoEn: Date;
     actualizadoEn: Date;
@@ -71,6 +80,7 @@ export class EjecucionLabor {
     private _evidencias: EvidenciaLabor[];
     private readonly _creadaPorCuentaId: string;
     private _motivoCancelacion: MotivoCancelacion | null;
+    private _motivoAnulacion: MotivoAnulacion | null;
     private _version: number;
     private readonly _creadoEn: Date;
     private _actualizadoEn: Date;
@@ -88,6 +98,7 @@ export class EjecucionLabor {
         this._evidencias = props.evidencias;
         this._creadaPorCuentaId = props.creadaPorCuentaId;
         this._motivoCancelacion = props.motivoCancelacion;
+        this._motivoAnulacion = props.motivoAnulacion ?? null;
         this._version = props.version;
         this._creadoEn = props.creadoEn;
         this._actualizadoEn = props.actualizadoEn;
@@ -270,6 +281,130 @@ export class EjecucionLabor {
         );
         this._version += 1;
         this._actualizadoEn = new Date();
+    }
+
+    confirmar(cuentaId: string): void {
+        if (this._estado === EstadoEjecucionLabor.CONFIRMADA) {
+            throw new ErrorConfirmacionInvalida('La ejecución ya se encuentra CONFIRMADA.');
+        }
+
+        if (this._estado !== EstadoEjecucionLabor.FINALIZADA && this._estado !== EstadoEjecucionLabor.CANCELADA) {
+            throw new ErrorConfirmacionInvalida(
+                `Solo se puede confirmar una ejecución en estado FINALIZADA o CANCELADA con hechos parciales. Estado actual: ${this._estado}.`,
+            );
+        }
+
+        this._estado = EstadoEjecucionLabor.CONFIRMADA;
+        this.versionActual.confirmar(cuentaId);
+        this._eventos.push(
+            EventoEjecucion.crear({
+                empresaId: this._empresaId,
+                ejecucionLaborId: this._id,
+                tipoEvento: TipoEventoEjecucion.CONFIRMADA,
+                cuentaId,
+            }),
+        );
+        this._version += 1;
+        this._actualizadoEn = new Date();
+    }
+
+    prepararCorreccion(cuentaId: string, motivo: MotivoCorreccion): VersionEjecucion {
+        if (this._estado !== EstadoEjecucionLabor.CONFIRMADA) {
+            throw new ErrorCorreccionInvalida(
+                `Solo se pueden corregir ejecuciones en estado CONFIRMADA. Estado actual: ${this._estado}.`,
+            );
+        }
+
+        const versionEnPrep = this._versiones.find((v) => v.estadoVersion === EstadoVersionEjecucion.EN_PREPARACION);
+        if (versionEnPrep) {
+            throw new ErrorVersionInvalida('Ya existe una versión de corrección en preparación pendiente de confirmar.');
+        }
+
+        const versionVigente = this.versionActual;
+        const siguienteNumero = Math.max(...this._versiones.map((v) => v.numero)) + 1;
+
+        const nuevaVersion = VersionEjecucion.crearCorreccion({
+            empresaId: this._empresaId,
+            ejecucionLaborId: this._id,
+            numero: siguienteNumero,
+            versionAnteriorId: versionVigente.id,
+            motivoCambio: motivo.valor,
+            versionPrevia: versionVigente,
+        });
+
+        this._versiones.push(nuevaVersion);
+        this._version += 1;
+        this._actualizadoEn = new Date();
+        return nuevaVersion;
+    }
+
+    confirmarCorreccion(cuentaId: string): void {
+        if (this._estado !== EstadoEjecucionLabor.CONFIRMADA) {
+            throw new ErrorCorreccionInvalida(
+                `Solo se pueden confirmar correcciones en ejecuciones en estado CONFIRMADA. Estado actual: ${this._estado}.`,
+            );
+        }
+
+        const versionEnPrep = this._versiones.find((v) => v.estadoVersion === EstadoVersionEjecucion.EN_PREPARACION);
+        if (!versionEnPrep) {
+            throw new ErrorVersionNoEncontrada('No existe ninguna versión de corrección en preparación para confirmar.');
+        }
+
+        const versionPrevia = this._versiones.find((v) => v.id === versionEnPrep.versionAnteriorId);
+        if (versionPrevia) {
+            versionPrevia.sustituir();
+        }
+
+        versionEnPrep.confirmar(cuentaId);
+        this._versionActualNumero = versionEnPrep.numero;
+
+        this._eventos.push(
+            EventoEjecucion.crear({
+                empresaId: this._empresaId,
+                ejecucionLaborId: this._id,
+                tipoEvento: TipoEventoEjecucion.CORREGIDA,
+                cuentaId,
+                motivo: versionEnPrep.motivoCambio,
+            }),
+        );
+        this._version += 1;
+        this._actualizadoEn = new Date();
+    }
+
+    anular(cuentaId: string, motivo: MotivoAnulacion): void {
+        if (this._estado !== EstadoEjecucionLabor.CONFIRMADA) {
+            throw new ErrorAnulacionInvalida(
+                `Solo se puede anular una ejecución que se encuentre en estado CONFIRMADA. Estado actual: ${this._estado}.`,
+            );
+        }
+
+        this._estado = EstadoEjecucionLabor.ANULADA;
+        this.versionActual.anular();
+        this._motivoAnulacion = motivo;
+
+        this._eventos.push(
+            EventoEjecucion.crear({
+                empresaId: this._empresaId,
+                ejecucionLaborId: this._id,
+                tipoEvento: TipoEventoEjecucion.ANULADA,
+                cuentaId,
+                motivo: motivo.valor,
+            }),
+        );
+        this._version += 1;
+        this._actualizadoEn = new Date();
+    }
+
+    obtenerVersion(numero: number): VersionEjecucion | null {
+        return this._versiones.find((v) => v.numero === numero) ?? null;
+    }
+
+    get versionEnPreparacion(): VersionEjecucion | null {
+        return this._versiones.find((v) => v.estadoVersion === EstadoVersionEjecucion.EN_PREPARACION) ?? null;
+    }
+
+    get motivoAnulacion(): MotivoAnulacion | null {
+        return this._motivoAnulacion;
     }
 
     agregarParticipaciones(participaciones: ParticipacionLabor[]): void {

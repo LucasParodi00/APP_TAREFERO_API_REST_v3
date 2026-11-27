@@ -5,3 +5,5 @@ export * from './alcance-cuantificado.vo';
 export * from './intervalo-tiempo.vo';
 export * from './porcentaje-operativo.vo';
 export * from './cantidad-individual.vo';
+export * from './motivo-correccion.vo';
+export * from './motivo-anulacion.vo';

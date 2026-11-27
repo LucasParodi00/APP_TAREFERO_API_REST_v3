@@ -22,6 +22,11 @@ import {
     CambiarEstadoOperativoEjecucionCasoUso,
     ConsultarEjecucionLaborCasoUso,
     ListarEjecucionesLaborCasoUso,
+    ConfirmarEjecucionLaborCasoUso,
+    PrepararCorreccionEjecucionCasoUso,
+    ModificarVersionEnPreparacionCasoUso,
+    ConfirmarCorreccionEjecucionCasoUso,
+    AnularEjecucionLaborCasoUso,
 } from './aplicacion/casos-uso';
 import {
     TOKEN_TIPO_LABOR_REPOSITORIO,
@@ -32,6 +37,7 @@ import {
     TOKEN_PROVEEDOR_TERRITORIO,
     TOKEN_PROVEEDOR_PERSONAL,
     TOKEN_PROVEEDOR_OBSERVACIONES,
+    TOKEN_PROVEEDOR_INVENTARIO,
 } from './aplicacion/puertos';
 import { TipoLaborTypeOrmRepositorio } from './infraestructura/persistencia/repositorios/tipo-labor-typeorm.repositorio';
 import { OrdenLaborTypeOrmRepositorio } from './infraestructura/persistencia/repositorios/orden-labor-typeorm.repositorio';
@@ -41,6 +47,7 @@ import { ProveedorCampaniasAdaptador } from './infraestructura/adaptadores/prove
 import { ProveedorTerritorioAdaptador } from './infraestructura/adaptadores/proveedor-territorio.adaptador';
 import { ProveedorPersonalAdaptador } from './infraestructura/adaptadores/proveedor-personal.adaptador';
 import { ProveedorObservacionesAdaptador } from './infraestructura/adaptadores/proveedor-observaciones.adaptador';
+import { ProveedorInventarioAdaptador } from './infraestructura/adaptadores/proveedor-inventario.adaptador';
 import { ResolvedorCampaniaLabor } from './dominio/servicios/resolvedor-campania-labor.servicio';
 
 @Module({
@@ -67,6 +74,11 @@ import { ResolvedorCampaniaLabor } from './dominio/servicios/resolvedor-campania
         CambiarEstadoOperativoEjecucionCasoUso,
         ConsultarEjecucionLaborCasoUso,
         ListarEjecucionesLaborCasoUso,
+        ConfirmarEjecucionLaborCasoUso,
+        PrepararCorreccionEjecucionCasoUso,
+        ModificarVersionEnPreparacionCasoUso,
+        ConfirmarCorreccionEjecucionCasoUso,
+        AnularEjecucionLaborCasoUso,
         {
             provide: TOKEN_TIPO_LABOR_REPOSITORIO,
             useClass: TipoLaborTypeOrmRepositorio,
@@ -99,6 +111,10 @@ import { ResolvedorCampaniaLabor } from './dominio/servicios/resolvedor-campania
             provide: TOKEN_PROVEEDOR_OBSERVACIONES,
             useClass: ProveedorObservacionesAdaptador,
         },
+        {
+            provide: TOKEN_PROVEEDOR_INVENTARIO,
+            useClass: ProveedorInventarioAdaptador,
+        },
     ],
     exports: [
         TOKEN_TIPO_LABOR_REPOSITORIO,
@@ -109,6 +125,7 @@ import { ResolvedorCampaniaLabor } from './dominio/servicios/resolvedor-campania
         TOKEN_PROVEEDOR_TERRITORIO,
         TOKEN_PROVEEDOR_PERSONAL,
         TOKEN_PROVEEDOR_OBSERVACIONES,
+        TOKEN_PROVEEDOR_INVENTARIO,
         CrearTipoLaborCasoUso,
         ModificarTipoLaborCasoUso,
         InactivarTipoLaborCasoUso,
@@ -128,6 +145,11 @@ import { ResolvedorCampaniaLabor } from './dominio/servicios/resolvedor-campania
         CambiarEstadoOperativoEjecucionCasoUso,
         ConsultarEjecucionLaborCasoUso,
         ListarEjecucionesLaborCasoUso,
+        ConfirmarEjecucionLaborCasoUso,
+        PrepararCorreccionEjecucionCasoUso,
+        ModificarVersionEnPreparacionCasoUso,
+        ConfirmarCorreccionEjecucionCasoUso,
+        AnularEjecucionLaborCasoUso,
     ],
 })
 export class LaboresModule {}

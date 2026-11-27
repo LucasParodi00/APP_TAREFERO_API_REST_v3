@@ -100,6 +100,18 @@ export class ConsumoLabor {
         return new ConsumoLabor(props);
     }
 
+    marcarConfirmado(movimientoInventarioId?: string | null): void {
+        this._estado = EstadoConsumoLabor.CONFIRMADO;
+        if (movimientoInventarioId) {
+            this._movimientoInventarioId = movimientoInventarioId;
+        }
+    }
+
+    marcarRechazado(motivoRechazo: string): void {
+        this._estado = EstadoConsumoLabor.RECHAZADO;
+        this._motivoRechazo = motivoRechazo;
+    }
+
     // Getters
     get id(): string {
         return this._id;

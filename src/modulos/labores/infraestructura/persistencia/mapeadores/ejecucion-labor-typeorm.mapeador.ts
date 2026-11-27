@@ -9,6 +9,7 @@ import { ConsumoLabor } from '../../../dominio/entidades/consumo-labor.entidad';
 import { EventoEjecucion } from '../../../dominio/entidades/evento-ejecucion.entidad';
 import { EvidenciaLabor } from '../../../dominio/entidades/evidencia-labor.entidad';
 import { MotivoCancelacion } from '../../../dominio/objetos-valor/motivo-cancelacion.vo';
+import { MotivoAnulacion } from '../../../dominio/objetos-valor/motivo-anulacion.vo';
 import {
     EstadoEjecucionLabor,
     EstadoVersionEjecucion,
@@ -36,6 +37,7 @@ export class MapeadorEjecucionLaborTypeOrm {
         entity.versionActualNumero = dominio.versionActualNumero;
         entity.creadaPorCuentaId = dominio.creadaPorCuentaId;
         entity.motivoCancelacion = dominio.motivoCancelacion?.valor ?? null;
+        entity.motivoAnulacion = dominio.motivoAnulacion?.valor ?? null;
         entity.version = dominio.version;
         entity.creadoEn = dominio.creadoEn;
         entity.actualizadoEn = dominio.actualizadoEn;
@@ -250,6 +252,7 @@ export class MapeadorEjecucionLaborTypeOrm {
             evidencias,
             creadaPorCuentaId: entity.creadaPorCuentaId,
             motivoCancelacion: entity.motivoCancelacion ? new MotivoCancelacion(entity.motivoCancelacion) : null,
+            motivoAnulacion: entity.motivoAnulacion ? new MotivoAnulacion(entity.motivoAnulacion) : null,
             version: entity.version,
             creadoEn: new Date(entity.creadoEn),
             actualizadoEn: new Date(entity.actualizadoEn),

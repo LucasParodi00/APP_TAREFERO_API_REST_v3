@@ -69,3 +69,25 @@ export interface SolicitudFinalizarEjecucionDto {
 export interface SolicitudCancelarEjecucionDto {
     motivoCancelacion: string;
 }
+
+export type SolicitudConfirmarEjecucionDto = Record<string, unknown>;
+
+export interface SolicitudPrepararCorreccionDto {
+    motivo: string;
+}
+
+export interface SolicitudModificarVersionDto {
+    notas?: string | null;
+    superficieReal?: number | null;
+    unidadSuperficieId?: string | null;
+    cantidadReal?: number | null;
+    unidadCantidadId?: string | null;
+    participaciones?: SolicitudItemParticipacionDto[];
+    consumos?: SolicitudItemConsumoDto[];
+}
+
+export type SolicitudConfirmarCorreccionDto = Record<string, unknown>;
+
+export interface SolicitudAnularEjecucionDto {
+    motivoAnulacion: string;
+}

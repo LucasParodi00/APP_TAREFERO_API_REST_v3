@@ -1,4 +1,9 @@
-import { EstadoEjecucionLabor, TipoEventoEjecucion, EstadoConsumoLabor } from '../../dominio/enumeraciones';
+import {
+    EstadoEjecucionLabor,
+    TipoEventoEjecucion,
+    EstadoConsumoLabor,
+    EstadoVersionEjecucion,
+} from '../../dominio/enumeraciones';
 
 export interface RespuestaIntervaloParticipacionDto {
     id: string;
@@ -29,7 +34,9 @@ export interface RespuestaConsumoLaborDto {
 export interface RespuestaVersionEjecucionDto {
     id: string;
     numeroVersion: number;
+    estado: EstadoVersionEjecucion;
     esVigente: boolean;
+    motivoCorreccion: string | null;
     participaciones: RespuestaParticipacionLaborDto[];
     consumos: RespuestaConsumoLaborDto[];
     notas: string | null;
@@ -57,7 +64,10 @@ export interface RespuestaEjecucionLaborDto {
     ubicacionOperativa: string | null;
     estado: EstadoEjecucionLabor;
     motivoCancelacion: string | null;
+    motivoAnulacion: string | null;
     versionActiva: RespuestaVersionEjecucionDto;
+    versionEnPreparacion?: RespuestaVersionEjecucionDto | null;
+    versiones?: RespuestaVersionEjecucionDto[];
     eventos: RespuestaEventoEjecucionDto[];
     version: number;
     creadoPorId: string;

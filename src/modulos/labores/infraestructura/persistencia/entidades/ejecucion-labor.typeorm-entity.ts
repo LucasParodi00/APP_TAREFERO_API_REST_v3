@@ -35,6 +35,9 @@ export class EjecucionLaborTypeOrmEntity {
     @Column('varchar', { name: 'motivo_cancelacion', length: 1000, nullable: true })
     motivoCancelacion!: string | null;
 
+    @Column('varchar', { name: 'motivo_anulacion', length: 1000, nullable: true })
+    motivoAnulacion!: string | null;
+
     @VersionColumn({ name: 'version', default: 1 })
     version!: number;
 

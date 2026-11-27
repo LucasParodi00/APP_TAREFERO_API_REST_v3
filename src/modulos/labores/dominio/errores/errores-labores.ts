@@ -196,3 +196,51 @@ export class ErrorRemuneracionFueraDeModulo extends ErrorDominioLabor {
         super(mensaje, CategoriaError.CONFLICTO);
     }
 }
+
+export class ErrorConfirmacionInvalida extends ErrorDominioLabor {
+    readonly codigo = 'LAB_CONFIRMACION_INVALIDA';
+    constructor(mensaje = 'La confirmación de la ejecución no es válida para el estado actual o contiene datos inconsistentes.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorHechoConfirmadoInmutable extends ErrorDominioLabor {
+    readonly codigo = 'LAB_HECHO_CONFIRMADO_INMUTABLE';
+    constructor(
+        mensaje = 'Una versión confirmada es inmutable; cualquier corrección debe realizarse mediante una nueva versión (LAB-BR-025).',
+    ) {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}
+
+export class ErrorCorreccionInvalida extends ErrorDominioLabor {
+    readonly codigo = 'LAB_CORRECCION_INVALIDA';
+    constructor(
+        mensaje = 'La corrección de la ejecución exige un motivo justificado (1 a 500 caracteres) y una versión confirmada.',
+    ) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorAnulacionInvalida extends ErrorDominioLabor {
+    readonly codigo = 'LAB_ANULACION_INVALIDA';
+    constructor(
+        mensaje = 'La anulación de la ejecución exige un motivo justificado (1 a 500 caracteres) y encontrarse confirmada (LAB-BR-026).',
+    ) {
+        super(mensaje, CategoriaError.VALIDACION);
+    }
+}
+
+export class ErrorVersionNoEncontrada extends ErrorDominioLabor {
+    readonly codigo = 'LAB_VERSION_NO_ENCONTRADA';
+    constructor(mensaje = 'La versión solicitada de la ejecución no existe.') {
+        super(mensaje, CategoriaError.NO_ENCONTRADO);
+    }
+}
+
+export class ErrorVersionInvalida extends ErrorDominioLabor {
+    readonly codigo = 'LAB_VERSION_INVALIDA';
+    constructor(mensaje = 'La operación solicitada sobre la versión de ejecución no es permitida en su estado actual.') {
+        super(mensaje, CategoriaError.CONFLICTO);
+    }
+}

@@ -9,3 +9,4 @@ export * from './estado-ejecucion-labor.enum';
 export * from './tipo-evento-ejecucion.enum';
 export * from './estado-consumo-labor.enum';
 export * from './estado-version-ejecucion.enum';
+export * from './estado-revision-parcial.enum';

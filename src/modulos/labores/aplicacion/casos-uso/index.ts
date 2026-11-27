@@ -17,3 +17,8 @@ export * from './declarar-consumos-y-evidencias.caso-uso';
 export * from './cambiar-estado-operativo-ejecucion.caso-uso';
 export * from './consultar-ejecucion-labor.caso-uso';
 export * from './listar-ejecuciones-labor.caso-uso';
+export * from './confirmar-ejecucion-labor.caso-uso';
+export * from './preparar-correccion-ejecucion.caso-uso';
+export * from './modificar-version-en-preparacion.caso-uso';
+export * from './confirmar-correccion-ejecucion.caso-uso';
+export * from './anular-ejecucion-labor.caso-uso';

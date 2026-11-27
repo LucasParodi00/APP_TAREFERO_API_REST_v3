@@ -5,6 +5,11 @@ import { DeclararConsumosYEvidenciasCasoUso } from '../../aplicacion/casos-uso/d
 import { CambiarEstadoOperativoEjecucionCasoUso } from '../../aplicacion/casos-uso/cambiar-estado-operativo-ejecucion.caso-uso';
 import { ConsultarEjecucionLaborCasoUso } from '../../aplicacion/casos-uso/consultar-ejecucion-labor.caso-uso';
 import { ListarEjecucionesLaborCasoUso } from '../../aplicacion/casos-uso/listar-ejecuciones-labor.caso-uso';
+import { ConfirmarEjecucionLaborCasoUso } from '../../aplicacion/casos-uso/confirmar-ejecucion-labor.caso-uso';
+import { PrepararCorreccionEjecucionCasoUso } from '../../aplicacion/casos-uso/preparar-correccion-ejecucion.caso-uso';
+import { ModificarVersionEnPreparacionCasoUso } from '../../aplicacion/casos-uso/modificar-version-en-preparacion.caso-uso';
+import { ConfirmarCorreccionEjecucionCasoUso } from '../../aplicacion/casos-uso/confirmar-correccion-ejecucion.caso-uso';
+import { AnularEjecucionLaborCasoUso } from '../../aplicacion/casos-uso/anular-ejecucion-labor.caso-uso';
 import { EstadoEjecucionLabor } from '../../dominio/enumeraciones';
 import { ContextoSolicitud } from '../../../../comun/aplicacion';
 import type { Response } from 'express';
@@ -17,6 +22,11 @@ describe('T07 - EjecucionesLaborController (Presentación)', () => {
     let cambiarEstadoMock: jest.Mocked<CambiarEstadoOperativoEjecucionCasoUso>;
     let consultarMock: jest.Mocked<ConsultarEjecucionLaborCasoUso>;
     let listarMock: jest.Mocked<ListarEjecucionesLaborCasoUso>;
+    let confirmarMock: jest.Mocked<ConfirmarEjecucionLaborCasoUso>;
+    let prepararCorreccionMock: jest.Mocked<PrepararCorreccionEjecucionCasoUso>;
+    let modificarVersionMock: jest.Mocked<ModificarVersionEnPreparacionCasoUso>;
+    let confirmarCorreccionMock: jest.Mocked<ConfirmarCorreccionEjecucionCasoUso>;
+    let anularMock: jest.Mocked<AnularEjecucionLaborCasoUso>;
 
     let resMock: Response;
     let setHeaderFn: jest.Mock;
@@ -77,6 +87,37 @@ describe('T07 - EjecucionesLaborController (Presentación)', () => {
                 desplazamiento: 0,
             }),
         } as any;
+        confirmarMock = {
+            ejecutar: jest.fn().mockResolvedValue({ ...respuestaMock, estado: EstadoEjecucionLabor.CONFIRMADA }),
+        } as any;
+        prepararCorreccionMock = {
+            ejecutar: jest.fn().mockResolvedValue({
+                ...respuestaMock,
+                estado: EstadoEjecucionLabor.CONFIRMADA,
+                versionEnPreparacion: { ...respuestaMock.versionActiva, numeroVersion: 2 },
+            }),
+        } as any;
+        modificarVersionMock = {
+            ejecutar: jest.fn().mockResolvedValue({
+                ...respuestaMock,
+                estado: EstadoEjecucionLabor.CONFIRMADA,
+                versionEnPreparacion: { ...respuestaMock.versionActiva, numeroVersion: 2, notas: 'Corregido' },
+            }),
+        } as any;
+        confirmarCorreccionMock = {
+            ejecutar: jest.fn().mockResolvedValue({
+                ...respuestaMock,
+                estado: EstadoEjecucionLabor.CONFIRMADA,
+                versionActiva: { ...respuestaMock.versionActiva, numeroVersion: 2 },
+            }),
+        } as any;
+        anularMock = {
+            ejecutar: jest.fn().mockResolvedValue({
+                ...respuestaMock,
+                estado: EstadoEjecucionLabor.ANULADA,
+                motivoAnulacion: 'Error de prueba',
+            }),
+        } as any;
 
         setHeaderFn = jest.fn();
         resMock = { setHeader: setHeaderFn } as any;
@@ -88,6 +129,11 @@ describe('T07 - EjecucionesLaborController (Presentación)', () => {
             cambiarEstadoMock,
             consultarMock,
             listarMock,
+            confirmarMock,
+            prepararCorreccionMock,
+            modificarVersionMock,
+            confirmarCorreccionMock,
+            anularMock,
         );
     });
 
@@ -137,5 +183,50 @@ describe('T07 - EjecucionesLaborController (Presentación)', () => {
         const res = await controller.finalizar(respuestaMock.id, { finReal: '2026-11-25T17:00:00.000Z' }, contexto, resMock);
         expect(cambiarEstadoMock.finalizar).toHaveBeenCalled();
         expect(res.estado).toBe(EstadoEjecucionLabor.FINALIZADA);
+    });
+
+    it('POST /:id/confirmar debe confirmar la ejecución y asignar ETag', async () => {
+        const res = await controller.confirmar(respuestaMock.id, contexto, resMock);
+        expect(confirmarMock.ejecutar).toHaveBeenCalledWith(respuestaMock.id, contexto);
+        expect(setHeaderFn).toHaveBeenCalledWith('ETag', '"1"');
+        expect(res.estado).toBe(EstadoEjecucionLabor.CONFIRMADA);
+    });
+
+    it('POST /:id/preparar-correccion debe preparar una corrección y asignar ETag', async () => {
+        const res = await controller.prepararCorreccion(
+            respuestaMock.id,
+            { motivo: 'Corrección de insumos declarados' },
+            contexto,
+            resMock,
+        );
+        expect(prepararCorreccionMock.ejecutar).toHaveBeenCalledWith(
+            respuestaMock.id,
+            { motivo: 'Corrección de insumos declarados' },
+            contexto,
+        );
+        expect(setHeaderFn).toHaveBeenCalledWith('ETag', '"1"');
+        expect(res.versionEnPreparacion?.numeroVersion).toBe(2);
+    });
+
+    it('PATCH /:id/versiones-en-preparacion debe modificar la versión en preparación', async () => {
+        const res = await controller.modificarVersionEnPreparacion(respuestaMock.id, { notas: 'Corregido' }, contexto, resMock);
+        expect(modificarVersionMock.ejecutar).toHaveBeenCalled();
+        expect(setHeaderFn).toHaveBeenCalledWith('ETag', '"1"');
+        expect(res.versionEnPreparacion?.notas).toBe('Corregido');
+    });
+
+    it('POST /:id/confirmar-correccion debe confirmar la corrección', async () => {
+        const res = await controller.confirmarCorreccion(respuestaMock.id, contexto, resMock);
+        expect(confirmarCorreccionMock.ejecutar).toHaveBeenCalledWith(respuestaMock.id, contexto);
+        expect(setHeaderFn).toHaveBeenCalledWith('ETag', '"1"');
+        expect(res.versionActiva.numeroVersion).toBe(2);
+    });
+
+    it('POST /:id/anular debe anular la ejecución con motivo', async () => {
+        const res = await controller.anular(respuestaMock.id, { motivoAnulacion: 'Error de prueba' }, contexto, resMock);
+        expect(anularMock.ejecutar).toHaveBeenCalledWith(respuestaMock.id, { motivoAnulacion: 'Error de prueba' }, contexto);
+        expect(setHeaderFn).toHaveBeenCalledWith('ETag', '"1"');
+        expect(res.estado).toBe(EstadoEjecucionLabor.ANULADA);
+        expect(res.motivoAnulacion).toBe('Error de prueba');
     });
 });

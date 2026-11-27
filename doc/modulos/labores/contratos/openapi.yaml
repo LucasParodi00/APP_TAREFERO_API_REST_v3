@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: Tarefero — Labores
-  version: 0.3.0
-  description: Contrato HTTP de LAB para PLAN-LAB-0001 (Administrar Tipos de Labor), PLAN-LAB-0002 (Órdenes de Labor) y PLAN-LAB-0003 (Registrar y operar ejecuciones de Labor).
+  version: 0.5.0
+  description: Contrato HTTP integral de LAB cubriendo Tipos de Labor (PLAN-LAB-0001), Órdenes (PLAN-LAB-0002), Ejecuciones (PLAN-LAB-0003), Confirmación y Correcciones (PLAN-LAB-0004) e Historia y Conciliación (PLAN-LAB-0005).
   contact:
     name: Equipo Tarefero
 servers:
@@ -13,6 +13,8 @@ tags:
   - name: Tipos de Labor
   - name: Órdenes de Labor
   - name: Ejecuciones de Labor
+  - name: Confirmación y Correcciones
+  - name: Historia y Conciliación
 
 paths:
   /labores/tipos-labor:
@@ -969,6 +971,253 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProblemaDetalle'
 
+  /labores/ejecuciones/{id}/confirmar:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Confirmación y Correcciones]
+      summary: Revisar y confirmar una ejecución de Labor
+      description: Valida el hecho completo (participantes, magnitudes y consumos) y lo confirma administrativamente conforme a LAB-UC-009.
+      operationId: confirmarEjecucionLabor
+      x-use-case: LAB-UC-009
+      x-business-rules: [LAB-BR-011, LAB-BR-012, LAB-BR-014, LAB-BR-017, LAB-BR-019, LAB-BR-022, LAB-BR-024, LAB-BR-029]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      responses:
+        '200':
+          description: Ejecución confirmada exitosamente
+          headers:
+            ETag:
+              $ref: '#/components/headers/ETag'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Denegado al Capataz o sin rol Administrador (`LAB_ACCESO_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '404':
+          description: Ejecución no encontrada (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Estado no revisable, falta de participantes o unidad inválida (`LAB_CONFIRMACION_INVALIDA`, `LAB_PARTICIPACION_INVALIDA`, `LAB_UNIDAD_HECHO_INVALIDA`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/preparar-correccion:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Confirmación y Correcciones]
+      summary: Preparar una nueva versión para corregir un hecho confirmado
+      description: Crea una versión EN_PREPARACION conservando vigente la confirmada actual conforme a LAB-UC-010.
+      operationId: prepararCorreccionEjecucion
+      x-use-case: LAB-UC-010
+      x-business-rules: [LAB-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudPrepararCorreccion'
+      responses:
+        '201':
+          description: Versión de corrección preparada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVersionEjecucion'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '404':
+          description: Ejecución no encontrada (`LAB_RECURSO_NO_ENCONTRADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+        '422':
+          description: Falta de motivo o la ejecución no está confirmada (`LAB_HECHO_CONFIRMADO_INMUTABLE`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/confirmar-correccion:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Confirmación y Correcciones]
+      summary: Confirmar la versión corregida y sustituir la anterior
+      description: Pasa atómicamente la versión previa a SUSTITUIDA y la corregida a CONFIRMADA conforme a LAB-UC-010.
+      operationId: confirmarCorreccionEjecucion
+      x-use-case: LAB-UC-010
+      x-business-rules: [LAB-BR-025]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudConfirmarCorreccion'
+      responses:
+        '200':
+          description: Corrección confirmada y versión anterior sustituida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Error de validación en la versión corregida
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/ejecuciones/{id}/anular:
+    parameters:
+      - $ref: '#/components/parameters/EjecucionLaborId'
+    post:
+      tags: [Confirmación y Correcciones]
+      summary: Anular una ejecución confirmada
+      description: Anula un hecho confirmado con motivo obligatorio sin eliminar la historia conforme a LAB-UC-010.
+      operationId: anularEjecucionLabor
+      x-use-case: LAB-UC-010
+      x-business-rules: [LAB-BR-025, LAB-BR-026]
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudAnularEjecucion'
+      responses:
+        '200':
+          description: Ejecución anulada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaEjecucionLabor'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+        '412':
+          $ref: '#/components/responses/ErrorPrecondicionRequerida'
+        '422':
+          description: Motivo ausente o estado no anulable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/comparacion-asistencia:
+    get:
+      tags: [Historia y Conciliación]
+      summary: Comparar asistencia registrada vs tiempo imputado en Labores
+      description: Contrasta la presencia física de Personal contra los intervalos de Labores confirmadas conforme a LAB-UC-012.
+      operationId: compararAsistenciaLabor
+      x-use-case: LAB-UC-012
+      x-business-rules: [LAB-BR-014, LAB-BR-015]
+      parameters:
+        - name: campaniaId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: fechaDesde
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: fechaHasta
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: empleadoId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Matriz de comparación y discrepancias
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaComparacionAsistencia'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          description: Denegado al Capataz (`LAB_ACCESO_DENEGADO`)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemaDetalle'
+
+  /labores/historia:
+    get:
+      tags: [Historia y Conciliación]
+      summary: Consultar historia de Labores por Campaña
+      description: Reconstruye las Órdenes, ejecuciones y cadena de versiones vigentes y sustituidas conforme a LAB-UC-013.
+      operationId: consultarHistoriaLabores
+      x-use-case: LAB-UC-013
+      x-business-rules: [LAB-BR-003, LAB-BR-004, LAB-BR-005, LAB-BR-025, LAB-BR-027, LAB-BR-030]
+      parameters:
+        - name: campaniaId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: chacraId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/parameters/Limite'
+        - $ref: '#/components/parameters/Desplazamiento'
+      responses:
+        '200':
+          description: Historial operativo de la Campaña
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaHistoriaCampania'
+        '401':
+          $ref: '#/components/responses/ErrorAutenticacion'
+        '403':
+          $ref: '#/components/responses/ErrorAccesoDenegado'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1858,6 +2107,92 @@ components:
           type: integer
         desplazamiento:
           type: integer
+
+    SolicitudPrepararCorreccion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Motivo explícito de la rectificación (LAB-BR-025)
+
+    SolicitudConfirmarCorreccion:
+      type: object
+      additionalProperties: false
+      required: [versionId]
+      properties:
+        versionId:
+          type: string
+          format: uuid
+          description: Identificador de la versión preparada a confirmar
+
+    SolicitudAnularEjecucion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 1000
+          description: Justificación obligatoria de la anulación (LAB-BR-026)
+
+    RespuestaItemComparacionAsistencia:
+      type: object
+      additionalProperties: false
+      required: [empleadoId, horasAsistidas, horasImputadasLabores, diferenciaHoras, estadoCoincidencia]
+      properties:
+        empleadoId:
+          type: string
+          format: uuid
+        horasAsistidas:
+          type: number
+          format: double
+        horasImputadasLabores:
+          type: number
+          format: double
+        diferenciaHoras:
+          type: number
+          format: double
+        estadoCoincidencia:
+          type: string
+          enum: [COINCIDENTE, TIEMPO_NO_IMPUTADO, EXCESO_IMPUTADO, SIN_CONTRASTE]
+
+    RespuestaComparacionAsistencia:
+      type: object
+      additionalProperties: false
+      required: [fechaDesde, fechaHasta, items]
+      properties:
+        fechaDesde:
+          type: string
+          format: date
+        fechaHasta:
+          type: string
+          format: date
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaItemComparacionAsistencia'
+
+    RespuestaHistoriaCampania:
+      type: object
+      additionalProperties: false
+      required: [campaniaId, ejecuciones, ordenes]
+      properties:
+        campaniaId:
+          type: string
+          format: uuid
+        ordenes:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaOrdenLabor'
+        ejecuciones:
+          type: array
+          items:
+            $ref: '#/components/schemas/RespuestaEjecucionLabor'
 
     DetalleErrorValidacion:
       type: object

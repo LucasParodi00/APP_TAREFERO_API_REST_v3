@@ -93,6 +93,53 @@ describe('T06 - Persistencia TypeORM y Mapeador de EjecucionLabor (Infraestructu
             expect(dominio.versionActual.consumos[0].cantidad).toBe(5);
             expect(dominio.evidencias).toHaveLength(1);
         });
+
+        it('debe mapear fielmente versiones con corrección, confirmación y anulación', () => {
+            const ejecucion = EjecucionLabor.crear({
+                empresaId,
+                campaniaId,
+                tipoLaborId,
+                inicioReal: new Date('2026-11-25T08:00:00.000Z'),
+                creadaPorCuentaId: cuentaId,
+            });
+
+            ejecucion.finalizar(cuentaId, new Date('2026-11-25T17:00:00.000Z'));
+            ejecucion.confirmar(cuentaId);
+            ejecucion.prepararCorreccion(cuentaId, { valor: 'Corrección de insumos' } as any);
+
+            const ormEntity = MapeadorEjecucionLaborTypeOrm.aPersistencia(ejecucion);
+            expect(ormEntity.versiones).toHaveLength(2);
+            expect(ormEntity.versiones[1].numero).toBe(2);
+            expect(ormEntity.versiones[1].estadoVersion).toBe('EN_PREPARACION');
+            expect(ormEntity.versiones[1].motivoCambio).toBe('Corrección de insumos');
+
+            const dominio = MapeadorEjecucionLaborTypeOrm.aDominio(ormEntity);
+            expect(dominio.versiones).toHaveLength(2);
+            expect(dominio.versionEnPreparacion).toBeDefined();
+            expect(dominio.versionEnPreparacion?.numero).toBe(2);
+        });
+
+        it('debe mapear el motivo de anulación cuando la ejecución es anulada', () => {
+            const ejecucion = EjecucionLabor.crear({
+                empresaId,
+                campaniaId,
+                tipoLaborId,
+                inicioReal: new Date('2026-11-25T08:00:00.000Z'),
+                creadaPorCuentaId: cuentaId,
+            });
+
+            ejecucion.finalizar(cuentaId, new Date('2026-11-25T17:00:00.000Z'));
+            ejecucion.confirmar(cuentaId);
+            ejecucion.anular(cuentaId, { valor: 'Labor anulada por cambio de lote' } as any);
+
+            const ormEntity = MapeadorEjecucionLaborTypeOrm.aPersistencia(ejecucion);
+            expect(ormEntity.estado).toBe('ANULADA');
+            expect(ormEntity.motivoAnulacion).toBe('Labor anulada por cambio de lote');
+
+            const dominio = MapeadorEjecucionLaborTypeOrm.aDominio(ormEntity);
+            expect(dominio.estado).toBe(EstadoEjecucionLabor.ANULADA);
+            expect(dominio.motivoAnulacion?.valor).toBe('Labor anulada por cambio de lote');
+        });
     });
 
     describe('EjecucionLaborTypeOrmRepositorio', () => {

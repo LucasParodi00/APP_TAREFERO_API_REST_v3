@@ -1,6 +1,9 @@
 export enum EstadoEjecucionLabor {
+    BORRADOR = 'BORRADOR',
     EN_CURSO = 'EN_CURSO',
     PAUSADA = 'PAUSADA',
     FINALIZADA = 'FINALIZADA',
+    CONFIRMADA = 'CONFIRMADA',
     CANCELADA = 'CANCELADA',
+    ANULADA = 'ANULADA',
 }
