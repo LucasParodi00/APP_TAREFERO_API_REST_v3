@@ -23,7 +23,7 @@ regenerará con `python tools/spec_lint.py doc --tareas` cuando Python esté dis
 | EPIC-007 | Propuesta | 0/0 tareas completadas |
 | EPIC-008 | Propuesta | 0/0 tareas completadas |
 | EPIC-009 | Propuesta | 0/0 tareas completadas |
-| EPIC-010 | Propuesta | 2/5 tareas completadas |
+| EPIC-010 | Propuesta | 5/5 tareas completadas |
 | EPIC-011 | Propuesta | 4/4 tareas completadas |
 | EPIC-012 | Propuesta | 0/0 tareas completadas |
 | EPIC-013 | Propuesta | 0/0 tareas completadas |
@@ -234,15 +234,15 @@ Sin tareas asociadas.
 ### Avance
 
 <!-- generado:EPIC-010:inicio -->
-**2/5 tareas completadas**
+**5/5 tareas completadas**
 
 | Tarea | Tipo | Estado | Plan | Archivo |
 |---|---|---|---|---|
 | OBS-TASK-001 | Especificación | Completada | No aplica | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-002 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-002 | Implementación | Completada | `PLAN-OBS-0002` | `modulos\observaciones\observaciones.task.md` |
 | OBS-TASK-003 | Implementación | Completada | `PLAN-OBS-0001` | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-004 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
-| OBS-TASK-005 | Implementación | Lista | Pendiente | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-004 | Implementación | Completada | `PLAN-OBS-0002` | `modulos\observaciones\observaciones.task.md` |
+| OBS-TASK-005 | Implementación | Completada | `PLAN-OBS-0002` | `modulos\observaciones\observaciones.task.md` |
 <!-- generado:EPIC-010:fin -->
 
 ## EPIC-011 — Cosechas y entregas trazables
